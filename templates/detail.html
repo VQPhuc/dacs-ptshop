@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ product.name }} | PT Sports{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+  <div class="bg-white p-4 p-md-5 rounded shadow-sm mb-5">
+    <div class="row">
+      <div class="col-lg-6 mb-4 mb-lg-0 text-center">
+        <div class="position-relative d-inline-block">
+          {% if product.is_sale %}
+          <div class="position-absolute top-0 start-0 m-3 z-3">
+            <span class="badge bg-danger shadow-sm px-3 py-2 fw-bold text-uppercase rounded-pill mb-1 d-inline-block"><i class="fas fa-bolt text-warning"></i> SALE</span>
+            {% if product.sale_end %}
+            <span class="badge bg-dark px-2 py-1 shadow-sm rounded-pill fw-medium d-block text-center mt-1" data-sale-end="{{ product.sale_end }}"><i class="fas fa-spinner fa-spin"></i></span>
+            {% endif %}
+          </div>
+          {% endif %}
+          <img src="{{ url_for('static', filename='img/' + product.image) }}" class="img-fluid rounded shadow-sm object-fit-cover hover-scale-img" style="max-height: 500px;" alt="{{ product.name }}">
+        </div>
+      </div>
+      <div class="col-lg-6 d-flex flex-column justify-content-center">
+        <div class="text-uppercase text-muted fw-bold small mb-2"><i class="fas fa-tag me-1"></i>{{ product.category }}</div>
+        <h2 class="display-6 fw-bolder text-uppercase mb-3">{{ product.name }}</h2>
+        <div class="mb-4">
+          <span class="fs-2 fw-bolder text-danger">{{ product.price | replace('₫', 'VNĐ') | replace('VND', 'VNĐ') }}</span>
+        </div>
+        
+        <p class="lead text-secondary mb-4">{{ product.desc }}</p>
+
+        <!-- Size options -->
+        {% if product.sizes %}
+        <div class="mb-4">
+          <label class="form-label fw-bold text-dark text-uppercase"><i class="fas fa-ruler-combined me-2"></i>Kích cỡ (Size)</label>
+          <div class="d-flex gap-2 flex-wrap" id="sizeOptions">
+            {% for size in product.sizes.split(',') %}
+            {% if size.strip() %}
+            <button type="button" class="btn btn-outline-dark fw-bold rounded px-4 py-2 hover-scale">{{ size.strip() }}</button>
+            {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Quantity -->
+        <div class="mb-4 d-flex align-items-center gap-3">
+          <label class="form-label fw-bold mb-0 text-dark text-uppercase"><i class="fas fa-layer-group me-2"></i>Số lượng</label>
+          <div class="input-group" style="width: 140px;">
+            <button class="btn btn-outline-secondary fw-bold px-3" type="button" id="qtyMinus"><i class="fas fa-minus"></i></button>
+            <input type="text" class="form-control text-center fw-bold bg-white" value="1" id="qtyInput" title="Số lượng" aria-label="Số lượng" readonly>
+            <button class="btn btn-outline-secondary fw-bold px-3" type="button" id="qtyPlus"><i class="fas fa-plus"></i></button>
+          </div>
+        </div>
+
+        <div class="mt-4 d-flex gap-3 flex-wrap">
+          <button class="btn btn-primary btn-lg flex-fill fw-bold text-uppercase py-3 hover-scale btn-anim" id="addToCartBtn" data-id="{{ product.id }}" data-title="{{ product.name }}">
+             <i class="fas fa-cart-plus me-2 fs-5"></i>Thêm Vào Giỏ Quà
+          </button>
+          <a href="{{ url_for('product') }}" class="btn btn-outline-dark btn-lg fw-bold px-4 py-3 hover-scale">
+             <i class="fas fa-arrow-left me-2"></i>Quay lại
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Reviews Section -->
+<div class="container my-5 pb-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+      <h3 class="mb-4 fw-bolder text-uppercase border-bottom border-danger pb-3"><i class="fas fa-comments text-primary me-2"></i>Đánh giá Sản phẩm</h3>
+      
+      <!-- Review Form -->
+      <div class="card mb-5 shadow-sm border-0 bg-light">
+        <div class="card-body p-4">
+          {% if user_name or session.get('user_name') %}
+          <h5 class="card-title fw-bold mb-4 text-uppercase"><i class="fas fa-pen-alt me-2 text-primary"></i>Viết Đánh Giá của bạn</h5>
+          <form action="{{ url_for('add_review', product_id=product.id) }}" method="POST">
+            <div class="mb-4">
+              <label class="form-label fw-bold text-muted text-uppercase small mb-2">Chất lượng sản phẩm:</label>
+              <select class="form-select form-select-lg w-auto fw-bold" name="rating">
+                <option value="5">⭐⭐⭐⭐⭐ Tuyệt vời</option>
+                <option value="4">⭐⭐⭐⭐ Rất tốt</option>
+                <option value="3">⭐⭐⭐ Bình thường</option>
+                <option value="2">⭐⭐ Tạm xài được</option>
+                <option value="1">⭐ Tệ</option>
+              </select>
+            </div>
+            <div class="mb-4">
+              <label class="form-label fw-bold text-muted text-uppercase small mb-2">Chia sẻ trải nghiệm:</label>
+              <textarea class="form-control" name="comment" rows="4" placeholder="Sản phẩm rất tốt, đáng đồng tiền bát gạo..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary fw-bold text-uppercase px-4 py-2 hover-scale"><i class="fas fa-paper-plane me-2"></i>Gửi đánh giá</button>
+          </form>
+          {% else %}
+          <div class="text-center py-4">
+            <div class="fs-1 text-muted mb-3"><i class="fas fa-user-lock"></i></div>
+            <h5 class="fw-bold text-dark">Bạn cần đăng nhập để đánh giá</h5>
+            <p class="text-secondary">Hãy đăng nhập để chia sẻ trải nghiệm của bạn về sản phẩm này với mọi người.</p>
+            <a href="{{ url_for('login') }}" class="btn btn-primary fw-bold text-uppercase px-4 rounded-pill mt-2 hover-scale">Đăng nhập ngay</a>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Review List -->
+      <h5 class="fw-bold mb-4">Các đánh giá mới nhất</h5>
+      {% if reviews %}
+        <div class="list-group shadow-sm">
+        {% for review in reviews %}
+          <div class="list-group-item border-0 border-bottom p-4">
+            <div class="d-flex w-100 justify-content-between align-items-center mb-2">
+              <h6 class="mb-0 fw-bold d-flex align-items-center gap-2">
+                 <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width:40px; height:40px;">
+                    <i class="fas fa-user"></i>
+                 </div>
+                 {{ review.User.Name }}
+              </h6>
+              <small class="text-muted fw-semibold"><i class="far fa-clock me-1"></i>{{ review.CreatedAt.strftime('%d/%m/%Y %H:%M') }}</small>
+            </div>
+            <p class="mb-2 ms-5 ps-2 text-warning fs-6">
+              {% for i in range(review.Rating) %}<i class="fas fa-star"></i>{% endfor %}
+              {% for i in range(5 - review.Rating) %}<i class="far fa-star text-muted opacity-25"></i>{% endfor %}
+            </p>
+            <p class="mb-0 ms-5 ps-2 text-dark">{{ review.Comment }}</p>
+          </div>
+        {% endfor %}
+        </div>
+      {% else %}
+        <div class="text-center py-5 bg-white rounded shadow-sm border">
+           <i class="far fa-comment-dots fs-1 text-muted mb-3"></i>
+           <p class="text-muted fw-bold mb-0">Chưa có đánh giá nào cho sản phẩm này.</p>
+           <p class="small text-secondary">Hãy là người đầu tiên nhận xét!</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

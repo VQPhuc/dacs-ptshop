@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}Về Chúng Tôi | PT Sports{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+  <div class="row align-items-center mb-5">
+    <div class="col-lg-6 mb-4 mb-lg-0 text-center">
+      <img src="{{ url_for('static', filename='img/banner1.png') }}" alt="Về chúng tôi" class="img-fluid rounded shadow-lg">
+    </div>
+    <div class="col-lg-6 ps-lg-5">
+      <h6 class="text-primary fw-bold text-uppercase mb-2"><i class="fas fa-info-circle me-1"></i> PT Sports</h6>
+      <h2 class="display-5 fw-bolder text-uppercase mb-4">Đam mê hội tụ<br><span class="text-danger">Sức mạnh tỏa sáng</span></h2>
+      <p class="lead text-secondary mb-4">Chúng tôi bắt đầu hành trình từ những người yêu thích cầu lông, với khát khao mang đến những trang thiết bị luyện tập và thi đấu tốt nhất cho cộng đồng yêu thể thao tại Việt Nam.</p>
+    </div>
+  </div>
+
+  <div class="bg-dark text-white rounded shadow-lg p-5 mt-5">
+    <div class="text-center mb-5">
+      <h3 class="fw-bolder text-uppercase"><i class="fas fa-bullseye text-warning me-2"></i>Tầm Nhìn & Sứ Mệnh</h3>
+      <div class="bg-warning mx-auto mt-3" style="height: 4px; width: 60px;"></div>
+    </div>
+    <div class="row g-4 text-center">
+      <div class="col-md-4">
+        <div class="display-4 text-primary mb-3"><i class="fas fa-gem"></i></div>
+        <h5 class="fw-bold text-uppercase">Chất lượng hàng đầu</h5>
+        <p class="text-light opacity-75">Cam kết 100% sản phẩm chính hãng, được kiểm định nghiêm ngặt trước khi đến tay người dùng.</p>
+      </div>
+      <div class="col-md-4">
+        <div class="display-4 text-danger mb-3"><i class="fas fa-fire"></i></div>
+        <h5 class="fw-bold text-uppercase">Nhiệt huyết & Đam mê</h5>
+        <p class="text-light opacity-75">Truyền lửa đam mê thể thao thông qua các sản phẩm chất lượng với thiết kế thể thao năng động nhất.</p>
+      </div>
+      <div class="col-md-4">
+        <div class="display-4 text-warning mb-3"><i class="fas fa-handshake"></i></div>
+        <h5 class="fw-bold text-uppercase">Phục vụ tận tâm</h5>
+        <p class="text-light opacity-75">Đội ngũ tư vấn am hiểu thể thao, luôn sẵn sàng đồng hành cùng bạn trên mọi trận cầu.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

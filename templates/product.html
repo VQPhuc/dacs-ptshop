@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+
+{% block title %}Sản Phẩm | PT Sports{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+  <div class="row">
+    <!-- Product Grid -->
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2 border-bottom pb-3 section-title">
+        <div class="d-flex align-items-center gap-3">
+            <h2 class="mb-0 fw-bolder text-uppercase"><i class="fas fa-boxes text-primary me-2"></i>Tất cả sản phẩm</h2>
+            <button class="btn btn-outline-dark fw-bold btn-sm shadow-sm hover-scale rounded-pill px-3" type="button" data-bs-toggle="offcanvas" data-bs-target="#filterOffcanvas">
+                <i class="fas fa-filter"></i> Bộ Lọc
+            </button>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <label class="text-muted fw-semibold small text-uppercase" for="sortSelect">Sắp xếp</label>
+          <select id="sortSelect" class="form-select form-select-sm shadow-sm fw-bold bg-light" aria-label="Sắp xếp sản phẩm" title="Sắp xếp sản phẩm" style="width: auto;">
+            <option value="default">Mặc định</option>
+            <option value="price-asc">Giá: Thấp đến Cao</option>
+            <option value="price-desc">Giá: Cao đến Thấp</option>
+            <option value="name-asc">Tên: A-Z</option>
+            <option value="name-desc">Tên: Z-A</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="row g-4" id="productGrid">
+        {% for product in products %}
+        <div class="col-md-6 col-lg-3 product-item position-relative" data-category="{{ product.category }}" data-id="{{ product.id }}" data-price="{{ product.price_raw }}" data-gender="{{ product.gender }}" data-sale="{{ product.is_sale }}">
+          <div class="card h-100 border-0 product-card shadow-sm">
+            <div class="position-absolute top-0 start-0 m-3 z-3">
+              {% if product.is_sale %}
+              <span class="badge bg-danger shadow-sm px-3 py-2 fw-bold text-uppercase rounded-pill mb-1 d-inline-block"><i class="fas fa-bolt text-warning"></i> SALE</span>
+              {% endif %}
+              {% if product.sale_end %}
+              <span class="badge bg-dark px-2 py-1 shadow-sm rounded-pill fw-medium d-block text-center mt-1" data-sale-end="{{ product.sale_end }}"><i class="fas fa-spinner fa-spin"></i></span>
+              {% endif %}
+            </div>
+            <div class="overflow-hidden">
+               <a href="{{ url_for('detail', product_id=product.id) }}">
+                 <img src="{{ url_for('static', filename='img/' + product.image) }}" class="card-img-top product-img" alt="{{ product.name }}">
+               </a>
+            </div>
+            <div class="card-body d-flex flex-column p-4">
+              <div class="text-muted small text-uppercase fw-semibold mb-1">{{ product.category }}</div>
+              <h5 class="card-title fw-bold text-uppercase mb-2"><a href="{{ url_for('detail', product_id=product.id) }}" class="text-dark text-decoration-none hover-text-primary">{{ product.name }}</a></h5>
+              <p class="card-text text-secondary mb-3 small">{{ product.desc }}</p>
+              
+              <div class="mt-auto">
+                <p class="fs-5 mb-3">
+                    {% if product.is_sale and product.discount_percent > 0 %}
+                    <span class="fw-bolder text-danger">{{ product.price }}</span>
+                    <del class="text-muted small ms-2">{{ product.original_price | replace('₫', 'VNĐ') | replace('VND', 'VNĐ') }}</del>
+                    <span class="badge bg-warning text-dark ms-1">-{{ product.discount_percent }}%</span>
+                    {% else %}
+                    <span class="fw-bolder text-danger">{{ product.price | replace('₫', 'VNĐ') | replace('VND', 'VNĐ') }}</span>
+                    {% endif %}
+                </p>
+
+                {% if product.sizes %}
+                <div class="d-flex mb-3 gap-2 align-items-center">
+                  <select class="form-select form-select-sm size-select bg-light fw-bold" title="Chọn size" aria-label="Chọn size">
+                    <option value="">Chọn Size</option>
+                    {% for size in product.sizes.split(',') %}
+                    {% if size.strip() %}
+                    <option value="{{ size.strip() }}">{{ size.strip() }}</option>
+                    {% endif %}
+                    {% endfor %}
+                  </select>
+                  <input type="number" min="1" value="1" class="form-control form-control-sm qty-input bg-light fw-bold text-center" style="width: 60px;" title="Số lượng" aria-label="Số lượng">
+                </div>
+                {% endif %}
+                <div class="d-flex gap-2">
+                   <a href="{{ url_for('detail', product_id=product.id) }}" class="btn btn-outline-dark btn-sm flex-grow-1 fw-bold text-uppercase py-2 hover-scale">Chi Tiết</a>
+                   <button class="btn btn-primary btn-sm flex-grow-1 fw-bold text-uppercase py-2 hover-scale btn-anim" data-id="{{ product.id }}" data-title="{{ product.name }}"><i class="fas fa-cart-plus"></i> Chọn Mua</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Filter Offcanvas -->
+<div class="offcanvas offcanvas-start shadow" tabindex="-1" id="filterOffcanvas" aria-labelledby="filterOffcanvasLabel">
+  <div class="offcanvas-header bg-dark text-white border-bottom border-primary border-4">
+    <h5 class="offcanvas-title fw-bold text-uppercase" id="filterOffcanvasLabel"><i class="fas fa-filter text-primary me-2"></i>Bộ Lọc Sản Phẩm</h5>
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body p-4 bg-light">
+    <div class="mb-4 bg-white p-3 rounded shadow-sm">
+      <h6 class="fw-bold text-uppercase mb-3 border-bottom pb-2 text-primary">Danh mục</h6>
+      <div class="list-group list-group-flush border-0 font-weight-semibold" id="categoryList">
+        <a href="#" class="list-group-item list-group-item-action active border-0 px-3 py-2 rounded mb-1" data-category="all">Tất cả sản phẩm</a>
+        {% for cat in categories %}
+        <a href="#" class="list-group-item list-group-item-action border-0 px-3 py-2 rounded mb-1" data-category="{{ cat.Name }}">{{ cat.Name }}</a>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="mb-4 bg-white p-3 rounded shadow-sm">
+      <h6 class="fw-bold text-uppercase mb-3 border-bottom pb-2 text-primary">Giới tính</h6>
+      <select id="genderSelect" class="form-select form-select-sm shadow-sm fw-bold">
+        <option value="all">Tất cả</option>
+        <option value="Nam">Nam</option>
+        <option value="Nữ">Nữ</option>
+        <option value="Cả 2">Cả 2</option>
+      </select>
+    </div>
+    <div class="mb-4 bg-white p-3 rounded shadow-sm">
+      <h6 class="fw-bold text-uppercase mb-3 border-bottom pb-2 text-primary">Trạng thái đặc biệt</h6>
+      <div class="form-check form-switch">
+        <input class="form-check-input" type="checkbox" id="saleCheck">
+        <label class="form-check-label text-danger fw-bold text-uppercase" for="saleCheck"><i class="fas fa-fire me-1"></i>Sản phẩm đang Sale</label>
+      </div>
+    </div>
+    <div class="mb-4 bg-white p-3 rounded shadow-sm">
+      <h6 class="fw-bold text-uppercase mb-3 border-bottom pb-2 text-primary">Kích cỡ (Size)</h6>
+      <select id="sizeSelect" class="form-select form-select-sm shadow-sm fw-bold">
+         <option value="all">Tất cả Sizes</option>
+         <option value="XS">XS</option>
+         <option value="S">S</option>
+         <option value="M">M</option>
+         <option value="L">L</option>
+         <option value="XL">XL</option>
+      </select>
+    </div>
+    <div class="mb-4 bg-white p-3 rounded shadow-sm">
+      <h6 class="fw-bold text-uppercase mb-3 border-bottom pb-2 text-primary">Khoảng Giá</h6>
+      <div class="mb-2">
+        <label class="form-label small fw-bold text-muted" for="minPrice">Từ (VNĐ)</label>
+        <input id="minPrice" type="number" class="form-control form-control-sm shadow-sm" min="0" placeholder="0">
+      </div>
+      <div class="mb-3">
+        <label class="form-label small fw-bold text-muted" for="maxPrice">Đến (VNĐ)</label>
+        <input id="maxPrice" type="number" class="form-control form-control-sm shadow-sm" min="0" placeholder="10000000">
+      </div>
+      <button id="applyPriceFilter" type="button" class="btn btn-primary btn-sm w-100 mb-2 fw-bold text-uppercase py-2 hover-scale">Áp dụng giá</button>
+      <button id="resetPriceFilter" type="button" class="btn btn-outline-secondary btn-sm w-100 text-uppercase py-2">Xóa lọc</button>
+    </div>
+  </div>
+</div>
+{% endblock %}

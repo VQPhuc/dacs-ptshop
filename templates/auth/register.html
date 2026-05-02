@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block title %}Đăng Ký | PT Sports{% endblock %}
+
+{% block content %}
+<div class="container my-5 py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+      <div class="card shadow-lg border-0 rounded-4 overflow-hidden">
+        <div class="card-header bg-dark text-white text-center py-4 border-0">
+          <h3 class="fw-bolder mb-0 text-uppercase"><i class="fas fa-user-plus me-2 text-danger"></i>Đăng Ký Tài Khoản</h3>
+        </div>
+        <div class="card-body p-4 p-md-5 bg-white">
+          <form method="POST" action="{{ url_for('register') }}">
+            <div class="mb-4">
+              <label class="form-label fw-bold text-uppercase small text-muted"><i class="fas fa-user border-0 me-2"></i>Họ tên</label>
+              <input type="text" class="form-control form-control-lg bg-light border-0 shadow-none fw-semibold" name="name" required placeholder="Nguyễn Văn A">
+            </div>
+            <div class="mb-4">
+              <label class="form-label fw-bold text-uppercase small text-muted"><i class="fas fa-envelope me-2"></i>Email</label>
+              <input type="email" class="form-control form-control-lg bg-light border-0 shadow-none fw-semibold" name="email" required placeholder="email@example.com">
+            </div>
+            <div class="mb-4">
+              <label class="form-label fw-bold text-uppercase small text-muted"><i class="fas fa-lock me-2"></i>Mật khẩu</label>
+              <input type="password" class="form-control form-control-lg bg-light border-0 shadow-none fw-semibold" name="password" required placeholder="Mật khẩu của bạn">
+            </div>
+            <button type="submit" class="btn btn-danger btn-lg w-100 fw-bold text-uppercase py-3 rounded-pill hover-scale shadow-sm">
+              Hoàn Tất Đăng Ký <i class="fas fa-check-circle ms-2"></i>
+            </button>
+          </form>
+          <div class="text-center mt-5">
+            <p class="text-muted fw-semibold small">Đã có tài khoản?</p>
+            <a href="{{ url_for('login') }}" class="btn btn-outline-dark fw-bold rounded-pill px-4 text-uppercase">Vào Đăng Nhập</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

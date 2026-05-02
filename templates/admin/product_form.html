@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block title %}
+  {% if product %}Sửa Sản Phẩm{% else %}Thêm Sản Phẩm Mới{% endif %} | PT Sports
+{% endblock %}
+
+{% block content %}
+<div class="bg-dark text-white pt-4 pb-5 mb-5" style="margin-top: -1.5rem;">
+  <div class="container">
+     <div class="d-flex justify-content-between align-items-center">
+        <div>
+           <h2 class="fw-bolder text-uppercase mb-2"><i class="fas fa-boxes text-info me-2"></i>Quản Lý Sản Phẩm</h2>
+           <p class="mb-0 text-muted">{% if product %}Cập nhật thông tin sản phẩm.{% else %}Thêm một sản phẩm mới vào kho.{% endif %}</p>
+        </div>
+        <div class="d-flex gap-2">
+           <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-light fw-bold"><i class="fas fa-arrow-left me-2"></i>Quay lại Dashboard</a>
+        </div>
+     </div>
+  </div>
+</div>
+
+<div class="container my-5" style="margin-top: -3rem !important; position: relative; z-index: 10;">
+  <div class="card shadow-lg border-0 rounded-4">
+    <div class="card-header bg-white border-0 py-4 rounded-top-4">
+      <h4 class="mb-0 fw-bold text-uppercase">
+        {% if product %}
+        <i class="fas fa-edit text-warning me-2"></i> Sửa Sản Phẩm <span class="text-primary">#{{ product.ID_String }}</span>
+        {% else %}
+        <i class="fas fa-plus-circle text-success me-2"></i> Thêm Sản Phẩm Mới
+        {% endif %}
+      </h4>
+    </div>
+    <div class="card-body p-4 p-md-5">
+      <form method="POST" enctype="multipart/form-data">
+        <div class="row g-4">
+          <div class="col-md-6">
+            <label class="form-label fw-bold small text-uppercase text-muted">Mã Sản Phẩm (ID String) <span class="text-danger">*</span></label>
+            <input type="text" class="form-control bg-light border-0 py-2 fw-semibold" name="id_str" value="{{ product.ID_String if product else '' }}" required placeholder="Ví dụ: p1">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-bold small text-uppercase text-muted">Tên Sản Phẩm <span class="text-danger">*</span></label>
+            <input type="text" class="form-control bg-light border-0 py-2 fw-semibold" name="name" value="{{ product.Name if product else '' }}" required placeholder="Ví dụ: Áo Cầu Lông Yonex">
+          </div>
+          
+          <div class="col-md-6">
+            <label class="form-label fw-bold small text-uppercase text-muted">Hình ảnh (Tải file lên)</label>
+            <input type="file" class="form-control bg-light border-0 py-2 fw-semibold" name="image_file" accept="image/*">
+            {% if product and product.Image %}
+            <small class="text-muted d-block mt-2">Ảnh hiện tại: <strong>{{ product.Image }}</strong></small>
+            <input type="hidden" name="image" value="{{ product.Image }}">
+            {% endif %}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-bold small text-uppercase text-muted">Danh Mục <span class="text-danger">*</span></label>
+            <select name="category" class="form-select bg-light border-0 py-2 fw-semibold">
+              {% for cat in categories %}
+              <option value="{{ cat.Name }}" {% if product and product.Category == cat.Name %}selected{% endif %}>{{ cat.Name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label fw-bold small text-uppercase text-muted">Giá bán (Text hiển thị) <span class="text-danger">*</span></label>
+            <input type="text" class="form-control bg-light border-0 py-2 fw-semibold" name="price" value="{{ product.Price if product else '' }}" required placeholder="Ví dụ: 150.000 VNĐ">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-bold small text-uppercase text-muted">Giá trị (Viết liền hoặc dấu chấm) <span class="text-danger">*</span></label>
+            <input type="text" class="form-control bg-light border-0 py-2 fw-semibold" name="price_raw" value="{{ product.PriceRaw if product else '' }}" required placeholder="Ví dụ: 150.000">
+          </div>
+
+          <div class="col-12">
+            <label class="form-label fw-bold small text-uppercase text-muted">Mô tả Sản Phẩm</label>
+            <textarea class="form-control bg-light border-0 py-2 fw-semibold" name="desc" rows="4" placeholder="Nhập mô tả chi tiết sản phẩm để khách hàng xem trên trang chi tiết...">{{ product.Desc if product else '' }}</textarea>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label fw-bold small text-uppercase text-muted">Kích cỡ phân cách bằng dấu phẩy (VD: S,M,L,XL)</label>
+            <input type="text" class="form-control bg-light border-0 py-2 fw-semibold" name="sizes" value="{{ product.Sizes if product else '' }}" placeholder="Ví dụ: S,M,L">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-bold small text-uppercase text-muted">Giới tính</label>
+            <select name="gender" class="form-select bg-light border-0 py-2 fw-semibold">
+              <option value="Cả 2" {% if product and product.Gender == 'Cả 2' %}selected{% endif %}>Nam & Nữ</option>
+              <option value="Nam" {% if product and product.Gender == 'Nam' %}selected{% endif %}>Nam</option>
+              <option value="Nữ" {% if product and product.Gender == 'Nữ' %}selected{% endif %}>Nữ</option>
+            </select>
+          </div>
+          
+          <div class="col-md-6 border-start border-danger">
+             <label class="form-label fw-bold small text-uppercase text-danger">Giảm giá (%)</label>
+             <input type="number" class="form-control border-danger font-monospace fs-5 text-danger fw-bolder" name="discount_percent" min="0" max="100" value="{{ product.DiscountPercent if product else '0' }}" placeholder="VD: 30">
+             <small class="text-muted">Nhập 0 nếu không giảm.</small>
+          </div>
+
+          <div class="col-md-6 pt-3">
+            <label class="form-label fw-bold small text-uppercase text-muted">Kích hoạt Sale Rực Lửa ở trang chủ?</label>
+            <div class="form-check form-switch fs-5 mt-2">
+              <input class="form-check-input" type="checkbox" name="is_sale" id="isSale" {% if product and product.IsSale %}checked{% endif %}>
+              <label class="form-check-label ms-2 text-danger fw-bold" for="isSale">Hiện nhãn <i class="fas fa-fire"></i> SALE</label>
+            </div>
+          </div>
+
+          <div class="col-md-6 pt-3">
+            <label class="form-label fw-bold small text-uppercase text-muted">Thời điểm kết thúc Sale</label>
+            <input type="datetime-local" class="form-control bg-light border-0 py-2 fw-semibold" name="sale_end_time" value="{{ product.SaleEndTime.strftime('%Y-%m-%dT%H:%M') if product and product.SaleEndTime else '' }}">
+            <small class="text-muted">Không bắt buộc. Nếu để trống sẽ không hiển thị đếm ngược.</small>
+          </div>
+
+          <div class="col-12 border-top pt-4 mt-4 text-end">
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary fw-bold text-uppercase px-4 py-2 me-2">Hủy</a>
+            <button type="submit" class="btn btn-success fw-bold text-uppercase px-5 py-2 shadow-sm hover-scale btn-anim">
+              <i class="fas fa-save me-2"></i>Lưu Sản Phẩm
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

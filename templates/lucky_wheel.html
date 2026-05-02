@@ -1,0 +1,234 @@
+{% extends 'base.html' %}
+
+{% block title %}Vòng Quay May Mắn | PT Sports{% endblock %}
+
+{% block extra_css %}
+<style>
+  .wheel-container {
+    position: relative;
+    width: 350px;
+    height: 350px;
+    margin: 0 auto;
+  }
+  .wheel-canvas {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 8px solid #1f2937;
+    box-shadow: 0 0 20px rgba(0,0,0,0.3);
+    transition: transform cubic-bezier(0.25, 0.1, 0.25, 1);
+  }
+  .wheel-pointer {
+    position: absolute;
+    top: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 20px solid transparent;
+    border-right: 20px solid transparent;
+    border-top: 40px solid #ef4444;
+    z-index: 10;
+    filter: drop-shadow(0 4px 4px rgba(0,0,0,0.3));
+  }
+  .wheel-btn {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 80px;
+    height: 80px;
+    background: #ffffff;
+    border: 5px solid #1f2937;
+    border-radius: 50%;
+    z-index: 10;
+    font-weight: bold;
+    font-size: 18px;
+    cursor: pointer;
+    box-shadow: 0 0 10px rgba(0,0,0,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ef4444;
+    text-transform: uppercase;
+    transition: transform 0.1s;
+  }
+  .wheel-btn:active {
+    transform: translate(-50%, -50%) scale(0.95);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="bg-dark py-5 text-center text-white mb-5 shadow-sm" style="margin-top: -1.5rem;">
+  <div class="container">
+    <h1 class="display-5 fw-bolder text-uppercase mb-3"><i class="fas fa-gift text-warning me-3"></i>Vòng Quay May Mắn</h1>
+    <p class="lead opacity-75">Thử vận may mỗi ngày để nhận ngay các mã giảm giá, Freeship cực khủng!</p>
+  </div>
+</div>
+
+<div class="container mb-5 pb-5">
+  <div class="row align-items-center">
+    <div class="col-lg-6 mb-5 mb-lg-0 text-center">
+      <div class="wheel-container">
+        <div class="wheel-pointer"></div>
+        <canvas id="wheelCanvas" width="400" height="400" class="wheel-canvas"></canvas>
+        <div class="wheel-btn" id="spinBtn">QUAY</div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-lg rounded-4 p-4 p-md-5">
+        <h3 class="fw-bold text-uppercase border-bottom pb-3 mb-4"><i class="fas fa-ticket-alt text-danger me-2"></i>Chi Tiết Kết Quả</h3>
+        
+        <div id="prizeResult" class="text-center py-4 d-none">
+          <div class="display-1 text-warning mb-3"><i class="fas fa-trophy"></i></div>
+          <h4 class="fw-bold mb-2">Chúc Mừng! Bạn trúng:</h4>
+          <div class="fs-2 fw-bolder text-danger bg-light py-2 rounded border border-danger mb-3 d-inline-block px-4" id="prizeText">GIẢM 50.000Đ</div>
+          <p class="text-muted mb-0">Mã code: <strong id="prizeCode">CODE</strong></p>
+          <p class="small text-success mt-2 fw-bold"><i class="fas fa-check-circle me-1"></i>Đã lưu vào ví Voucher (Khả dụng lúc thanh toán)</p>
+          <a href="{{ url_for('product') }}" class="btn btn-primary mt-4 fw-bold px-4 hover-scale rounded-pill"><i class="fas fa-shopping-bag me-2"></i>Đi mua sắm ngay</a>
+        </div>
+        
+        <div id="noPrize" class="text-center py-4 d-none">
+          <div class="display-1 text-muted mb-3"><i class="far fa-sad-tear"></i></div>
+          <h4 class="fw-bold text-secondary">Rất Tiếc!</h4>
+          <p class="text-muted">Bạn quay trúng ô "Chúc Cậu May Mắn Nhé". Đừng buồn, hãy quay lại vào ngày mai nhé!</p>
+        </div>
+        
+        <div id="instructionPanel">
+          <h5 class="fw-bold text-dark mb-3">Hướng dẫn & Thể lệ:</h5>
+          <ul class="list-unstyled text-muted">
+            <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Nhấp nút <strong>QUAY</strong> để vòng quay chuyển động.</li>
+            <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Mũi tên chỉ vào ô nào thì bạn nhận được mã giảm giá đó.</li>
+            <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i>Mã trúng thưởng tự động lưu. Bạn có thể chọn trong Giỏ hàng.</li>
+            <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i><span class="text-danger fw-bold">SHOPPT</span>: Giảm tĩnh 20.000đ.</li>
+            <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i><span class="text-info fw-bold">FREESHIP</span>: Miễn hoàn toàn phí vận chuyển.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const canvas = document.getElementById("wheelCanvas");
+  const ctx = canvas.getContext("2d");
+  
+  // Define slices
+  const segments = [
+    { text: "FREESHIP", color: "#3b82f6", code: "FREESHIP", darkText: false },
+    { text: "Giảm 10K", color: "#ef4444", code: "GIAM10K", darkText: false },
+    { text: "SHOPPT", color: "#10b981", code: "SHOPPT", darkText: false },
+    { text: "Chúc May Mắn", color: "#f59e0b", code: "NONE", darkText: true },
+    { text: "Giảm 50K", color: "#8b5cf6", code: "GIAM50K", darkText: false },
+    { text: "FREESHIP", color: "#ec4899", code: "FREESHIP", darkText: false }
+  ];
+
+  const totalSegments = segments.length;
+  const PI2 = Math.PI * 2;
+  const arc = PI2 / totalSegments;
+  const radius = canvas.width / 2;
+  
+  function drawWheel() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (let i = 0; i < totalSegments; i++) {
+      const angle = i * arc;
+      ctx.beginPath();
+      ctx.fillStyle = segments[i].color;
+      ctx.moveTo(radius, radius);
+      ctx.arc(radius, radius, radius, angle, angle + arc, false);
+      ctx.lineTo(radius, radius);
+      ctx.fill();
+      
+      // Draw text
+      ctx.save();
+      ctx.translate(radius, radius);
+      ctx.rotate(angle + arc / 2);
+      ctx.textAlign = "right";
+      ctx.fillStyle = segments[i].darkText ? "#222" : "#fff";
+      ctx.font = "bold 20px Montserrat, sans-serif";
+      // adding text shadow for readability
+      if (!segments[i].darkText) {
+          ctx.shadowColor = "rgba(0,0,0,0.5)";
+          ctx.shadowBlur = 4;
+          ctx.shadowOffsetX = 1;
+          ctx.shadowOffsetY = 1;
+      }
+      ctx.fillText(segments[i].text, radius - 20, 8);
+      ctx.restore();
+    }
+  }
+
+  drawWheel();
+
+  const spinBtn = document.getElementById('spinBtn');
+  const resultPanel = document.getElementById('prizeResult');
+  const noPrizePanel = document.getElementById('noPrize');
+  const instructionPanel = document.getElementById('instructionPanel');
+  
+  let isSpinning = false;
+  let currentRotation = 0; // tracking actual deg rotate
+  
+  spinBtn.addEventListener('click', () => {
+    if (isSpinning) return;
+    isSpinning = true;
+
+    resultPanel.classList.add('d-none');
+    noPrizePanel.classList.add('d-none');
+    instructionPanel.classList.remove('d-none');
+
+    // Mặc định cho quay UI, lát kiểm tra server
+    fetch('/api/lucky_spin', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'}
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (!data.success) {
+            isSpinning = false;
+            alert(data.error);
+            if (data.error.includes("đăng nhập")) {
+                window.location.href = '/login';
+            }
+            return;
+        }
+
+        const prizeIndex = data.prize_index;
+        
+        // Calculate degree to land exactly in the middle of our target slice
+        const targetActualDeg = (600 - prizeIndex * 60) % 360;
+        const extraSpins = 360 * 5; // 5 full spins
+        const currentMod = currentRotation % 360;
+        let diff = targetActualDeg - currentMod;
+        if (diff < 0) diff += 360;
+        
+        const degreesToSpin = extraSpins + diff;
+        currentRotation += degreesToSpin;
+        
+        canvas.style.transition = 'transform 3.5s cubic-bezier(0.25, 0.1, 0.25, 1)';
+        canvas.style.transform = `rotate(${currentRotation}deg)`;
+
+        setTimeout(() => {
+          isSpinning = false;
+          const prize = segments[prizeIndex];
+          instructionPanel.classList.add('d-none');
+          
+          if (prize.code === "NONE") {
+            noPrizePanel.classList.remove('d-none');
+          } else {
+            document.getElementById('prizeText').textContent = prize.text;
+            document.getElementById('prizeCode').textContent = prize.code;
+            resultPanel.classList.remove('d-none');
+          }
+        }, 3600);
+    })
+    .catch(err => {
+        isSpinning = false;
+        alert("Lỗi kết nối máy chủ. Vui lòng thử lại!");
+        console.error(err);
+    });
+  });
+</script>
+{% endblock %}

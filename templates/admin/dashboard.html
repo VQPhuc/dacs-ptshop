@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %}Quản Trị Sản Phẩm | PT Sports{% endblock %}
+
+{% block content %}
+<div class="bg-dark text-white pt-4 pb-5 mb-5" style="margin-top: -1.5rem;">
+  <div class="container">
+     <div class="d-flex justify-content-between align-items-center">
+        <div>
+           <h2 class="fw-bolder text-uppercase mb-2"><i class="fas fa-shield-alt text-warning me-2"></i>Dashboard Quản Trị</h2>
+           <p class="mb-0 text-muted">Chào mừng Administrator. Quản lý kho hàng của bạn tại đây.</p>
+        </div>
+        <div class="d-flex gap-2">
+           <a href="{{ url_for('admin_categories') }}" class="btn btn-outline-warning fw-bold"><i class="fas fa-tags me-2"></i>Quản lý Danh Mục</a>
+           <a href="{{ url_for('admin_orders') }}" class="btn btn-outline-light fw-bold"><i class="fas fa-clipboard-list me-2"></i>Quản lý Đơn Hàng</a>
+        </div>
+     </div>
+  </div>
+</div>
+
+<div class="container my-5" style="margin-top: -3rem !important; position: relative; z-index: 10;">
+  <div class="card shadow-lg border-0 rounded-4">
+    <div class="card-header bg-white border-0 py-4 d-flex justify-content-between align-items-center rounded-top-4">
+      <h4 class="mb-0 fw-bold text-uppercase"><i class="fas fa-boxes text-primary me-2"></i>Sản phẩm trong kho</h4>
+      <a href="{{ url_for('admin_add_product') }}" class="btn btn-primary fw-bold text-uppercase rounded-pill shadow-sm hover-scale"><i class="fas fa-plus me-2"></i>Thêm Sản Phẩm Mới</a>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover table-striped align-middle mb-0">
+          <thead class="table-dark text-uppercase small">
+            <tr>
+              <th scope="col" class="py-3 px-4">Hình Ảnh</th>
+              <th scope="col" class="py-3">Mã & Tên SP</th>
+              <th scope="col" class="py-3 text-center">Danh mục</th>
+              <th scope="col" class="py-3 text-end">Giá Bán</th>
+              <th scope="col" class="py-3 text-center">Tùy chọn</th>
+              <th scope="col" class="py-3 text-end px-4">Hành động</th>
+            </tr>
+          </thead>
+          <tbody class="fw-semibold text-secondary">
+            {% for p in products %}
+            <tr>
+              <td class="px-4">
+                <img src="{{ url_for('static', filename='img/' + p.image) }}" class="rounded shadow-sm object-fit-cover border" style="width: 60px; height: 60px;" alt="{{ p.name }}">
+              </td>
+              <td class="text-dark">
+                <div class="fw-bold mb-1">{{ p.name }}</div>
+                <small class="text-muted"><i class="fas fa-hashtag me-1"></i>{{ p.id }}</small>
+              </td>
+              <td class="text-center">
+                 <span class="badge bg-secondary text-light px-2 py-1">{{ p.category }}</span>
+              </td>
+              <td class="text-end fw-bold text-danger">
+                 {{ p.price | replace('₫', 'VNĐ') | replace('VND', 'VNĐ') }}
+              </td>
+              <td class="text-center">
+                 {% if p.is_sale %}
+                 <span class="badge bg-danger mb-1 d-block w-75 mx-auto"><i class="fas fa-fire me-1"></i>Sale</span>
+                 {% endif %}
+                 {% if p.sizes %}
+                 <span class="badge bg-light text-dark border d-block w-75 mx-auto">{{ p.sizes }}</span>
+                 {% endif %}
+              </td>
+              <td class="text-end px-4">
+                <div class="d-flex justify-content-end gap-2">
+                  <a href="{{ url_for('admin_edit_product', id=p.ProductID) }}" class="btn btn-warning btn-sm fw-bold text-dark hover-scale"><i class="fas fa-edit"></i> Sửa</a>
+                  <form action="{{ url_for('admin_delete_product', id=p.ProductID) }}" method="POST" class="d-inline">
+                    <button type="submit" class="btn btn-danger btn-sm fw-bold hover-scale" onclick="return confirm('Bạn có chắc chắn muốn xóa sản phẩm này không?')"><i class="fas fa-trash-alt"></i> Xóa</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+               <td colspan="6" class="text-center py-5">
+                  <div class="text-muted"><i class="fas fa-box-open fs-1 mb-3"></i></div>
+                  <h5>Kho hàng trống!</h5>
+               </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

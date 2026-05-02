@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+
+{% block title %}Xếp Hạng & Thống Kê | PT Sports{% endblock %}
+
+{% block content %}
+<div class="bg-dark text-white pt-4 pb-5 mb-5" style="margin-top: -1.5rem;">
+  <div class="container">
+     <div class="d-flex justify-content-between align-items-center">
+        <div>
+           <h2 class="fw-bolder text-uppercase mb-2"><i class="fas fa-chart-line text-warning me-2"></i>Xếp Hạng & Thống Kê</h2>
+           <p class="mb-0 text-muted">Phân tích mặt hàng bán chạy và được đánh giá nhiều nhất trên hệ thống.</p>
+        </div>
+        <div class="d-flex gap-2">
+           <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-light fw-bold"><i class="fas fa-boxes me-2"></i>Sản Phẩm</a>
+           <a href="{{ url_for('admin_orders') }}" class="btn btn-outline-light fw-bold"><i class="fas fa-clipboard-list me-2"></i>Đơn Hàng</a>
+        </div>
+     </div>
+  </div>
+</div>
+
+<div class="container my-5" style="margin-top: -3rem !important; position: relative; z-index: 10;">
+  <div class="row g-4">
+    <!-- Cột Bán Chạy -->
+    <div class="col-lg-6">
+      <div class="card shadow-lg border-0 rounded-4 h-100">
+        <div class="card-header bg-white border-0 py-4 rounded-top-4 d-flex align-items-center">
+          <div class="bg-danger text-white rounded-circle d-flex justify-content-center align-items-center me-3 shadow" style="width: 45px; height: 45px;">
+             <i class="fas fa-fire fs-5"></i>
+          </div>
+          <h4 class="mb-0 fw-bold text-uppercase">Top 10 Bán Chạy Nhất</h4>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover table-striped align-middle mb-0">
+              <thead class="table-light text-uppercase small text-muted">
+                <tr>
+                  <th scope="col" class="py-3 px-4 text-center" style="width:60px;">Top</th>
+                  <th scope="col" class="py-3">Sản phẩm</th>
+                  <th scope="col" class="py-3 text-center">Đã Bán</th>
+                </tr>
+              </thead>
+              <tbody class="fw-semibold">
+                {% for item in top_selling %}
+                <tr>
+                  <td class="px-4 text-center">
+                    {% if loop.index == 1 %}<span class="badge bg-warning text-dark fs-6 rounded-circle shadow-sm" style="width:30px; height:30px; line-height:22px;">1</span>
+                    {% elif loop.index == 2 %}<span class="badge bg-secondary fs-6 rounded-circle shadow-sm" style="width:30px; height:30px; line-height:22px;">2</span>
+                    {% elif loop.index == 3 %}<span class="badge" style="background-color: #cd7f32; font-size:1rem; border-radius:50%; width:30px; height:30px; line-height:22px; box-shadow: 0 .125rem .25rem rgba(0,0,0,.075);">3</span>
+                    {% else %}<span class="text-muted fw-bold">{{ loop.index }}</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <div class="d-flex align-items-center gap-3">
+                      <img src="{{ url_for('static', filename='img/' + (item.Image or 'default.png')) }}" alt="{{ item.Name }}" style="width: 45px; height: 45px; object-fit: cover; border-radius: 6px;" class="shadow-sm border">
+                      <div class="fw-bold text-dark text-wrap">{{ item.Name }}</div>
+                    </div>
+                  </td>
+                  <td class="text-center">
+                    <span class="badge bg-success px-3 py-2 fs-6 rounded-pill"><i class="fas fa-check-circle me-1"></i> {{ item.total_sold or 0 }}</span>
+                  </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="3" class="text-center py-5 text-muted"><i class="fas fa-box-open fs-1 mb-3"></i><br>Chưa có dữ liệu đơn hàng.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cột Đánh Giá -->
+    <div class="col-lg-6">
+      <div class="card shadow-lg border-0 rounded-4 h-100">
+        <div class="card-header bg-white border-0 py-4 rounded-top-4 d-flex align-items-center">
+          <div class="bg-primary text-white rounded-circle d-flex justify-content-center align-items-center me-3 shadow" style="width: 45px; height: 45px;">
+             <i class="fas fa-star fs-5"></i>
+          </div>
+          <h4 class="mb-0 fw-bold text-uppercase">Top 10 Đánh Giá Nhiều Nhất</h4>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover table-striped align-middle mb-0">
+              <thead class="table-light text-uppercase small text-muted">
+                <tr>
+                  <th scope="col" class="py-3 px-4 text-center" style="width:60px;">Top</th>
+                  <th scope="col" class="py-3">Sản phẩm</th>
+                  <th scope="col" class="py-3 text-center">Reviews / Điểm</th>
+                </tr>
+              </thead>
+              <tbody class="fw-semibold">
+                {% for item in top_reviewed %}
+                <tr>
+                  <td class="px-4 text-center">
+                    {% if loop.index == 1 %}<span class="badge bg-warning text-dark fs-6 rounded-circle shadow-sm" style="width:30px; height:30px; line-height:22px;">1</span>
+                    {% elif loop.index == 2 %}<span class="badge bg-secondary fs-6 rounded-circle shadow-sm" style="width:30px; height:30px; line-height:22px;">2</span>
+                    {% elif loop.index == 3 %}<span class="badge" style="background-color: #cd7f32; font-size:1rem; border-radius:50%; width:30px; height:30px; line-height:22px; box-shadow: 0 .125rem .25rem rgba(0,0,0,.075);">3</span>
+                    {% else %}<span class="text-muted fw-bold">{{ loop.index }}</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <div class="d-flex align-items-center gap-3">
+                      <img src="{{ url_for('static', filename='img/' + (item.Image or 'default.png')) }}" alt="{{ item.Name }}" style="width: 45px; height: 45px; object-fit: cover; border-radius: 6px;" class="shadow-sm border">
+                      <div class="fw-bold text-dark text-wrap">{{ item.Name }}</div>
+                    </div>
+                  </td>
+                  <td class="text-center">
+                    <a href="{{ url_for('admin_product_reviews', id=item.ProductID) }}" class="badge bg-info text-dark px-3 py-1 fs-6 rounded-pill mb-1 text-decoration-none hover-scale d-inline-block">
+                       <i class="fas fa-comment-dots me-1"></i> {{ item.review_count or 0 }}
+                    </a>
+                    <div class="text-warning small fw-bold">
+                       {{ "%.1f"|format(item.avg_rating or 0) }} <i class="fas fa-star"></i>
+                    </div>
+                  </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="3" class="text-center py-5 text-muted"><i class="far fa-comments fs-1 mb-3"></i><br>Chưa có dữ liệu đánh giá.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

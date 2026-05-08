@@ -6,6 +6,9 @@ from urllib.parse import quote_plus
 from sqlalchemy import text
 from functools import wraps
 from datetime import datetime
+from authlib.integrations.flask_client import OAuth
+import random
+import string
 
 try:
     from dotenv import load_dotenv
@@ -21,6 +24,25 @@ except ImportError:
 app = Flask(__name__)
 app.secret_key = 'your_secret_key_123'
 app.config['TEMPLATES_AUTO_RELOAD'] = True
+
+oauth = OAuth(app)
+oauth.register(
+    name='google',
+    client_id=os.getenv('GOOGLE_CLIENT_ID'),
+    client_secret=os.getenv('GOOGLE_CLIENT_SECRET'),
+    server_metadata_url='https://accounts.google.com/.well-known/openid-configuration',
+    client_kwargs={'scope': 'openid email profile'}
+)
+
+oauth.register(
+    name='facebook',
+    client_id=os.getenv('FACEBOOK_CLIENT_ID'),
+    client_secret=os.getenv('FACEBOOK_CLIENT_SECRET'),
+    api_base_url='https://graph.facebook.com/v19.0/',
+    access_token_url='https://graph.facebook.com/v19.0/oauth/access_token',
+    authorize_url='https://www.facebook.com/v19.0/dialog/oauth',
+    client_kwargs={'scope': 'email public_profile'}
+)
 
 # === CẤU HÌNH SQL SERVER ===
 # === CẤU HÌNH SQL SERVER ===
@@ -110,9 +132,11 @@ class User(db.Model):
     UserID = db.Column(db.Integer, primary_key=True)
     Name = db.Column(db.Unicode(100), nullable=False)
     Email = db.Column(db.String(100), unique=True, nullable=False)
-    Password = db.Column(db.String(255), nullable=False)
+    Password = db.Column(db.String(255), nullable=True)
     Role = db.Column(db.String(20), nullable=False, default='user')
     LastSpinDate = db.Column(db.DateTime, nullable=True)
+    GoogleID = db.Column(db.String(255), unique=True, nullable=True)
+    FacebookID = db.Column(db.String(255), unique=True, nullable=True)
 
 # === MODEL PRODUCT ===
 class Product(db.Model):
@@ -1577,6 +1601,83 @@ def login():
             return render_with_user('auth/login.html', email=email)
     return render_with_user('auth/login.html')
 
+def handle_oauth_login(email, name, provider, provider_id):
+    user = User.query.filter_by(Email=email).first()
+    
+    if not user:
+        # Create a new user without a password (nullable)
+        user = User(Name=name, Email=email)
+        if provider == 'google':
+            user.GoogleID = provider_id
+        elif provider == 'facebook':
+            user.FacebookID = provider_id
+        db.session.add(user)
+    else:
+        # Link the account if not already linked
+        if provider == 'google' and not user.GoogleID:
+            user.GoogleID = provider_id
+        elif provider == 'facebook' and not user.FacebookID:
+            user.FacebookID = provider_id
+            
+    db.session.commit()
+    
+    session['user_email'] = user.Email
+    session['user_name'] = user.Name
+    session['user_role'] = user.Role
+    flash("Đăng nhập thành công!", "success")
+    return redirect(url_for('index'))
+
+@app.route('/login/google')
+def login_google():
+    redirect_uri = url_for('authorize_google', _external=True)
+    # prompt='select_account' ép Google luôn hiện bảng chọn tài khoản
+    return oauth.google.authorize_redirect(redirect_uri, prompt='select_account')
+
+@app.route('/authorize/google')
+def authorize_google():
+    try:
+        token = oauth.google.authorize_access_token()
+        resp = oauth.google.get('https://www.googleapis.com/oauth2/v3/userinfo')
+        user_info = resp.json()
+        email = user_info.get('email')
+        name = user_info.get('name', 'Google User')
+        google_id = str(user_info.get('sub', ''))
+        
+        if not email:
+            # Fallback nếu tài khoản không có email công khai
+            email = f"google_{google_id}@dacs.local"
+            
+        return handle_oauth_login(email, name, 'google', google_id)
+    except Exception as e:
+        flash(f"Lỗi đăng nhập Google: {str(e)}", "danger")
+        return redirect(url_for('login'))
+
+@app.route('/login/facebook')
+def login_facebook():
+    redirect_uri = url_for('authorize_facebook', _external=True)
+    # auth_type='reauthenticate' ép Facebook yêu cầu xác thực lại (hiện bảng đăng nhập)
+    return oauth.facebook.authorize_redirect(redirect_uri, auth_type='reauthenticate')
+
+@app.route('/authorize/facebook')
+def authorize_facebook():
+    try:
+        token = oauth.facebook.authorize_access_token()
+        resp = oauth.facebook.get('me?fields=id,name,email')
+        user_info = resp.json()
+        email = user_info.get('email')
+        name = user_info.get('name', 'Facebook User')
+        facebook_id = str(user_info.get('id', ''))
+        
+        if not email:
+            # Fallback nếu tài khoản đăng ký bằng SĐT và không có email
+            email = f"facebook_{facebook_id}@dacs.local"
+            
+        return handle_oauth_login(email, name, 'facebook', facebook_id)
+    except Exception as e:
+        flash(f"Lỗi đăng nhập Facebook: {str(e)}", "danger")
+        return redirect(url_for('login'))
+
+
 @app.route('/logout')
 def logout():
     session.clear() # Đảm bảo xóa hoàn toàn session để tránh dính cart/user cũ
@@ -1599,4 +1700,4 @@ def forgot_password():
     return render_with_user('auth/forgot_password.html')
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run(host='localhost', port=5000, debug=True)

@@ -31,7 +31,17 @@
               Trải Nghiệm Ngay <i class="fas fa-arrow-right ms-2"></i>
             </button>
           </form>
-          <div class="text-center mt-5">
+          <div class="text-center mt-4">
+            <p class="text-muted fw-semibold small mb-3">Hoặc đăng nhập bằng</p>
+            <div class="d-flex justify-content-center gap-3 mb-4">
+              <a href="{{ url_for('login_google') }}" class="btn btn-outline-danger fw-bold rounded-pill px-4 hover-scale">
+                <i class="fab fa-google me-2"></i> Google
+              </a>
+              <a href="{{ url_for('login_facebook') }}" class="btn btn-outline-primary fw-bold rounded-pill px-4 hover-scale">
+                <i class="fab fa-facebook-f me-2"></i> Facebook
+              </a>
+            </div>
+            
             <p class="text-muted fw-semibold small">Chưa có tài khoản?</p>
             <a href="{{ url_for('register') }}" class="btn btn-outline-dark fw-bold rounded-pill px-4 text-uppercase">Đăng ký ngay</a>
           </div>

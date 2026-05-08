@@ -28,7 +28,17 @@
               Hoàn Tất Đăng Ký <i class="fas fa-check-circle ms-2"></i>
             </button>
           </form>
-          <div class="text-center mt-5">
+          <div class="text-center mt-4">
+            <p class="text-muted fw-semibold small mb-3">Hoặc đăng ký nhanh bằng</p>
+            <div class="d-flex justify-content-center gap-3 mb-4">
+              <a href="{{ url_for('login_google') }}" class="btn btn-outline-danger fw-bold rounded-pill px-4 hover-scale">
+                <i class="fab fa-google me-2"></i> Google
+              </a>
+              <a href="{{ url_for('login_facebook') }}" class="btn btn-outline-primary fw-bold rounded-pill px-4 hover-scale">
+                <i class="fab fa-facebook-f me-2"></i> Facebook
+              </a>
+            </div>
+
             <p class="text-muted fw-semibold small">Đã có tài khoản?</p>
             <a href="{{ url_for('login') }}" class="btn btn-outline-dark fw-bold rounded-pill px-4 text-uppercase">Vào Đăng Nhập</a>
           </div>

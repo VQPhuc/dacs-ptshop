@@ -1,0 +1,380 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Tư Vấn Chọn Vợt Cầu Lông | PP Sport{% endblock %}
+
+{% block content %}
+<style>
+  .quiz-option-card {
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: 2px solid #e9ecef;
+  }
+  .quiz-option-card:hover {
+    border-color: #0dcaf0;
+    transform: translateY(-2px);
+  }
+  .btn-check:checked + .quiz-option-card {
+    border-color: #0d6efd !important;
+    background-color: #f0f7ff !important;
+    box-shadow: 0 4px 12px rgba(13, 110, 253, 0.15);
+  }
+</style>
+
+<div class="bg-dark text-white pt-4 pb-5 mb-5" style="margin-top: -1.5rem;">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <span class="badge bg-info text-dark fw-bold text-uppercase mb-2 px-3 py-2 rounded-pill">
+          <i class="fas fa-robot me-1"></i>Công Nghệ AI Huấn Luyện Viên
+        </span>
+        <h2 class="fw-bolder text-uppercase mb-2">
+          <i class="fas fa-wand-magic-sparkles text-info me-2"></i>AI Tư Vấn Chọn Vợt Chuẩn Xác
+        </h2>
+        <p class="mb-0 text-light opacity-75">Chỉ mất 30 giây chọn hồ sơ người chơi — AI sẽ phân tích lực tay, lối đánh và tìm ra cây vợt sinh ra dành cho bạn.</p>
+      </div>
+      <div>
+        <a href="{{ url_for('product', category='Vợt') }}" class="btn btn-outline-light fw-bold text-uppercase px-4 py-2 rounded-pill">
+          <i class="fas fa-th-large me-2"></i>Xem Tất Cả Vợt
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container my-5" style="margin-top: -3rem !important; position: relative; z-index: 10;">
+  <!-- FORM TRẮC NGHIỆM 4 BƯỚC -->
+  <div class="card border-0 shadow-lg rounded-4 overflow-hidden mb-5">
+    <div class="card-header bg-white py-4 px-4 border-bottom">
+      <h4 class="mb-0 fw-bold text-uppercase text-primary">
+        <i class="fas fa-clipboard-list me-2"></i>Hồ Sơ Người Chơi (Player Profiling)
+      </h4>
+    </div>
+    <div class="card-body p-4 p-md-5 bg-white">
+      <form id="aiAdvisorForm">
+        <!-- BƯỚC 1: TRÌNH ĐỘ -->
+        <div class="mb-4">
+          <h6 class="fw-bold text-uppercase text-dark mb-3">
+            <span class="badge bg-primary rounded-circle me-2">1</span>Trình độ chơi cầu lông hiện tại của bạn?
+          </h6>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <input type="radio" class="btn-check" name="level" id="lvl_new" value="Mới chơi" checked>
+              <label class="card quiz-option-card p-3 rounded-3 h-100" for="lvl_new">
+                <div class="fw-bold text-dark"><i class="fas fa-seedling text-success me-2"></i>Mới chơi</div>
+                <small class="text-muted mt-1">Mới làm quen kỹ thuật cơ bản, cần vợt dễ đánh và trợ lực tốt.</small>
+              </label>
+            </div>
+            <div class="col-md-4">
+              <input type="radio" class="btn-check" name="level" id="lvl_mid" value="Phong trào / Trung bình">
+              <label class="card quiz-option-card p-3 rounded-3 h-100" for="lvl_mid">
+                <div class="fw-bold text-dark"><i class="fas fa-running text-primary me-2"></i>Phong trào / Trung bình</div>
+                <small class="text-muted mt-1">Đã chơi ổn định, nắm rõ kỹ thuật phông, ve, đập và điều cầu.</small>
+              </label>
+            </div>
+            <div class="col-md-4">
+              <input type="radio" class="btn-check" name="level" id="lvl_pro" value="Bán chuyên / Khá giỏi">
+              <label class="card quiz-option-card p-3 rounded-3 h-100" for="lvl_pro">
+                <div class="fw-bold text-dark"><i class="fas fa-trophy text-warning me-2"></i>Bán chuyên / Khá giỏi</div>
+                <small class="text-muted mt-1">Kỹ thuật tốt, lực phát cầu chuẩn, cần vợt chính xác cao.</small>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- BƯỚC 2: LỰC CỔ TAY -->
+        <div class="mb-4">
+          <h6 class="fw-bold text-uppercase text-dark mb-3">
+            <span class="badge bg-primary rounded-circle me-2">2</span>Lực cổ tay của bạn như thế nào?
+          </h6>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <input type="radio" class="btn-check" name="wrist_strength" id="wrist_weak" value="Yếu / Nhẹ">
+              <label class="card quiz-option-card p-3 rounded-3 h-100" for="wrist_weak">
+                <div class="fw-bold text-dark"><i class="fas fa-feather text-info me-2"></i>Yếu / Nhẹ</div>
+                <small class="text-muted mt-1">Phông cầu cuối sân còn hơi đuối, ưu tiên vợt nhẹ và đũa dẻo.</small>
+              </label>
+            </div>
+            <div class="col-md-4">
+              <input type="radio" class="btn-check" name="wrist_strength" id="wrist_mid" value="Trung bình" checked>
+              <label class="card quiz-option-card p-3 rounded-3 h-100" for="wrist_mid">
+                <div class="fw-bold text-dark"><i class="fas fa-hand-rock text-primary me-2"></i>Trung bình</div>
+                <small class="text-muted mt-1">Phông cầu ổn định, đánh được đa số các dòng vợt 4U phổ biến.</small>
+              </label>
+            </div>
+            <div class="col-md-4">
+              <input type="radio" class="btn-check" name="wrist_strength" id="wrist_strong" value="Khỏe / Tốt">
+              <label class="card quiz-option-card p-3 rounded-3 h-100" for="wrist_strong">
+                <div class="fw-bold text-dark"><i class="fas fa-dumbbell text-danger me-2"></i>Khỏe / Tốt</div>
+                <small class="text-muted mt-1">Cổ tay khỏe, có thể thuần hóa tốt vợt 3U/4U thân cứng.</small>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- BƯỚC 3: LỐI ĐÁNH -->
+        <div class="mb-4">
+          <h6 class="fw-bold text-uppercase text-dark mb-3">
+            <span class="badge bg-primary rounded-circle me-2">3</span>Phong cách đánh sở trường của bạn?
+          </h6>
+          <div class="row g-3">
+            <div class="col-md-4">
+              <input type="radio" class="btn-check" name="play_style" id="style_atk" value="Tấn công đập cầu (Smash)">
+              <label class="card quiz-option-card p-3 rounded-3 h-100" for="style_atk">
+                <div class="fw-bold text-danger"><i class="fas fa-fire me-2"></i>Tấn công (Smash)</div>
+                <small class="text-muted mt-1">Thích đứng cầu sau, đập cầu cắm và uy lực áp đảo đối thủ.</small>
+              </label>
+            </div>
+            <div class="col-md-4">
+              <input type="radio" class="btn-check" name="play_style" id="style_all" value="Công thủ toàn diện" checked>
+              <label class="card quiz-option-card p-3 rounded-3 h-100" for="style_all">
+                <div class="fw-bold text-success"><i class="fas fa-balance-scale me-2"></i>Công thủ toàn diện</div>
+                <small class="text-muted mt-1">Linh hoạt vừa tấn công tốt vừa điều cầu, phòng thủ chắc chắn.</small>
+              </label>
+            </div>
+            <div class="col-md-4">
+              <input type="radio" class="btn-check" name="play_style" id="style_def" value="Phòng thủ & Phản tạt nhanh">
+              <label class="card quiz-option-card p-3 rounded-3 h-100" for="style_def">
+                <div class="fw-bold text-info"><i class="fas fa-bolt me-2"></i>Phản tạt / Bắt lưới</div>
+                <small class="text-muted mt-1">Ưa thích tốc độ vung vợt nhanh, tì đè cầu trên lưới, thủ cầu bền.</small>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- BƯỚC 4: NGÂN SÁCH & GHI CHÚ -->
+        <div class="row g-4 mb-4">
+          <div class="col-md-6">
+            <h6 class="fw-bold text-uppercase text-dark mb-2">
+              <span class="badge bg-primary rounded-circle me-2">4</span>Ngân sách dự kiến
+            </h6>
+            <select name="budget" id="budgetSelect" class="form-select bg-light border-0 py-3 fw-semibold">
+              <option value="Không giới hạn">Tất cả mức giá (Không giới hạn)</option>
+              <option value="Dưới 2 triệu">Dưới 2.000.000 VNĐ</option>
+              <option value="Từ 2 - 3.5 triệu">Từ 2.000.000 - 3.500.000 VNĐ</option>
+              <option value="Trên 3.5 triệu">Trên 3.500.000 VNĐ (Cao cấp)</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <h6 class="fw-bold text-uppercase text-dark mb-2">
+              <i class="fas fa-comment-dots text-primary me-1"></i>Yêu cầu thêm (Không bắt buộc)
+            </h6>
+            <input type="text" id="extraNoteInput" class="form-control bg-light border-0 py-3 fw-semibold" 
+                   placeholder="VD: Mình hay đánh đôi, thích vợt hãng Yonex hoặc Li-Ning...">
+          </div>
+        </div>
+
+        <div class="text-center pt-3 border-top">
+          <button type="submit" id="btnAnalyzeAI" class="btn btn-primary btn-lg fw-bold text-uppercase px-5 py-3 rounded-pill shadow hover-scale btn-anim">
+            <i class="fas fa-wand-magic-sparkles me-2"></i>Phân Tích & Gợi Ý Vợt Bằng AI
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- LOADING STATE -->
+  <div id="aiLoadingBox" class="text-center py-5 d-none">
+    <div class="spinner-border text-primary" style="width: 3.5rem; height: 3.5rem;" role="status"></div>
+    <h5 class="fw-bold text-uppercase text-primary mt-3">AI Đang Phân Tích Hồ Sơ & Chấm Điểm Kho Vợt...</h5>
+    <p class="text-muted">Vui lòng đợi trong giây lát để nhận kết quả chính xác nhất.</p>
+  </div>
+
+  <!-- KẾT QUẢ TƯ VẤN -->
+  <div id="aiResultSection" class="d-none">
+    <!-- Thông số lý tưởng -->
+    <div class="card border-0 shadow-lg rounded-4 bg-dark text-white mb-4 overflow-hidden">
+      <div class="card-body p-4 p-md-5">
+        <div class="row align-items-center g-4">
+          <div class="col-lg-6">
+            <span class="badge bg-info text-dark fw-bold text-uppercase mb-2 px-3 py-1 rounded-pill">
+              <i class="fas fa-check-circle me-1"></i>Kết Quả Phân Tích Chuyên Sâu
+            </span>
+            <h3 class="fw-bolder text-uppercase mb-3">Thông Số Vợt Lý Tưởng Dành Cho Bạn</h3>
+            <p class="text-light opacity-90 mb-0" id="aiSummaryAdvice" style="line-height: 1.7;"></p>
+          </div>
+          <div class="col-lg-6">
+            <div class="row g-3">
+              <div class="col-6">
+                <div class="p-3 rounded-3 bg-white bg-opacity-10 border border-secondary">
+                  <small class="text-info text-uppercase fw-bold d-block">Trọng Lượng</small>
+                  <div class="fs-5 fw-bolder mt-1" id="idealWeight">--</div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="p-3 rounded-3 bg-white bg-opacity-10 border border-secondary">
+                  <small class="text-info text-uppercase fw-bold d-block">Điểm Cân Bằng</small>
+                  <div class="fs-5 fw-bolder mt-1" id="idealBalance">--</div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="p-3 rounded-3 bg-white bg-opacity-10 border border-secondary">
+                  <small class="text-info text-uppercase fw-bold d-block">Độ Cứng Đũa</small>
+                  <div class="fs-5 fw-bolder mt-1" id="idealStiffness">--</div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="p-3 rounded-3 bg-white bg-opacity-10 border border-secondary">
+                  <small class="text-info text-uppercase fw-bold d-block">Mức Căng Gợi Ý</small>
+                  <div class="fs-6 fw-bolder mt-1" id="idealTension">--</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top 3 Cây vợt đề xuất -->
+    <h4 class="fw-bolder text-uppercase mb-4 text-dark">
+      <i class="fas fa-award text-warning me-2"></i>Top Cây Vợt Phù Hợp Nhất Với Bạn
+    </h4>
+    <div class="row g-4" id="aiRecommendationsGrid">
+      <!-- Render động bởi JS -->
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const form = document.getElementById('aiAdvisorForm');
+  const loadingBox = document.getElementById('aiLoadingBox');
+  const resultSection = document.getElementById('aiResultSection');
+  const recGrid = document.getElementById('aiRecommendationsGrid');
+
+  if (form) {
+    form.addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const level = document.querySelector('input[name="level"]:checked')?.value || 'Mới chơi';
+      const wrist = document.querySelector('input[name="wrist_strength"]:checked')?.value || 'Trung bình';
+      const playStyle = document.querySelector('input[name="play_style"]:checked')?.value || 'Công thủ toàn diện';
+      const budget = document.getElementById('budgetSelect')?.value || 'Không giới hạn';
+      const extraNote = document.getElementById('extraNoteInput')?.value || '';
+
+      resultSection.classList.add('d-none');
+      loadingBox.classList.remove('d-none');
+      loadingBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+      try {
+        const resp = await fetch('/api/ai-advisor', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            level: level,
+            wrist_strength: wrist,
+            play_style: playStyle,
+            budget: budget,
+            extra_note: extraNote
+          })
+        });
+        const data = await resp.json();
+        loadingBox.classList.add('d-none');
+
+        if (!data.success) {
+          alert(data.message || 'Không thể phân tích lúc này.');
+          return;
+        }
+
+        // Cập nhật khối thông số lý tưởng
+        document.getElementById('aiSummaryAdvice').textContent = data.summary_advice;
+        document.getElementById('idealWeight').textContent = data.ideal_profile.weight;
+        document.getElementById('idealBalance').textContent = data.ideal_profile.balance;
+        document.getElementById('idealStiffness').textContent = data.ideal_profile.stiffness;
+        document.getElementById('idealTension').textContent = data.ideal_profile.tension;
+
+        // Render Top 3 vợt
+        recGrid.innerHTML = '';
+        data.recommendations.forEach((item, idx) => {
+          const rankBadge = idx === 0 
+            ? '<span class="badge bg-warning text-dark px-3 py-2 rounded-pill fw-bold shadow-sm"><i class="fas fa-crown me-1"></i>Lựa Chọn #1</span>'
+            : `<span class="badge bg-dark text-white px-3 py-2 rounded-pill fw-bold shadow-sm">Gợi Ý #${idx + 1}</span>`;
+
+          const cardHtml = `
+            <div class="col-lg-4">
+              <div class="card border-0 shadow-lg rounded-4 h-100 d-flex flex-column overflow-hidden">
+                <div class="position-relative bg-light p-4 text-center" style="height: 240px;">
+                  <div class="position-absolute top-0 start-0 m-3">${rankBadge}</div>
+                  <div class="position-absolute top-0 end-0 m-3">
+                    <span class="badge bg-success fs-6 px-3 py-2 rounded-pill shadow-sm fw-bold">
+                      Hợp ${item.match_percent}%
+                    </span>
+                  </div>
+                  <img src="/static/img/${item.image}" alt="${item.name}" class="img-fluid h-100" style="object-fit: contain;">
+                </div>
+                <div class="card-body p-4 d-flex flex-column">
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="badge bg-light text-primary border border-primary-subtle">${item.brand}</span>
+                    <span class="fw-bolder text-danger fs-5">${item.price}</span>
+                  </div>
+                  <h5 class="fw-bold text-dark text-uppercase mb-3">
+                    <a href="/detail/${item.id}" class="text-dark text-decoration-none">${item.name}</a>
+                  </h5>
+
+                  <!-- Thông số -->
+                  <div class="d-flex flex-wrap gap-1 mb-3">
+                    <span class="badge bg-secondary-subtle text-dark border">${item.weight}</span>
+                    <span class="badge bg-info-subtle text-dark border">${item.balance}</span>
+                    <span class="badge bg-warning-subtle text-dark border">${item.stiffness}</span>
+                    <span class="badge bg-danger-subtle text-danger border">Max ${item.max_tension} LBS</span>
+                  </div>
+
+                  <!-- Nhận xét của AI -->
+                  <div class="p-3 rounded-3 bg-primary-subtle border border-primary-subtle small text-dark mb-4 flex-grow-1">
+                    <div class="fw-bold text-primary mb-1"><i class="fas fa-robot me-1"></i>Đánh giá từ AI:</div>
+                    ${item.ai_reason}
+                  </div>
+
+                  <div class="d-flex gap-2 mt-auto">
+                    <a href="/detail/${item.id}" class="btn btn-outline-dark fw-bold flex-grow-1 py-2 text-uppercase btn-sm">Chi Tiết</a>
+                    <button type="button" class="btn btn-primary fw-bold flex-grow-1 py-2 text-uppercase btn-sm btn-ai-add-cart" data-pid="${item.product_id}">
+                      <i class="fas fa-cart-plus me-1"></i>Thêm Giỏ
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+          recGrid.innerHTML += cardHtml;
+        });
+
+        // Gắn sự kiện thêm vào giỏ cho nút mới render
+        document.querySelectorAll('.btn-ai-add-cart').forEach(btn => {
+          btn.addEventListener('click', async function() {
+            const pid = this.getAttribute('data-pid');
+            const orig = this.innerHTML;
+            this.disabled = true;
+            this.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+            try {
+              const r = await fetch('/cart/api/add', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ product_id: parseInt(pid), quantity: 1, size: '', color: '' })
+              });
+              const d = await r.json();
+              if (d.success) {
+                this.classList.replace('btn-primary', 'btn-success');
+                this.innerHTML = '<i class="fas fa-check me-1"></i>Đã Thêm';
+                if (typeof fetchCart === 'function') fetchCart();
+                else if (typeof loadCart === 'function') loadCart();
+              } else {
+                alert(d.message || 'Không thể thêm vào giỏ.');
+                this.innerHTML = orig;
+              }
+            } catch (err) {
+              this.innerHTML = orig;
+            }
+            setTimeout(() => { this.disabled = false; }, 1000);
+          });
+        });
+
+        resultSection.classList.remove('d-none');
+        resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      } catch (err) {
+        loadingBox.classList.add('d-none');
+        alert('Có lỗi xảy ra khi kết nối máy chủ.');
+      }
+    });
+  }
+});
+</script>
+{% endblock %}

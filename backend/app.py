@@ -1152,94 +1152,165 @@ def api_exchange_spin():
 
 @app.route('/api/chat', methods=['POST'])
 def api_chat():
-    data = request.json
+    data = request.json or {}
     user_message = data.get('message', '').strip()
+    current_path = data.get('current_path', '/')
     if not user_message:
         return {"success": False, "error": "Empty message"}
 
-    # Attempt to use Gemini if API Key is available
+    # Fetch products & combos context (RAG Layer)
+    from sqlalchemy.sql import func
+    review_stats = db.session.query(
+        Review.ProductID, 
+        func.avg(Review.Rating).label('avg_rating'),
+        func.count(Review.ReviewID).label('review_count')
+    ).group_by(Review.ProductID).all()
+    review_dict = {r.ProductID: {'avg_rating': round(r.avg_rating, 1) if r.avg_rating else 0, 'count': r.review_count} for r in review_stats}
+
+    sales_stats = db.session.query(
+        OrderItem.ProductID,
+        func.sum(OrderItem.Quantity).label('total_sold')
+    ).group_by(OrderItem.ProductID).all()
+    sales_dict = {s.ProductID: s.total_sold for s in sales_stats}
+
+    products = Product.query.all()
+    products_context = "DANH SÁCH SẢN PHẨM HIỆN CÓ:\n"
+    for p in products:
+        r_stats = review_dict.get(p.ProductID, {'avg_rating': 0, 'count': 0})
+        t_sold = sales_dict.get(p.ProductID, 0)
+        specs_info = ""
+        if p.RacketWeight or p.RacketBalance:
+            specs_info = f", Thông số vợt: [{p.RacketWeight or ''} | {p.RacketBalance or ''} | {p.RacketStiffness or ''} | Max {p.RacketMaxTension or ''} LBS]"
+        products_context += (
+            f"- ProductID: {p.ProductID}, ID_String: {p.ID_String}, Tên: {p.Name}, Danh mục: {p.Category}, "
+            f"Thương hiệu: {p.Brand or 'Khác'}, Giá: {p.Price} ({p.current_price}đ), Tồn kho: {p.Stock or 0}, "
+            f"Ảnh: {p.Image}, Đánh giá: {r_stats['avg_rating']}⭐ ({r_stats['count']}), Lượt mua: {t_sold}{specs_info}\n"
+        )
+
+    active_combos = Combo.query.filter_by(IsActive=True).all()
+    combos_context = "DANH SÁCH GÓI COMBO TIẾT KIỆM:\n"
+    for c in active_combos:
+        combos_context += f"- ComboID: {c.ComboID}, Tên: {c.Name}, Giá Combo: {c.ComboPrice}đ (Giá lẻ: {c.OriginalTotalPrice}đ)\n"
+
+    # Attempt to use Gemini as Web Agent (Co-pilot)
     api_key = os.getenv('GEMINI_API_KEY')
     if api_key:
         try:
             import google.generativeai as genai
-            from sqlalchemy.sql import func
+            import json
             genai.configure(api_key=api_key)
-            
-            # Fetch reviews stats
-            review_stats = db.session.query(
-                Review.ProductID, 
-                func.avg(Review.Rating).label('avg_rating'),
-                func.count(Review.ReviewID).label('review_count')
-            ).group_by(Review.ProductID).all()
-            review_dict = {r.ProductID: {'avg_rating': round(r.avg_rating, 1) if r.avg_rating else 0, 'count': r.review_count} for r in review_stats}
-
-            # Fetch sales stats
-            sales_stats = db.session.query(
-                OrderItem.ProductID,
-                func.sum(OrderItem.Quantity).label('total_sold')
-            ).group_by(OrderItem.ProductID).all()
-            sales_dict = {s.ProductID: s.total_sold for s in sales_stats}
-            
-            # Fetch products from DB
-            products = Product.query.all()
-            products_context = "Danh sách sản phẩm hiện tại của shop:\n"
-            for p in products:
-                r_stats = review_dict.get(p.ProductID, {'avg_rating': 0, 'count': 0})
-                t_sold = sales_dict.get(p.ProductID, 0)
-                products_context += f"- ID: {p.ID_String}, Tên: {p.Name}, Danh mục: {p.Category}, Giá: {p.Price}, Hình ảnh: {p.Image}, Giảm giá: {p.current_discount}%, Đánh giá: {r_stats['avg_rating']} sao ({r_stats['count']} lượt), Lượt mua: {t_sold}\n"
-                
-            # Create a model instance and prompt it
             model = genai.GenerativeModel('gemini-2.5-flash')
-            system_prompt = (
-                "Bạn là trợ lý ảo tư vấn khách hàng của shop thể thao PT Sports, chuyên cung cấp các sản phẩm như Áo, Quần, Vợt, Giày, và Phụ kiện chơi cầu lông chính hãng.\n"
-                "Bạn thân thiện, xưng hô 'mình' - 'bạn' và luôn trả lời ngắn gọn, tư vấn nhiệt tình.\n\n"
-                "HỆ THỐNG CÁC CHỨC NĂNG CỦA SHOP:\n"
-                "- Trang chủ: <a href='/'>Trang chủ</a>\n"
-                "- Cửa hàng sản phẩm: <a href='/product'>Sản phẩm</a>\n"
-                "- Flash Sale: <a href='/sale'>Flash Sale</a> (Các sản phẩm đang được giảm giá cực sốc)\n"
-                "- Vòng quay may mắn: <a href='/lucky-wheel'>Vòng Quay</a> (Mỗi ngày khách sẽ được quay miễn phí để trúng voucher FREESHIP, giảm 10k, 50k...)\n"
-                "- Giới thiệu: <a href='/about'>Giới thiệu</a> (Thông tin chi tiết về shop PT Sports)\n"
-                "- Liên hệ & Phản hồi: <a href='/contact'>Liên hệ</a> (Nơi khách có thể gửi tin nhắn hỗ trợ, khiếu nại)\n"
-                "- Quản lý tài khoản (Đổi mật khẩu, Voucher, Đơn hàng): <a href='/my-account'>Quản lý Tài khoản</a> (Yêu cầu đăng nhập)\n\n"
-                f"{products_context}\n\n"
-                "Nhiệm vụ của bạn:\n"
-                "1. Dựa trên danh sách sản phẩm và các chức năng trên để hỗ trợ khách một cách chính xác nhất.\n"
-                "2. Nếu nhắc đến sản phẩm cụ thể, HÃY luồn link bằng thẻ HTML <a> với href='/detail/ID' (ví dụ: <a href='/detail/p1'>Áo HYFA FOG</a>) và luôn kèm thêm HÌNH ẢNH SẢN PHẨM bằng thẻ <img src='/static/img/TÊN_HÌNH_ẢNH' style='width:100%; border-radius:8px; margin-top:10px; margin-bottom:10px;'>.\n"
-                "3. Khi khách hỏi về khuyến mãi hay săn sale, hướng dẫn họ đến trang Flash Sale hoặc Vòng Quay may mắn (nhớ cung cấp thẻ <a>).\n"
-                "4. TUYỆT ĐỐI KHÔNG sử dụng Markdown (không dùng **, *, #, [], ()), CHỈ dùng HTML cơ bản (<b>, <i>, <a>, <img>, <br>).\n"
-                "5. ĐẶC BIỆT: Khi khách hỏi về 'sản phẩm bán chạy nhất', 'lượt mua nhiều nhất', hãy dựa vào cột 'Lượt mua' để gợi ý. Khi khách hỏi 'đánh giá tốt nhất', 'review tốt', hãy dựa vào 'Đánh giá' để tư vấn."
-            )
-            prompt = f"{system_prompt}\n\nKhách hàng: {user_message}\nTrợ lý ảo PT Sports:"
-            response = model.generate_content(prompt)
-            if response.text:
-                return {"success": True, "reply": response.text.replace("Trợ lý ảo PT Sports:", "").strip()}
-        except Exception as e:
-            print(f"Gemini API error: {e}")
-            
-    # Fallback / Mock logic if Gemini is not configured or failed
-    lower_msg = user_message.lower()
-    
-    if "size" in lower_msg or "cao" in lower_msg or "nặng" in lower_msg or "kg" in lower_msg:
-        response_text = "Dạ với thể trạng của bạn, bên mình khuyến nghị bạn tham khảo size L hoặc XL nhé để vận động được thoải mái nhất ạ. Bạn chọn mẫu nào để mình kiểm tra kho xem còn size không?"
-    elif "áo nam" in lower_msg:
-        response_text = "Dạ áo nam hiện shop đang có sẵn các mẫu chính hãng phiên bản mới nhất. Thiết kế form chuẩn, co giãn tốt ạ!<br><img src='/static/img/img1.png' style='width:100%; border-radius:8px; margin-top:10px;'><br><a href='/detail/p1'>Áo HYFA FOG</a>"
-    elif "áo" in lower_msg:
-        response_text = "Tại PT Sports, chúng mình có các mẫu Áo cầu lông cao cấp như Áo Yonex, Lining, thấm hút mồ hôi tốt. Bạn muốn xem cho Nam hay Nữ ạ?<br><img src='/static/img/img1.png' style='width:100%; border-radius:8px; margin-top:10px;'>"
-    elif "vợt" in lower_msg:
-        response_text = "Bên mình đang có các dòng vợt được săn đón như Yonex Astrox, Victor Thruster, Li-Ning Aeronaut. Bạn đang tìm vợt thiên công hay thủ?<br><img src='/static/img/img3.webp' style='width:100%; border-radius:8px; margin-top:10px;'><br><a href='/detail/p3'>Vợt Astrox 100zz</a>"
-    elif "giày" in lower_msg:
-        response_text = "Bên mình có các mẫu Giày cầu lông chính hãng chuyên dụng ôm chân, chống lật cổ chân và rất bền. Bạn đi size bao nhiêu ạ?"
-    elif "giá" in lower_msg or "bao nhiêu" in lower_msg:
-        response_text = "Bạn vui lòng cung cấp tên sản phẩm cụ thể để mình báo giá nhé! Các sản phẩm đang có giá cực ưu đãi và rất nhiều voucher Flash Sale."
-    elif "chào" in lower_msg or "hi" in lower_msg:
-        response_text = "Chào bạn! Trợ lý ảo PT Sports đã sẵn sàng. Mình có thể giúp gì cho quá trình mua sắm thể thao của bạn hôm nay?"
-    else:
-        response_text = "Cảm ơn bạn đã nhắn tin. Hiện tại mình đang trả lời theo kịch bản mẫu. Bạn có thể hỏi mình về áo, giày, vợt hoặc các size nhé!"
 
-    warning_text = "⚠️ (Bot đang chạy ở chế độ Mô phỏng / Chưa có API Key)<br>"
-    response_text = warning_text + response_text
-    
-    return {"success": True, "reply": response_text}
+            system_prompt = f"""Bạn là Trợ lý AI Co-pilot thông minh của shop cầu lông PP Sport (PT Sports).
+Khách hàng hiện tại có thể là người mới lần đầu vào web hoặc không rành công nghệ. Nhiệm vụ của bạn là VỪA giải đáp thân thiện, dễ hiểu, VỪA chủ động THỰC HIỆN THAO TÁC TRÊN WEB giúp họ (chuyển trang, lọc sản phẩm, thêm vào giỏ, mở bảng so sánh, mở trang đặt lịch căng vợt...).
+
+Trang khách đang đứng hiện tại: {current_path}
+
+BẢN ĐỒ CÁC TRANG & BỘ LỌC CỦA WEBSITE:
+1. Trang chủ: `/`
+2. Cửa hàng & Lọc sản phẩm: `/product`
+   - Có thể gắn tham số lọc URL: `?category=Vợt`, `brand=Yonex` (hoặc Li-Ning), `racket_weight=4U` (3U/4U/5U), `racket_balance=Nặng đầu` (Nặng đầu/Cân bằng/Nhẹ đầu), `racket_stiffness=Cứng` (Dẻo/Trung bình/Cứng), `racket_min_tension=28`, `min_price=1000000`, `max_price=4000000`, `q=từ khóa`
+3. Trang chi tiết 1 sản phẩm cụ thể: `/detail/ID_String` (VD: `/detail/VOT100ZZ`)
+4. AI Tư vấn chọn vợt (Trắc nghiệm 30s): `/ai-advisor` (Rất hợp cho người mới không biết chọn vợt nào)
+5. Trang Combo sản phẩm tiết kiệm: `/combos`
+6. Trang Đặt lịch căng vợt điện tử: `/stringing` (Có thể truyền `?lbs=26` để chọn sẵn mức ký!)
+7. Trang Theo dõi lịch sử căng vợt: `/stringing/history`
+8. Trang Flash Sale giảm giá: `/sale`
+9. Trang Vòng quay may mắn nhận Voucher: `/lucky-wheel`
+10. Trang Yêu thích (Wishlist): `/wishlist`
+11. Trang Tra cứu Bảo hành: `/warranty`
+12. Trang Tài khoản & Theo dõi đơn hàng: `/my-account`
+13. Trang Thanh toán / Giỏ hàng: `/checkout` hoặc `/login`
+
+{products_context}
+{combos_context}
+
+QUY TẮC TRẢ VỀ:
+Bạn BẮT BUỘC phải trả về DUY NHẤT một chuỗi JSON hợp lệ (không bọc ```json) theo đúng cấu trúc:
+{{
+  "reply": "Câu trả lời thân thiện, dễ hiểu cho người mới bằng HTML cơ bản (chỉ dùng <b>, <br>, <a>, <img>, KHÔNG dùng Markdown). Giải thích ngắn gọn bạn đang giúp họ làm gì.",
+  "action": {{
+    "type": "navigate | add_to_cart | open_compare | prefill_stringing | none",
+    "url": "Đường dẫn đích nếu type là navigate hoặc prefill_stringing (VD: /product?category=Vợt&racket_balance=Nhẹ đầu hoặc /detail/VOT100ZZ hoặc /ai-advisor)",
+    "product_id": 0,
+    "compare_ids": ["ID_String_1", "ID_String_2"],
+    "tension_lbs": 26
+  }}
+}}
+
+HƯỚNG DẪN CHỌN ACTION:
+- Nếu khách muốn xem 1 sản phẩm cụ thể (VD: "cho xem cây Astrox 100zz", "mở vợt Axforce 100") -> type: "navigate", url: "/detail/ID_String_cua_san_pham"
+- Nếu khách muốn tìm sản phẩm theo tiêu chí (VD: "tìm vợt nhẹ đầu dưới 4 triệu", "có áo cầu lông nào không", "vợt cho người mới tay yếu") -> type: "navigate", url: "/product?..." với bộ tham số lọc chính xác!
+- Nếu khách nói chưa biết chọn vợt nào, nhờ tư vấn chọn vợt từ đầu -> type: "navigate", url: "/ai-advisor"
+- Nếu khách muốn BỎ / THÊM sản phẩm vào giỏ hàng (VD: "mua giúp mình cây Astrox 100zz", "thêm đôi giày kia vào giỏ") -> type: "add_to_cart", product_id: <ProductID số nguyên của sản phẩm đó>.
+- Nếu khách muốn SO SÁNH 2 hoặc 3 cây vợt (VD: "so sánh Astrox 100zz với Axforce 100") -> type: "open_compare", compare_ids: ["VOT100ZZ", "VOTAX100"].
+- Nếu khách muốn ĐẶT LỊCH CĂNG VỢT (VD: "đặt lịch căng vợt 26 ký giúp mình") -> type: "prefill_stringing", url: "/stringing?lbs=26", tension_lbs: 26.
+- Nếu khách hỏi xem lịch sử căng vợt -> type: "navigate", url: "/stringing/history".
+- Nếu khách hỏi xem combo -> type: "navigate", url: "/combos".
+- Nếu khách hỏi đơn hàng của mình -> type: "navigate", url: "/my-account".
+- Nếu khách chỉ chào hỏi, hỏi kiến thức chung hoặc đã đứng đúng trang rồi -> type: "none".
+"""
+            prompt = f"{system_prompt}\n\nKhách hàng nói: \"{user_message}\""
+            response = model.generate_content(prompt)
+            raw_text = response.text.strip()
+            if raw_text.startswith('```'):
+                raw_text = raw_text.strip('`')
+                if raw_text.startswith('json'):
+                    raw_text = raw_text[4:].strip()
+            ai_data = json.loads(raw_text)
+            return {
+                "success": True,
+                "reply": ai_data.get("reply", "Mình đã tiếp nhận yêu cầu của bạn!"),
+                "action": ai_data.get("action", {"type": "none"})
+            }
+        except Exception as e:
+            print(f"Gemini Agent error (falling back): {e}")
+
+    # Smart Rule-based Agent Fallback (nếu API gặp sự cố hoặc hết quota)
+    lower_msg = user_message.lower()
+    action = {"type": "none"}
+
+    if "chọn vợt" in lower_msg or "tư vấn vợt" in lower_msg or "mới chơi" in lower_msg:
+        response_text = "Để chọn được cây vợt hợp tay nhất cho người mới, mình đang chuyển bạn sang trang <b>AI Tư Vấn Chọn Vợt</b>. Bạn chỉ cần bấm chọn 4 câu hỏi ngắn là có ngay kết quả nhé!"
+        action = {"type": "navigate", "url": "/ai-advisor"}
+    elif "so sánh" in lower_msg:
+        rackets = [p.ID_String for p in products if 'vợt' in (p.Category or '').lower()][:2]
+        response_text = "Mình đang đưa bạn tới trang cửa hàng và bật sẵn <b>Bảng So Sánh Vợt</b> để bạn dễ dàng đối chiếu thông số nhé!"
+        action = {"type": "open_compare", "compare_ids": rackets}
+    elif "căng vợt" in lower_msg and "lịch sử" in lower_msg:
+        response_text = "Mình đang mở trang <b>Theo Dõi Lịch Sử Căng Vợt</b> để bạn kiểm tra tiến độ ngay nhé!"
+        action = {"type": "navigate", "url": "/stringing/history"}
+    elif "căng vợt" in lower_msg or "đan vợt" in lower_msg:
+        response_text = "Mình đang đưa bạn đến trang <b>Đặt Lịch Căng Vợt Điện Tử</b>. Bạn chỉ cần điền tên, SĐT và chọn loại cước nhé!"
+        action = {"type": "prefill_stringing", "url": "/stringing?lbs=26", "tension_lbs": 26}
+    elif "combo" in lower_msg or "tiết kiệm" in lower_msg:
+        response_text = "Shop đang có nhiều bộ <b>Combo Siêu Tiết Kiệm</b>, mình chuyển bạn qua xem ngay nhé!"
+        action = {"type": "navigate", "url": "/combos"}
+    elif "đơn hàng" in lower_msg or "tài khoản" in lower_msg:
+        response_text = "Mình đang mở trang <b>Quản Lý Tài Khoản & Đơn Hàng</b> giúp bạn đây ạ!"
+        action = {"type": "navigate", "url": "/my-account"}
+    elif "nhẹ đầu" in lower_msg:
+        response_text = "Mình đang lọc sẵn các mẫu <b>Vợt Nhẹ Đầu</b> dễ đánh, linh hoạt cho bạn xem ngay!"
+        action = {"type": "navigate", "url": "/product?category=Vợt&racket_balance=Nhẹ đầu"}
+    elif "nặng đầu" in lower_msg or "đập cầu" in lower_msg:
+        response_text = "Mình đang lọc sẵn các mẫu <b>Vợt Nặng Đầu</b> chuyên công uy lực cho bạn đây ạ!"
+        action = {"type": "navigate", "url": "/product?category=Vợt&racket_balance=Nặng đầu"}
+    elif "sale" in lower_msg or "giảm giá" in lower_msg:
+        response_text = "Mình đưa bạn đến khu vực <b>Flash Sale</b> đang giảm giá cực sốc nhé!"
+        action = {"type": "navigate", "url": "/sale"}
+    elif "vợt" in lower_msg:
+        response_text = "Mình đang mở danh sách <b>Vợt Cầu Lông</b> kèm bộ lọc thông số để bạn dễ lựa chọn nhé!"
+        action = {"type": "navigate", "url": "/product?category=Vợt"}
+    elif "giày" in lower_msg:
+        response_text = "Mình đang mở danh mục <b>Giày Cầu Lông</b> êm chân, chống lật cho bạn xem ngay ạ!"
+        action = {"type": "navigate", "url": "/product?category=Giày"}
+    elif "áo" in lower_msg:
+        response_text = "Mình đang chuyển bạn sang khu vực <b>Áo Cầu Lông</b> chính hãng nhé!"
+        action = {"type": "navigate", "url": "/product?category=Áo"}
+    else:
+        response_text = "Xin chào! Mình là <b>AI Co-pilot của PP Sport</b>. Nếu bạn mới dùng web lần đầu, cứ nhắn cho mình điều bạn muốn (VD: <i>'Tìm vợt nhẹ đầu'</i>, <i>'Nhờ AI chọn vợt'</i>, <i>'Đặt lịch căng vợt'</i>, <i>'Xem combo'</i>), mình sẽ tự động mở đúng trang giúp bạn!"
+
+    return {"success": True, "reply": response_text, "action": action}
 
 
 
@@ -3684,6 +3755,227 @@ def admin_combo_delete(id):
     db.session.commit()
     flash('Đã xóa Combo thành công!', 'success')
     return redirect(url_for('admin_combos'))
+
+# ================= CHỨC NĂNG AI TƯ VẤN CHỌN VỢT =================
+@app.route('/ai-advisor')
+def ai_advisor():
+    return render_with_user('ai_advisor.html')
+
+@app.route('/api/ai-advisor', methods=['POST'])
+def api_ai_advisor():
+    data = request.json or {}
+    level = data.get('level', 'Mới chơi')
+    wrist = data.get('wrist_strength', 'Trung bình')
+    play_style = data.get('play_style', 'Công thủ toàn diện')
+    budget = data.get('budget', 'Không giới hạn')
+    extra_note = data.get('extra_note', '').strip()
+
+    # 1. Xác định thông số khuyến nghị lý tưởng dựa trên Player Profile
+    rec_weight = '4U'
+    rec_stiffness = 'Trung bình'
+    rec_balance = 'Cân bằng'
+    rec_tension = '24 - 26 LBS (~11 - 11.8 kg)'
+
+    if wrist == 'Yếu / Nhẹ' or level == 'Mới chơi':
+        rec_weight = '4U hoặc 5U'
+        rec_stiffness = 'Dẻo hoặc Trung bình'
+        rec_tension = '22 - 24 LBS (~10 - 11 kg)'
+    elif wrist == 'Khỏe / Tốt' and level == 'Bán chuyên / Khá giỏi':
+        rec_weight = '3U hoặc 4U'
+        rec_stiffness = 'Cứng'
+        rec_tension = '26 - 29 LBS (~11.8 - 13.2 kg)'
+
+    if 'Tấn công' in play_style:
+        rec_balance = 'Nặng đầu'
+    elif 'Phòng thủ' in play_style or 'Phản tạt' in play_style:
+        rec_balance = 'Nhẹ đầu'
+    else:
+        rec_balance = 'Cân bằng'
+
+    # 2. Lấy danh sách vợt từ DB và chấm điểm kỹ thuật (Rule-based Scoring)
+    rackets = Product.query.filter(Product.Category.ilike('%vợt%')).all()
+    if not rackets:
+        return {"success": False, "message": "Hiện cửa hàng chưa có sản phẩm vợt nào trong kho."}, 404
+
+    scored_rackets = []
+    for r in rackets:
+        score = 65  # Điểm nền
+        w_str = (r.RacketWeight or '').upper()
+        b_str = (r.RacketBalance or '')
+        s_str = (r.RacketStiffness or '')
+        price = r.current_price or r.PriceRaw or 0
+
+        # Chấm điểm cân bằng
+        if rec_balance == b_str:
+            score += 18
+        elif b_str == 'Cân bằng':
+            score += 8
+
+        # Chấm điểm trọng lượng
+        if '5U' in rec_weight and ('5U' in w_str or '4U' in w_str):
+            score += 8
+        elif '3U' in rec_weight and '3U' in w_str:
+            score += 8
+        elif '4U' in w_str:
+            score += 8
+
+        # Chấm điểm độ cứng
+        if wrist == 'Yếu / Nhẹ' or level == 'Mới chơi':
+            if s_str in ['Dẻo', 'Trung bình']:
+                score += 8
+            elif s_str == 'Cứng':
+                score -= 10
+        elif wrist == 'Khỏe / Tốt':
+            if s_str == 'Cứng':
+                score += 8
+            elif s_str == 'Trung bình':
+                score += 5
+        else:
+            if s_str == 'Trung bình':
+                score += 8
+
+        # Chấm điểm ngân sách
+        if budget == 'Dưới 2 triệu':
+            score += 8 if price < 2000000 else -15
+        elif budget == 'Từ 2 - 3.5 triệu':
+            score += 8 if 2000000 <= price <= 3500000 else -5
+        elif budget == 'Trên 3.5 triệu':
+            score += 8 if price > 3500000 else 0
+
+        # Còn hàng ưu tiên
+        if (r.Stock or 0) <= 0:
+            score -= 30
+
+        score = max(45, min(98, score))
+        scored_rackets.append((score, r))
+
+    scored_rackets.sort(key=lambda x: x[0], reverse=True)
+    top_candidates = scored_rackets[:5]
+
+    # Chuẩn bị danh sách mặc định (Fallback nếu không dùng được AI)
+    fallback_recommendations = []
+    for sc, r in top_candidates[:3]:
+        reason = f"Phù hợp {sc}% với hồ sơ của bạn. Cây vợt {r.Name} ({r.Brand or 'Chính hãng'}) có trọng lượng {r.RacketWeight or '4U'}, điểm cân bằng {r.RacketBalance or 'Cân bằng'} và độ cứng thân {r.RacketStiffness or 'Trung bình'}, đáp ứng tốt lối chơi {play_style.lower()}."
+        fallback_recommendations.append({
+            "id": r.ID_String,
+            "product_id": r.ProductID,
+            "name": r.Name,
+            "brand": r.Brand or 'Chính hãng',
+            "image": r.Image,
+            "price": r.to_dict()['price'],
+            "match_percent": sc,
+            "weight": r.RacketWeight or 'Đang cập nhật',
+            "balance": r.RacketBalance or 'Đang cập nhật',
+            "stiffness": r.RacketStiffness or 'Đang cập nhật',
+            "max_tension": r.RacketMaxTension or 28,
+            "stock": r.Stock or 0,
+            "ai_reason": reason
+        })
+
+    ideal_profile = {
+        "weight": rec_weight,
+        "balance": rec_balance,
+        "stiffness": rec_stiffness,
+        "tension": rec_tension
+    }
+
+    summary_advice = (
+        f"Dựa trên trình độ '{level}', lực cổ tay '{wrist}' và lối chơi '{play_style}', "
+        f"bạn nên ưu tiên các dòng vợt trọng lượng {rec_weight}, điểm cân bằng {rec_balance} "
+        f"và độ cứng thân {rec_stiffness}. Mức căng cước lý tưởng để phát huy tối đa hiệu quả là {rec_tension}."
+    )
+
+    # 3. Gọi Gemini AI để phân tích sâu và viết lời khuyên cá nhân hóa
+    api_key = os.getenv('GEMINI_API_KEY')
+    if api_key:
+        try:
+            import google.generativeai as genai
+            import json
+            genai.configure(api_key=api_key)
+            model = genai.GenerativeModel('gemini-2.5-flash')
+
+            candidates_text = ""
+            for sc, r in top_candidates:
+                candidates_text += (
+                    f"- ID: {r.ID_String} | Tên: {r.Name} | Hãng: {r.Brand} | Giá: {r.Price} | "
+                    f"Trọng lượng: {r.RacketWeight} | Điểm cân bằng: {r.RacketBalance} | "
+                    f"Độ cứng: {r.RacketStiffness} | Căng tối đa: {r.RacketMaxTension} LBS | Điểm khớp kỹ thuật: {sc}%\n"
+                )
+
+            prompt = f"""Bạn là Huấn Luyện Viên Cầu Lông chuyên nghiệp tại shop PP Sport.
+HỒ SƠ NGƯỜI CHƠI:
+- Trình độ: {level}
+- Lực cổ tay: {wrist}
+- Lối đánh: {play_style}
+- Ngân sách: {budget}
+- Ghi chú thêm: {extra_note if extra_note else 'Không có'}
+
+DANH SÁCH VỢT ỨNG CỬ VIÊN CỦA SHOP:
+{candidates_text}
+
+NHIỆM VỤ:
+Hãy chọn ra tối đa 3 cây vợt phù hợp nhất từ danh sách trên (chỉ chọn ID có trong danh sách) và trả về DUY NHẤT một chuỗi JSON hợp lệ theo đúng cấu trúc sau (không bọc markdown ```json):
+{{
+  "summary_advice": "Đoạn văn ngắn (2-3 câu) nhận xét chuyên môn về thể trạng, lối chơi của khách và giải thích tại sao nên chọn thông số {rec_weight}, {rec_balance}, thân {rec_stiffness}, mức căng {rec_tension}.",
+  "recommendations": [
+    {{
+      "id": "ID_String của vợt",
+      "match_percent": 95,
+      "ai_reason": "Giải thích cụ thể (2-3 câu) vì sao cây vợt này hợp với lực cổ tay và lối đánh của người chơi, kèm lưu ý mức căng phù hợp."
+    }}
+  ]
+}}"""
+            resp = model.generate_content(prompt)
+            raw_text = resp.text.strip()
+            if raw_text.startswith('```'):
+                raw_text = raw_text.strip('`')
+                if raw_text.startswith('json'):
+                    raw_text = raw_text[4:].strip()
+            ai_json = json.loads(raw_text)
+
+            if ai_json.get('summary_advice'):
+                summary_advice = ai_json['summary_advice']
+
+            if ai_json.get('recommendations'):
+                racket_map = {r.ID_String: r for _, r in top_candidates}
+                ai_recs = []
+                for item in ai_json['recommendations'][:3]:
+                    rid = item.get('id')
+                    if rid in racket_map:
+                        r = racket_map[rid]
+                        ai_recs.append({
+                            "id": r.ID_String,
+                            "product_id": r.ProductID,
+                            "name": r.Name,
+                            "brand": r.Brand or 'Chính hãng',
+                            "image": r.Image,
+                            "price": r.to_dict()['price'],
+                            "match_percent": item.get('match_percent', 90),
+                            "weight": r.RacketWeight or 'Đang cập nhật',
+                            "balance": r.RacketBalance or 'Đang cập nhật',
+                            "stiffness": r.RacketStiffness or 'Đang cập nhật',
+                            "max_tension": r.RacketMaxTension or 28,
+                            "stock": r.Stock or 0,
+                            "ai_reason": item.get('ai_reason', '')
+                        })
+                if ai_recs:
+                    return {
+                        "success": True,
+                        "source": "gemini_ai",
+                        "ideal_profile": ideal_profile,
+                        "summary_advice": summary_advice,
+                        "recommendations": ai_recs
+                    }
+        except Exception as e:
+            print(f"AI Advisor Gemini fallback triggered: {e}")
+
+    return {
+        "success": True,
+        "source": "rule_engine",
+        "ideal_profile": ideal_profile,
+        "summary_advice": summary_advice,
+        "recommendations": fallback_recommendations
+    }
 
 if __name__ == '__main__':
     app.run(host='localhost', port=5000, debug=True)

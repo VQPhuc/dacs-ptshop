@@ -65,6 +65,7 @@
         <li class="nav-item"><a class="nav-link px-3 py-3" href="{{ url_for('index') }}"><i class="fas fa-home me-1"></i> Trang chủ</a></li>
         <li class="nav-item"><a class="nav-link px-3 py-3" href="{{ url_for('product') }}"><i class="fas fa-box me-1"></i> Sản Phẩm</a></li>
         <li class="nav-item"><a class="nav-link px-3 py-3 text-warning" href="{{ url_for('combos') }}"><i class="fas fa-layer-group me-1"></i> Combo</a></li>
+        <li class="nav-item"><a class="nav-link px-3 py-3 text-info" href="{{ url_for('ai_advisor') }}"><i class="fas fa-wand-magic-sparkles me-1"></i> AI Chọn Vợt</a></li>
         <li class="nav-item"><a class="nav-link px-3 py-3 text-warning sale-link" href="{{ url_for('sale') }}"><i class="fas fa-bolt me-1"></i> Flash Sale</a></li>
         <li class="nav-item"><a class="nav-link px-3 py-3 text-info" href="{{ url_for('lucky_wheel') }}"><i class="fas fa-dharmachakra me-1"></i> Vòng Quay</a></li>
         <li class="nav-item"><a class="nav-link px-3 py-3" href="{{ url_for('about') }}"><i class="fas fa-info-circle me-1"></i> Giới thiệu</a></li>
@@ -199,25 +200,41 @@ window.APP_URLS = {
 };
 window.PRODUCTS_DATA = JSON.parse(document.getElementById('productsData').textContent || '[]');
 </script>
-<!-- Chatbot Widget -->
-<div class="chat-widget-btn" id="chatWidgetBtn" onclick="toggleChat()">
-  <i class="fas fa-comment-dots"></i>
+<!-- Chatbot Widget (AI Co-pilot) -->
+<div class="chat-widget-btn" id="chatWidgetBtn" onclick="toggleChat()" title="Trợ lý AI hướng dẫn & thao tác tự động">
+  <i class="fas fa-robot"></i>
 </div>
 
 <div class="chat-window shadow border border-light bg-white" id="chatWindow">
   <div class="chat-header p-3 text-white d-flex justify-content-between align-items-center" style="background: linear-gradient(135deg, #2563eb, #1d4ed8); border-top-left-radius: 12px; border-top-right-radius: 12px;">
-    <div class="fw-bold"><i class="fas fa-robot me-2"></i> Trợ Lý Ảo PT Sports</div>
-    <button type="button" class="btn-close btn-close-white" onclick="toggleChat()" style="font-size: 0.8rem;"></button>
+    <div class="fw-bold d-flex align-items-center gap-2">
+      <i class="fas fa-robot"></i>
+      <span>AI Co-pilot PP Sport</span>
+      <span class="badge bg-info text-dark rounded-pill" style="font-size: 10px;">Tự thao tác</span>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <button type="button" class="btn btn-sm text-white opacity-75 p-0" onclick="clearChatHistory()" title="Làm mới cuộc trò chuyện">
+        <i class="fas fa-redo-alt" style="font-size: 0.85rem;"></i>
+      </button>
+      <button type="button" class="btn-close btn-close-white" onclick="toggleChat()" style="font-size: 0.8rem;"></button>
+    </div>
   </div>
-  <div class="chat-body flex-grow-1 p-3 overflow-auto d-flex flex-column gap-2" id="chatBody" style="background-color: #f8fafc; font-size: 0.95rem;">
+  <div class="chat-body flex-grow-1 p-3 overflow-auto d-flex flex-column gap-2" id="chatBody" style="background-color: #f8fafc; font-size: 0.92rem;">
     <!-- Welcome message -->
-    <div class="chat-bubble bot bg-white text-dark p-3 rounded-4 border shadow-sm" style="max-width: 85%; align-self: flex-start; border-bottom-left-radius: 4px;">
-      <b>Xin chào!</b> 👋<br>Mình là AI trợ lý của PT Sports. Bạn cần tư vấn chọn Vợt, Áo, Quần hay Giày ạ?
+    <div class="chat-bubble bot bg-white text-dark p-3 rounded-4 border shadow-sm" style="max-width: 88%; align-self: flex-start; border-bottom-left-radius: 4px;">
+      <b>Xin chào!</b> 👋<br>Mình là <b>AI Co-pilot</b> của PP Sport. Nếu bạn mới vào web lần đầu, cứ nhắn điều bạn muốn — mình sẽ <b>tự động mở đúng trang, lọc sản phẩm hoặc thêm giỏ hàng</b> giúp bạn nhé!
+      <div class="d-flex flex-wrap gap-1 mt-2 pt-2 border-top">
+        <button type="button" class="btn btn-outline-primary btn-sm rounded-pill py-1 px-2" style="font-size: 11px;" onclick="quickAsk('Mình mới chơi, nhờ AI chọn vợt giúp')">🪄 Nhờ AI chọn vợt</button>
+        <button type="button" class="btn btn-outline-info btn-sm rounded-pill py-1 px-2 text-dark" style="font-size: 11px;" onclick="quickAsk('Tìm giúp mình vợt nhẹ đầu dễ đánh')">🔍 Vợt nhẹ đầu</button>
+        <button type="button" class="btn btn-outline-success btn-sm rounded-pill py-1 px-2" style="font-size: 11px;" onclick="quickAsk('Đặt lịch căng vợt 26 ký giúp mình')">🛠️ Đặt lịch căng vợt</button>
+        <button type="button" class="btn btn-outline-warning btn-sm rounded-pill py-1 px-2 text-dark" style="font-size: 11px;" onclick="quickAsk('Xem các gói combo tiết kiệm')">🎁 Combo tiết kiệm</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm rounded-pill py-1 px-2" style="font-size: 11px;" onclick="quickAsk('Kiểm tra đơn hàng của mình')">📦 Đơn hàng của tôi</button>
+      </div>
     </div>
   </div>
   <div class="chat-footer p-3 bg-white border-top" style="border-bottom-left-radius: 12px; border-bottom-right-radius: 12px;">
     <div class="input-group dropup">
-      <input type="text" id="chatInput" class="form-control rounded-pill border-secondary border-opacity-25" placeholder="Nhập câu hỏi của bạn..." onkeypress="handleChatPress(event)" style="padding-left: 20px;">
+      <input type="text" id="chatInput" class="form-control rounded-pill border-secondary border-opacity-25" placeholder="Bạn cần tìm gì cứ nhắn mình nhé..." onkeypress="handleChatPress(event)" style="padding-left: 20px;">
       <button class="btn btn-primary rounded-circle ms-2 shadow-sm flex-shrink-0 d-flex align-items-center justify-content-center" type="button" onclick="sendChatMessage()" style="width: 42px; height: 42px;">
         <i class="fas fa-paper-plane" style="margin-left: -2px;"></i>
       </button>
@@ -227,11 +244,56 @@ window.PRODUCTS_DATA = JSON.parse(document.getElementById('productsData').textCo
 
 <script src="{{ url_for('static', filename='js/main.js') }}?v=5"></script>
 <script>
+const CHAT_HISTORY_KEY = 'pp_copilot_history';
+const CHAT_OPEN_KEY = 'pp_copilot_open';
+
+function saveChatState() {
+  try {
+    const chatBody = document.getElementById('chatBody');
+    const bubbles = [];
+    chatBody.querySelectorAll('.saved-msg').forEach(el => {
+      bubbles.push({
+        role: el.dataset.role,
+        html: el.innerHTML
+      });
+    });
+    sessionStorage.setItem(CHAT_HISTORY_KEY, JSON.stringify(bubbles));
+  } catch (e) {}
+}
+
+function restoreChatState() {
+  try {
+    const isOpen = sessionStorage.getItem(CHAT_OPEN_KEY) === 'true';
+    const chatWindow = document.getElementById('chatWindow');
+    if (isOpen && chatWindow) {
+      chatWindow.classList.add('active');
+    }
+    const saved = sessionStorage.getItem(CHAT_HISTORY_KEY);
+    if (saved) {
+      const bubbles = JSON.parse(saved);
+      const chatBody = document.getElementById('chatBody');
+      bubbles.forEach(b => {
+        appendChatBubble(b.role, b.html, false);
+      });
+      scrollToChatBottom();
+    }
+  } catch (e) {}
+}
+
+function clearChatHistory() {
+  sessionStorage.removeItem(CHAT_HISTORY_KEY);
+  const chatBody = document.getElementById('chatBody');
+  chatBody.querySelectorAll('.saved-msg').forEach(el => el.remove());
+}
+
 function toggleChat() {
   const chatWindow = document.getElementById('chatWindow');
   chatWindow.classList.toggle('active');
-  if (chatWindow.classList.contains('active')) {
+  const isOpen = chatWindow.classList.contains('active');
+  sessionStorage.setItem(CHAT_OPEN_KEY, isOpen ? 'true' : 'false');
+  if (isOpen) {
     document.getElementById('chatInput').focus();
+    scrollToChatBottom();
   }
 }
 
@@ -244,7 +306,96 @@ function handleChatPress(e) {
 
 function scrollToChatBottom() {
   const chatBody = document.getElementById('chatBody');
-  chatBody.scrollTop = chatBody.scrollHeight;
+  if (chatBody) chatBody.scrollTop = chatBody.scrollHeight;
+}
+
+function quickAsk(text) {
+  const input = document.getElementById('chatInput');
+  input.value = text;
+  sendChatMessage();
+}
+
+function appendChatBubble(role, htmlContent, shouldSave = true) {
+  const chatBody = document.getElementById('chatBody');
+  const div = document.createElement('div');
+  div.dataset.role = role;
+  if (role === 'user') {
+    div.className = 'saved-msg chat-bubble user bg-primary text-white p-2 px-3 rounded-4 shadow-sm';
+    div.style.maxWidth = '85%';
+    div.style.alignSelf = 'flex-end';
+    div.style.borderBottomRightRadius = '4px';
+    div.textContent = htmlContent;
+  } else {
+    div.className = 'saved-msg chat-bubble bot bg-white text-dark p-3 rounded-4 border shadow-sm mt-1';
+    div.style.maxWidth = '88%';
+    div.style.alignSelf = 'flex-start';
+    div.style.borderBottomLeftRadius = '4px';
+    div.innerHTML = htmlContent;
+  }
+  chatBody.appendChild(div);
+  scrollToChatBottom();
+  if (shouldSave) saveChatState();
+  return div;
+}
+
+async function executeAgentAction(action) {
+  if (!action || !action.type || action.type === 'none') return;
+
+  if (action.type === 'navigate' || action.type === 'prefill_stringing') {
+    if (action.url) {
+      appendChatBubble('bot', `<span class="text-primary fw-bold small"><i class="fas fa-location-arrow fa-fade me-1"></i>Đang tự động chuyển bạn tới trang phù hợp...</span>`);
+      setTimeout(() => {
+        window.location.href = action.url;
+      }, 1100);
+    }
+  } else if (action.type === 'add_to_cart') {
+    if (action.product_id) {
+      try {
+        const res = await fetch('/cart/api/add', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ product_id: parseInt(action.product_id), quantity: 1, size: '', color: '' })
+        });
+        const rData = await res.json();
+        if (rData.success) {
+          if (typeof fetchCart === 'function') fetchCart();
+          else if (typeof loadCart === 'function') loadCart();
+          appendChatBubble('bot', `<span class="text-success fw-bold small"><i class="fas fa-check-circle me-1"></i>Đã tự động thêm sản phẩm vào giỏ hàng giúp bạn!</span>`);
+        } else {
+          appendChatBubble('bot', `<span class="text-danger small">⚠️ ${rData.message || 'Không thể thêm sản phẩm vào giỏ.'}</span>`);
+        }
+      } catch (e) {}
+    }
+  } else if (action.type === 'open_compare') {
+    const ids = action.compare_ids || [];
+    if (ids.length >= 2 && Array.isArray(window.PRODUCTS_DATA)) {
+      const compareItems = [];
+      ids.slice(0, 3).forEach(cid => {
+        const p = window.PRODUCTS_DATA.find(item => item.id === cid || String(item.ProductID) === String(cid));
+        if (p) {
+          compareItems.push({
+            id: p.id,
+            name: p.name,
+            image: '/static/img/' + p.image,
+            price: p.price,
+            brand: p.brand || '',
+            weight: p.racket_weight || '',
+            balance: p.racket_balance || '',
+            stiffness: p.racket_stiffness || '',
+            tension: p.racket_max_tension || '',
+            url: '/detail/' + p.id
+          });
+        }
+      });
+      if (compareItems.length >= 2) {
+        sessionStorage.setItem('pp_sport_racket_compare_list', JSON.stringify(compareItems));
+        appendChatBubble('bot', `<span class="text-info fw-bold small text-dark"><i class="fas fa-scale-balanced me-1"></i>Đang mở Bảng So Sánh ${compareItems.length} cây vợt giúp bạn...</span>`);
+        setTimeout(() => {
+          window.location.href = '/product?category=V%E1%BB%A3t&auto_compare=1';
+        }, 1100);
+      }
+    }
+  }
 }
 
 function sendChatMessage() {
@@ -252,17 +403,10 @@ function sendChatMessage() {
   const msg = input.value.trim();
   if (!msg) return;
 
-  const chatBody = document.getElementById('chatBody');
-  const userDiv = document.createElement('div');
-  userDiv.className = 'chat-bubble user bg-primary text-white p-2 rounded-4 shadow-sm';
-  userDiv.style.maxWidth = '85%';
-  userDiv.style.alignSelf = 'flex-end';
-  userDiv.style.borderBottomRightRadius = '4px';
-  userDiv.textContent = msg;
-  chatBody.appendChild(userDiv);
+  appendChatBubble('user', msg, true);
   input.value = '';
-  scrollToChatBottom();
 
+  const chatBody = document.getElementById('chatBody');
   const typingDiv = document.createElement('div');
   typingDiv.className = 'typing-indicator chat-bubble bot bg-white text-dark p-2 rounded-4 border shadow-sm mt-2';
   typingDiv.style.alignSelf = 'flex-start';
@@ -275,36 +419,29 @@ function sendChatMessage() {
   fetch('/api/chat', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ message: msg })
+    body: JSON.stringify({ message: msg, current_path: window.location.pathname + window.location.search })
   })
   .then(res => res.json())
   .then(data => {
     const indicator = document.getElementById('typingIndicator');
     if (indicator) indicator.remove();
     
-    const botDiv = document.createElement('div');
-    botDiv.className = 'chat-bubble bot bg-white text-dark p-3 rounded-4 border shadow-sm mt-2';
-    botDiv.style.maxWidth = '85%';
-    botDiv.style.alignSelf = 'flex-start';
-    botDiv.style.borderBottomLeftRadius = '4px';
-    botDiv.innerHTML = data.success ? data.reply.replace(/\n/g, '<br>') : 'Xin lỗi, hệ thống lỗi.';
-    chatBody.appendChild(botDiv);
-    scrollToChatBottom();
+    const replyHtml = data.success ? data.reply.replace(/\n/g, '<br>') : 'Xin lỗi, hệ thống đang bận.';
+    appendChatBubble('bot', replyHtml, true);
+
+    if (data.success && data.action) {
+      executeAgentAction(data.action);
+    }
   })
   .catch(err => {
     console.error(err);
     const indicator = document.getElementById('typingIndicator');
     if (indicator) indicator.remove();
-    const botDiv = document.createElement('div');
-    botDiv.className = 'chat-bubble bot bg-white text-dark p-3 rounded-4 border shadow-sm mt-2 text-danger';
-    botDiv.style.maxWidth = '85%';
-    botDiv.style.alignSelf = 'flex-start';
-    botDiv.style.borderBottomLeftRadius = '4px';
-    botDiv.innerHTML = 'Đã xảy ra lỗi kết nối. Bạn thử lại sau nhé!';
-    chatBody.appendChild(botDiv);
-    scrollToChatBottom();
+    appendChatBubble('bot', '<span class="text-danger">Đã xảy ra lỗi kết nối. Bạn thử lại sau nhé!</span>', true);
   });
 }
+
+document.addEventListener('DOMContentLoaded', restoreChatState);
 </script>
 {% block extra_js %}{% endblock %}
 </body>

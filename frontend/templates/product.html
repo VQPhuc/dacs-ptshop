@@ -661,6 +661,13 @@ document.addEventListener('DOMContentLoaded', function() {
 
   // Khởi tạo ban đầu
   updateUI();
+
+  // Tự động mở bảng so sánh nếu được AI Co-pilot điều hướng tới
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get('auto_compare') === '1' && compareList.length >= 2) {
+    renderCompareTable();
+    if (compareModal) compareModal.show();
+  }
 });
 </script>
 {% endblock %}

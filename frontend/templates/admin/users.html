@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+
+{% block title %}Quản lý Người Dùng | PT Sports{% endblock %}
+
+{% block content %}
+<div class="bg-dark text-white pt-4 pb-5 mb-5" style="margin-top: -1.5rem;">
+  <div class="container">
+     <div class="d-flex justify-content-between align-items-center">
+        <div>
+           <h2 class="fw-bolder text-uppercase mb-2"><i class="fas fa-users text-info me-2"></i>Quản Lý Người Dùng</h2>
+           <p class="mb-0 text-muted">Xem và thiết lập quyền hạn tài khoản trên hệ thống.</p>
+        </div>
+        <div class="d-flex gap-2">
+           <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-light fw-bold"><i class="fas fa-arrow-left me-2"></i>Quay lại</a>
+        </div>
+     </div>
+  </div>
+</div>
+
+<div class="container my-5" style="margin-top: -3rem !important; position: relative; z-index: 10;">
+  <div class="card shadow-lg border-0 rounded-4">
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover table-striped align-middle mb-0">
+          <thead class="table-light text-uppercase small text-muted">
+            <tr>
+              <th scope="col" class="py-3 px-4">ID</th>
+              <th scope="col" class="py-3">Tên & Email</th>
+              <th scope="col" class="py-3">Điểm / Quay</th>
+              <th scope="col" class="py-3">Quyền Hạn</th>
+              <th scope="col" class="py-3 text-end px-4">Hành Động</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for user in users %}
+            <tr>
+              <td class="px-4 fw-bold text-secondary">#{{ user.UserID }}</td>
+              <td>
+                <div class="fw-bold text-dark">{{ user.Name }}</div>
+                <div class="small text-muted">{{ user.Email }}</div>
+              </td>
+              <td>
+                <div class="small fw-bold text-primary"><i class="fas fa-coins me-1"></i> {{ user.Points or 0 }} Điểm</div>
+                <div class="small fw-bold text-success"><i class="fas fa-sync-alt me-1"></i> {{ user.SpinsAvailable or 0 }} Lượt</div>
+              </td>
+              <td>
+                {% if user.Role == 'admin' %}
+                <span class="badge bg-warning text-dark"><i class="fas fa-user-shield me-1"></i> Quản trị viên</span>
+                {% else %}
+                <span class="badge bg-secondary"><i class="fas fa-user me-1"></i> Khách hàng</span>
+                {% endif %}
+              </td>
+              <td class="text-end px-4">
+                <div class="d-flex gap-2 justify-content-end">
+                  <button type="button" class="btn btn-sm btn-outline-success" data-bs-toggle="modal" data-bs-target="#editPointsModal{{ user.UserID }}">
+                    <i class="fas fa-coins me-1"></i> Điểm
+                  </button>
+                  <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editRoleModal{{ user.UserID }}">
+                    <i class="fas fa-edit me-1"></i> Đổi quyền
+                  </button>
+                  <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteUserModal{{ user.UserID }}" {% if user.Email == 'admin@admin.com' %}disabled{% endif %}>
+                    <i class="fas fa-trash-alt"></i> Xóa
+                  </button>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modals đổi quyền -->
+{% for user in users %}
+<div class="modal fade" id="editRoleModal{{ user.UserID }}" tabindex="-1" aria-labelledby="editRoleModalLabel{{ user.UserID }}" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form action="{{ url_for('admin_update_user_role', id=user.UserID) }}" method="POST">
+        <div class="modal-header bg-dark text-white">
+          <h5 class="modal-title" id="editRoleModalLabel{{ user.UserID }}">Đổi quyền: {{ user.Name }}</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          {% if user.Email == 'admin@admin.com' %}
+          <p class="text-danger fw-bold"><i class="fas fa-exclamation-triangle me-2"></i>Không thể thay đổi quyền của tài khoản Admin mặc định.</p>
+          {% else %}
+          <div class="mb-3">
+            <label class="form-label fw-bold text-muted">Vai trò</label>
+            <select name="role" class="form-select shadow-sm">
+              <option value="user" {% if user.Role == 'user' %}selected{% endif %}>Khách hàng</option>
+              <option value="admin" {% if user.Role == 'admin' %}selected{% endif %}>Quản trị viên</option>
+            </select>
+          </div>
+          {% endif %}
+        </div>
+        <div class="modal-footer border-top-0">
+          <button type="button" class="btn btn-secondary text-uppercase fw-bold px-4" data-bs-dismiss="modal">Đóng</button>
+          {% if user.Email != 'admin@admin.com' %}
+          <button type="submit" class="btn btn-primary text-uppercase fw-bold px-4">Lưu thay đổi</button>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal cập nhật điểm -->
+<div class="modal fade" id="editPointsModal{{ user.UserID }}" tabindex="-1" aria-labelledby="editPointsModalLabel{{ user.UserID }}" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form action="{{ url_for('admin_update_user_points', id=user.UserID) }}" method="POST">
+        <div class="modal-header bg-success text-white">
+          <h5 class="modal-title" id="editPointsModalLabel{{ user.UserID }}">Cập nhật Điểm: {{ user.Name }}</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label fw-bold text-muted">Điểm tích lũy</label>
+            <input type="number" name="points" class="form-control shadow-sm" value="{{ user.Points or 0 }}" required min="0">
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-bold text-muted">Lượt quay khả dụng</label>
+            <input type="number" name="spins" class="form-control shadow-sm" value="{{ user.SpinsAvailable or 0 }}" required min="0">
+          </div>
+        </div>
+        <div class="modal-footer border-top-0">
+          <button type="button" class="btn btn-secondary text-uppercase fw-bold px-4" data-bs-dismiss="modal">Đóng</button>
+          <button type="submit" class="btn btn-success text-uppercase fw-bold px-4">Lưu thay đổi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal xác nhận xóa -->
+<div class="modal fade" id="deleteUserModal{{ user.UserID }}" tabindex="-1" aria-labelledby="deleteUserModalLabel{{ user.UserID }}" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-danger">
+      <form action="{{ url_for('admin_delete_user', id=user.UserID) }}" method="POST">
+        <div class="modal-header bg-danger text-white">
+          <h5 class="modal-title" id="deleteUserModalLabel{{ user.UserID }}"><i class="fas fa-exclamation-triangle me-2"></i>Xác nhận xóa tài khoản</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-0">Bạn có chắc chắn muốn xóa tài khoản <strong>{{ user.Name }}</strong> ({{ user.Email }}) không?</p>
+          <p class="text-danger small mt-2 fw-bold">Lưu ý: Thao tác này sẽ xóa toàn bộ dữ liệu giỏ hàng, đơn hàng, và đánh giá liên quan đến người dùng này. Không thể hoàn tác!</p>
+        </div>
+        <div class="modal-footer border-top-0">
+          <button type="button" class="btn btn-secondary text-uppercase fw-bold px-4" data-bs-dismiss="modal">Hủy</button>
+          <button type="submit" class="btn btn-danger text-uppercase fw-bold px-4">Xóa vĩnh viễn</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endfor %}
+{% endblock %}

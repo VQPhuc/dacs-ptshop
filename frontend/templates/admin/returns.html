@@ -1,0 +1,199 @@
+{% extends 'base.html' %}
+
+{% block title %}Quản Lý Đổi Trả | Admin PT Sports{% endblock %}
+
+{% block content %}
+<div class="bg-dark text-white pt-4 pb-5 mb-5" style="margin-top: -1.5rem;">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+      <div>
+        <h2 class="fw-bolder text-uppercase mb-2"><i class="fas fa-undo-alt text-danger me-2"></i>Quản Lý Đổi Trả Hàng
+        </h2>
+        <p class="mb-0 text-muted">Tiếp nhận và xử lý các yêu cầu đổi kích cỡ, đổi mẫu hoặc trả hàng hoàn tiền từ khách.
+        </p>
+      </div>
+      <div>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-light fw-bold">
+          <i class="fas fa-arrow-left me-2"></i>Dashboard
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container my-5" style="margin-top: -3.5rem !important; position: relative; z-index: 10;">
+  <!-- KPI THỐNG KÊ -->
+  <div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+      <a href="{{ url_for('admin_returns', status='all') }}" class="text-decoration-none">
+        <div class="card shadow-sm border-0 rounded-4 bg-white p-3 hover-scale border-start border-4 border-primary">
+          <div class="text-muted small fw-bold text-uppercase">Tổng yêu cầu</div>
+          <div class="fs-3 fw-bolder text-dark">{{ total_count }}</div>
+        </div>
+      </a>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <a href="{{ url_for('admin_returns', status='Chờ duyệt') }}" class="text-decoration-none">
+        <div class="card shadow-sm border-0 rounded-4 bg-white p-3 hover-scale border-start border-4 border-warning">
+          <div class="text-muted small fw-bold text-uppercase">Chờ xử lý duyệt</div>
+          <div class="fs-3 fw-bolder text-warning">{{ pending_count }}</div>
+        </div>
+      </a>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <a href="{{ url_for('admin_returns', status='Đã duyệt') }}" class="text-decoration-none">
+        <div class="card shadow-sm border-0 rounded-4 bg-white p-3 hover-scale border-start border-4 border-info">
+          <div class="text-muted small fw-bold text-uppercase">Đã duyệt (Chờ nhận hàng)</div>
+          <div class="fs-3 fw-bolder text-info">{{ approved_count }}</div>
+        </div>
+      </a>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <a href="{{ url_for('admin_returns', status='Đã hoàn thành') }}" class="text-decoration-none">
+        <div class="card shadow-sm border-0 rounded-4 bg-white p-3 hover-scale border-start border-4 border-success">
+          <div class="text-muted small fw-bold text-uppercase">Đã giải quyết xong</div>
+          <div class="fs-3 fw-bolder text-success">{{ completed_count }}</div>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <!-- BẢNG DANH SÁCH -->
+  <div class="card shadow-lg border-0 rounded-4 bg-white overflow-hidden">
+    <div
+      class="card-header bg-white border-0 py-4 px-4 d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <h4 class="mb-0 fw-bold text-uppercase"><i class="fas fa-list me-2 text-primary"></i>Danh sách yêu cầu đổi trả
+      </h4>
+      <div class="d-flex gap-2">
+        <select class="form-select form-select-sm shadow-none fw-bold"
+          onchange="location.href='{{ url_for('admin_returns') }}?status=' + this.value" style="width: auto;">
+          <option value="all" {% if current_status=='all' %}selected{% endif %}>Tất cả trạng thái</option>
+          <option value="Chờ duyệt" {% if current_status=='Chờ duyệt' %}selected{% endif %}>Chờ duyệt</option>
+          <option value="Đã duyệt" {% if current_status=='Đã duyệt' %}selected{% endif %}>Đã duyệt</option>
+          <option value="Đã hoàn thành" {% if current_status=='Đã hoàn thành' %}selected{% endif %}>Đã hoàn thành
+          </option>
+          <option value="Từ chối" {% if current_status=='Từ chối' %}selected{% endif %}>Từ chối</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover table-striped align-middle mb-0">
+          <thead class="table-dark text-uppercase small">
+            <tr>
+              <th scope="col" class="py-3 px-4">Mã / Ngày gửi</th>
+              <th scope="col" class="py-3">Đơn hàng & Khách hàng</th>
+              <th scope="col" class="py-3">Loại yêu cầu</th>
+              <th scope="col" class="py-3">Lý do & Bằng chứng</th>
+              <th scope="col" class="py-3 text-center">Trạng thái</th>
+              <th scope="col" class="py-3 text-center px-4">Xử lý</th>
+            </tr>
+          </thead>
+          <tbody class="fw-semibold text-secondary">
+            {% for r in returns %}
+            <tr>
+              <td class="px-4 text-dark">
+                <div class="fw-bold mb-1">#RT-{{ r.ReturnID }}</div>
+                <small class="text-muted"><i class="far fa-clock me-1"></i>{{ r.CreatedAt.strftime('%H:%M %d/%m/%Y')
+                  }}</small>
+              </td>
+              <td>
+                <div class="fw-bold text-dark">Đơn hàng #{{ r.OrderID }}</div>
+                <div class="text-muted small">{{ r.User.Name if r.User else 'Khách' }} ({{ r.User.Email if r.User else
+                  '' }})</div>
+                {% if r.Product %}
+                <div class="text-primary small fw-semibold"><i class="fas fa-tag me-1"></i>{{ r.Product.Name }}</div>
+                {% endif %}
+              </td>
+              <td>
+                {% if r.ReturnType == 'Đổi hàng' %}
+                <span class="badge bg-primary px-3 py-2 rounded-pill"><i class="fas fa-exchange-alt me-1"></i> Đổi size
+                  / mẫu</span>
+                {% else %}
+                <span class="badge bg-danger px-3 py-2 rounded-pill"><i class="fas fa-money-bill-wave me-1"></i> Trả
+                  hàng hoàn tiền</span>
+                {% endif %}
+              </td>
+              <td>
+                <div class="text-dark small mb-1" style="max-width: 280px;">{{ r.Reason }}</div>
+                {% if r.ImageEvidence %}
+                <a href="{{ url_for('static', filename='img/' + r.ImageEvidence) }}" target="_blank"
+                  class="badge bg-light text-dark border small text-decoration-none">
+                  <i class="fas fa-image me-1 text-primary"></i> Xem ảnh lỗi
+                </a>
+                {% endif %}
+                {% if r.AdminNote %}
+                <div class="text-success small mt-1"><strong>Phản hồi:</strong> {{ r.AdminNote }}</div>
+                {% endif %}
+              </td>
+              <td class="text-center">
+                {% if r.Status == 'Chờ duyệt' %}
+                <span class="badge bg-warning text-dark py-2 px-3 rounded-pill fw-bold">Chờ duyệt</span>
+                {% elif r.Status == 'Đã duyệt' %}
+                <span class="badge bg-info text-dark py-2 px-3 rounded-pill fw-bold">Đã duyệt</span>
+                {% elif r.Status == 'Đã hoàn thành' %}
+                <span class="badge bg-success py-2 px-3 rounded-pill fw-bold">Đã hoàn thành</span>
+                {% else %}
+                <span class="badge bg-danger py-2 px-3 rounded-pill fw-bold">{{ r.Status }}</span>
+                {% endif %}
+              </td>
+              <td class="text-center px-4">
+                <button type="button" class="btn btn-outline-primary btn-sm fw-bold rounded-pill px-3"
+                  data-bs-toggle="modal" data-bs-target="#editReturnModal{{ r.ReturnID }}">
+                  <i class="fas fa-edit me-1"></i> Cập nhật
+                </button>
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="6" class="text-center py-5 text-muted">
+                <i class="fas fa-inbox display-4 mb-3 d-block opacity-50"></i>
+                Chưa có yêu cầu đổi trả nào!
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal cập nhật Return (Đặt ngoài table để tránh lỗi trình duyệt bóc tách form) -->
+{% for r in returns %}
+<div class="modal fade" id="editReturnModal{{ r.ReturnID }}" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+      <div class="modal-header bg-dark text-white border-0 py-3 rounded-top-4">
+        <h5 class="modal-title fw-bold text-uppercase">Xử Lý Yêu Cầu Đổi Trả #RT-{{ r.ReturnID }}</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form action="{{ url_for('admin_update_return', id=r.ReturnID) }}" method="POST">
+        <div class="modal-body p-4 text-dark">
+          <div class="mb-3">
+            <label class="form-label fw-bold small text-uppercase">Trạng thái đổi trả</label>
+            <select name="status" class="form-select fw-bold">
+              <option value="Chờ duyệt" {% if r.Status=='Chờ duyệt' %}selected{% endif %}>Chờ duyệt (Chưa phản hồi)</option>
+              <option value="Đã duyệt" {% if r.Status=='Đã duyệt' %}selected{% endif %}>Đã duyệt (Chờ khách gửi bưu điện/đến shop)</option>
+              <option value="Đã hoàn thành" {% if r.Status=='Đã hoàn thành' %}selected{% endif %}>Đã hoàn thành (Đã gửi đổi/hoàn tiền)</option>
+              <option value="Từ chối" {% if r.Status=='Từ chối' %}selected{% endif %}>Từ chối (Không đủ điều kiện)</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-bold small text-uppercase">Ghi chú phản hồi cho khách</label>
+            <textarea name="admin_note" class="form-control" rows="3"
+              placeholder="Nhập hướng dẫn gửi hàng đổi hoặc lý do từ chối...">{{ r.AdminNote or '' }}</textarea>
+          </div>
+        </div>
+        <div class="modal-footer border-0 p-3 bg-light rounded-bottom-4">
+          <button type="button" class="btn btn-outline-secondary fw-bold rounded-pill px-4"
+            data-bs-dismiss="modal">Đóng</button>
+          <button type="submit" class="btn btn-primary fw-bold text-uppercase rounded-pill px-4">Lưu Xử Lý</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endfor %}
+{% endblock %}

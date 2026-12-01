@@ -1,0 +1,317 @@
+{% extends 'base.html' %}
+
+{% block title %}
+  {% if product %}Sửa Sản Phẩm{% else %}Thêm Sản Phẩm Mới{% endif %} | PT Sports
+{% endblock %}
+
+{% block content %}
+<div class="bg-dark text-white pt-4 pb-5 mb-5" style="margin-top: -1.5rem;">
+  <div class="container">
+     <div class="d-flex justify-content-between align-items-center">
+        <div>
+           <h2 class="fw-bolder text-uppercase mb-2"><i class="fas fa-boxes text-info me-2"></i>Quản Lý Sản Phẩm</h2>
+           <p class="mb-0 text-muted">{% if product %}Cập nhật thông tin sản phẩm.{% else %}Thêm một sản phẩm mới vào kho.{% endif %}</p>
+        </div>
+        <div class="d-flex gap-2">
+           <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-light fw-bold"><i class="fas fa-arrow-left me-2"></i>Quay lại Dashboard</a>
+        </div>
+     </div>
+  </div>
+</div>
+
+<div class="container my-5" style="margin-top: -3rem !important; position: relative; z-index: 10;">
+  <div class="card shadow-lg border-0 rounded-4">
+    <div class="card-header bg-white border-0 py-4 rounded-top-4">
+      <h4 class="mb-0 fw-bold text-uppercase">
+        {% if product %}
+        <i class="fas fa-edit text-warning me-2"></i> Sửa Sản Phẩm <span class="text-primary">#{{ product.ID_String }}</span>
+        {% else %}
+        <i class="fas fa-plus-circle text-success me-2"></i> Thêm Sản Phẩm Mới
+        {% endif %}
+      </h4>
+    </div>
+    <div class="card-body p-4 p-md-5">
+      <form method="POST" enctype="multipart/form-data">
+        <div class="row g-4">
+          <div class="col-md-6">
+            <label class="form-label fw-bold small text-uppercase text-muted">Mã Sản Phẩm (ID String) <span class="text-danger">*</span></label>
+            <input type="text" class="form-control bg-light border-0 py-2 fw-semibold" name="id_str" value="{{ product.ID_String if product else '' }}" required placeholder="Ví dụ: p1">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-bold small text-uppercase text-muted">Tên Sản Phẩm <span class="text-danger">*</span></label>
+            <input type="text" class="form-control bg-light border-0 py-2 fw-semibold" name="name" value="{{ product.Name if product else '' }}" required placeholder="Ví dụ: Áo Cầu Lông Yonex">
+          </div>
+          
+          <div class="col-md-6">
+            <label class="form-label fw-bold small text-uppercase text-muted">Lưu ảnh vào thư mục</label>
+            <select name="target_folder" class="form-select bg-light border-0 py-2 fw-semibold mb-2">
+              <option value="">(Thư mục gốc)</option>
+              {% for folder in img_folders %}
+              <option value="{{ folder }}" {% if product and product.Image and product.Image.startswith(folder + '/') %}selected{% endif %}>{{ folder }}</option>
+              {% endfor %}
+            </select>
+            <label class="form-label fw-bold small text-uppercase text-muted">Tải ảnh chính lên</label>
+            <input type="file" class="form-control bg-light border-0 py-2 fw-semibold" name="image_file" accept="image/*">
+            {% if product and product.Image %}
+            <small class="text-muted d-block mt-2">Ảnh hiện tại: <strong>{{ product.Image }}</strong></small>
+            {% endif %}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-bold small text-uppercase text-muted">Tải ảnh phụ mới lên</label>
+            <input type="file" class="form-control bg-light border-0 py-2 fw-semibold" name="additional_image_files" accept="image/*" multiple>
+            <small class="text-muted d-block mt-1">Sẽ được lưu vào cùng thư mục bạn chọn bên trên.</small>
+            {% if product and product.AdditionalImages %}
+            <div class="mt-2">
+              <span class="text-muted d-block small mb-1">Ảnh phụ hiện tại:</span>
+              <div class="d-flex flex-wrap gap-2">
+                {% for img in product.AdditionalImages.split(',') %}
+                {% if img.strip() %}
+                <div class="position-relative">
+                  <img src="{{ url_for('static', filename='img/' + img.strip()) }}" class="rounded shadow-sm border" style="width: 60px; height: 60px; object-fit: cover;" title="{{ img.strip() }}">
+                </div>
+                {% endif %}
+                {% endfor %}
+              </div>
+              <div class="form-check mt-2">
+                <input class="form-check-input" type="checkbox" name="clear_additional_images" id="clear_additional_images">
+                <label class="form-check-label text-danger small" for="clear_additional_images">
+                  Xóa tất cả ảnh phụ cũ (Chọn nếu bạn tải lên bị trùng hoặc muốn up lại từ đầu)
+                </label>
+              </div>
+            </div>
+            {% endif %}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-bold small text-uppercase text-muted">Danh Mục <span class="text-danger">*</span></label>
+            <select name="category" id="categorySelect" class="form-select bg-light border-0 py-2 fw-semibold">
+              {% for cat in categories %}
+              <option value="{{ cat.Name }}" {% if product and product.Category == cat.Name %}selected{% endif %}>{{ cat.Name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          
+          <div class="col-md-6">
+            <label class="form-label fw-bold small text-uppercase text-muted">Thương Hiệu</label>
+            <select name="brand" class="form-select bg-light border-0 py-2 fw-semibold">
+              <option value="">-- Chọn thương hiệu --</option>
+              {% for b in brands %}
+              <option value="{{ b.Name }}" {% if product and product.Brand == b.Name %}selected{% endif %}>{{ b.Name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          
+          <div class="col-md-6">
+            <label class="form-label fw-bold small text-uppercase text-muted">Số lượng kho (Stock) <span class="text-danger">*</span></label>
+            <input type="number" class="form-control bg-light border-0 py-2 fw-semibold" name="stock" value="{{ product.Stock if product else '100' }}" min="0" required placeholder="Ví dụ: 100">
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label fw-bold small text-uppercase text-muted">Giá bán (Text hiển thị) <span class="text-danger">*</span></label>
+            <input type="text" class="form-control bg-light border-0 py-2 fw-semibold" name="price" value="{{ product.Price if product else '' }}" required placeholder="Ví dụ: 150.000 VNĐ">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-bold small text-uppercase text-muted">Giá trị (Viết liền hoặc dấu chấm) <span class="text-danger">*</span></label>
+            <input type="text" class="form-control bg-light border-0 py-2 fw-semibold" name="price_raw" value="{{ product.PriceRaw if product else '' }}" required placeholder="Ví dụ: 150.000">
+          </div>
+
+          <div class="col-12">
+            <label class="form-label fw-bold small text-uppercase text-muted">Mô tả Sản Phẩm</label>
+            <textarea class="form-control bg-light border-0 py-2 fw-semibold" name="desc" rows="4" placeholder="Nhập mô tả chi tiết sản phẩm để khách hàng xem trên trang chi tiết...">{{ product.Desc if product else '' }}</textarea>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label fw-bold small text-uppercase text-muted">Kích cỡ phân cách bằng dấu phẩy (VD: S,M,L,XL)</label>
+            <input type="text" class="form-control bg-light border-0 py-2 fw-semibold" name="sizes" value="{{ product.Sizes if product else '' }}" placeholder="Ví dụ: S,M,L">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-bold small text-uppercase text-muted">Màu sắc phân cách bằng dấu phẩy (VD: Đen,Đỏ)</label>
+            <input type="text" class="form-control bg-light border-0 py-2 fw-semibold" name="colors" value="{{ product.Colors if product else '' }}" placeholder="Ví dụ: Đen,Trắng,Đỏ">
+          </div>
+
+          <!-- KHU VỰC THÔNG SỐ KỸ THUẬT VỢT CẦU LÔNG -->
+          <div class="col-12" id="racketSpecsSection" style="display: none;">
+            <div class="card border border-info border-2 shadow-sm rounded-4 overflow-hidden">
+              <div class="card-header bg-info-subtle py-3 border-0 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold text-dark text-uppercase fs-6">
+                  <i class="fas fa-table-tennis-paddle-ball text-info me-2"></i>THÔNG SỐ KỸ THUẬT VỢT CẦU LÔNG
+                </h5>
+                <span class="badge bg-info text-dark fw-bold px-3 py-2 rounded-pill shadow-xs">
+                  <i class="fas fa-check-circle me-1"></i>Áp dụng cho Vợt cầu lông
+                </span>
+              </div>
+              <div class="card-body p-4 bg-white">
+                <div class="row g-4">
+                  <!-- Trọng lượng -->
+                  <div class="col-md-6">
+                    <label class="form-label fw-bold small text-uppercase text-muted">
+                      <i class="fas fa-weight-hanging text-primary me-1"></i>Trọng lượng vợt (Có thể chọn nhiều phiên bản)
+                    </label>
+                    <div class="d-flex flex-wrap gap-3 mt-1 p-3 bg-light rounded-3 border">
+                      {% set cur_weights = (product.RacketWeight.split(',') | map('trim') | list) if (product and product.RacketWeight) else [] %}
+                      <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="checkbox" name="racket_weight" value="3U" id="weight_3u"
+                               {% if '3U' in cur_weights %}checked{% endif %}>
+                        <label class="form-check-label fw-bold text-dark" for="weight_3u">
+                          3U <span class="text-muted fw-normal small">(85 - 89g)</span>
+                        </label>
+                      </div>
+                      <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="checkbox" name="racket_weight" value="4U" id="weight_4u"
+                               {% if '4U' in cur_weights %}checked{% endif %}>
+                        <label class="form-check-label fw-bold text-dark" for="weight_4u">
+                          4U <span class="text-muted fw-normal small">(80 - 84g)</span>
+                        </label>
+                      </div>
+                      <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="checkbox" name="racket_weight" value="5U" id="weight_5u"
+                               {% if '5U' in cur_weights %}checked{% endif %}>
+                        <label class="form-check-label fw-bold text-dark" for="weight_5u">
+                          5U <span class="text-muted fw-normal small">(75 - 79g)</span>
+                        </label>
+                      </div>
+                    </div>
+                    <small class="text-muted d-block mt-1">Hỗ trợ các mẫu vợt có nhiều phiên bản trọng lượng để khách chọn.</small>
+                  </div>
+
+                  <!-- Điểm cân bằng -->
+                  <div class="col-md-6">
+                    <label class="form-label fw-bold small text-uppercase text-muted">
+                      <i class="fas fa-balance-scale text-success me-1"></i>Điểm cân bằng
+                    </label>
+                    <select name="racket_balance" class="form-select bg-light border-0 py-2 fw-semibold">
+                      <option value="">-- Chọn điểm cân bằng --</option>
+                      <option value="Nặng đầu" {% if product and product.RacketBalance == 'Nặng đầu' %}selected{% endif %}>Nặng đầu (Head Heavy - Tấn công uy lực)</option>
+                      <option value="Cân bằng" {% if product and product.RacketBalance == 'Cân bằng' %}selected{% endif %}>Cân bằng (Even Balance - Công thủ toàn diện)</option>
+                      <option value="Nhẹ đầu" {% if product and product.RacketBalance == 'Nhẹ đầu' %}selected{% endif %}>Nhẹ đầu (Head Light - Phòng thủ, phản tạt)</option>
+                    </select>
+                    <small class="text-muted d-block mt-1">Đặc tính phân bổ trọng lượng của đầu vợt.</small>
+                  </div>
+
+                  <!-- Độ cứng thân vợt -->
+                  <div class="col-md-6">
+                    <label class="form-label fw-bold small text-uppercase text-muted">
+                      <i class="fas fa-bolt text-warning me-1"></i>Độ cứng thân vợt
+                    </label>
+                    <select name="racket_stiffness" class="form-select bg-light border-0 py-2 fw-semibold">
+                      <option value="">-- Chọn độ cứng thân vợt --</option>
+                      <option value="Dẻo" {% if product and product.RacketStiffness == 'Dẻo' %}selected{% endif %}>Dẻo (Hi-Flex - Trợ lực nhiều, dễ đánh)</option>
+                      <option value="Trung bình" {% if product and product.RacketStiffness == 'Trung bình' %}selected{% endif %}>Trung bình (Medium - Cân bằng lực và kiểm soát)</option>
+                      <option value="Cứng" {% if product and product.RacketStiffness == 'Cứng' %}selected{% endif %}>Cứng (Stiff - Lực đập mạnh, đường cầu chuẩn xác)</option>
+                    </select>
+                    <small class="text-muted d-block mt-1">Độ uốn cong của đũa vợt khi vung cầu.</small>
+                  </div>
+
+                  <!-- Mức căng tối đa -->
+                  <div class="col-md-6">
+                    <label class="form-label fw-bold small text-uppercase text-muted">
+                      <i class="fas fa-tachometer-alt text-danger me-1"></i>Mức căng tối đa (LBS)
+                    </label>
+                    <div class="input-group">
+                      <input type="number" name="racket_max_tension" class="form-control bg-light border-0 py-2 fw-semibold" 
+                             value="{{ product.RacketMaxTension if (product and product.RacketMaxTension) else '' }}" 
+                             placeholder="Ví dụ: 28 hoặc 30" min="15" max="40">
+                      <span class="input-group-text bg-white border-0 fw-bold text-muted">LBS (~ 12-14.5 kg)</span>
+                    </div>
+                    <small class="text-muted d-block mt-1">Sức căng mặt cước tối đa mà khung vợt chịu được an toàn.</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {% if product and product.size_variants %}
+          <div class="col-12">
+            <div class="card border border-primary-subtle bg-light rounded-3 p-3">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <label class="form-label fw-bold small text-uppercase text-primary mb-0">
+                  <i class="fas fa-boxes me-1"></i>Chi tiết Tồn kho theo từng Size
+                </label>
+                <span class="badge bg-primary-subtle text-primary border border-primary-subtle">Tự động cộng dồn vào Stock</span>
+              </div>
+              <div class="row g-2">
+                {% for sv in product.size_variants %}
+                <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+                  <div class="input-group">
+                    <span class="input-group-text fw-bold bg-white text-dark">{{ sv.Size }}</span>
+                    <input type="number" 
+                           name="size_stock_{{ sv.Size }}" 
+                           class="form-control text-center fw-bold" 
+                           value="{{ sv.Stock }}" 
+                           min="0" 
+                           placeholder="0">
+                  </div>
+                </div>
+                {% endfor %}
+              </div>
+              <small class="text-muted mt-2 d-block">
+                <i class="fas fa-info-circle me-1"></i>Bạn có thể sửa số lượng cụ thể cho từng size ở trên, hoặc quản lý linh hoạt trong trang <a href="{{ url_for('admin_inventory') }}" class="text-primary fw-bold text-decoration-none">Quản Lý Tồn Kho</a>.
+              </small>
+            </div>
+          </div>
+          {% endif %}
+          <div class="col-md-6">
+            <label class="form-label fw-bold small text-uppercase text-muted">Giới tính</label>
+            <select name="gender" class="form-select bg-light border-0 py-2 fw-semibold">
+              <option value="Cả 2" {% if product and product.Gender == 'Cả 2' %}selected{% endif %}>Nam & Nữ</option>
+              <option value="Nam" {% if product and product.Gender == 'Nam' %}selected{% endif %}>Nam</option>
+              <option value="Nữ" {% if product and product.Gender == 'Nữ' %}selected{% endif %}>Nữ</option>
+            </select>
+          </div>
+          
+          <div class="col-md-6 border-start border-danger">
+             <label class="form-label fw-bold small text-uppercase text-danger">Giảm giá (%)</label>
+             <input type="number" class="form-control border-danger font-monospace fs-5 text-danger fw-bolder" name="discount_percent" min="0" max="100" value="{{ product.DiscountPercent if product else '0' }}" placeholder="VD: 30">
+             <small class="text-muted">Nhập 0 nếu không giảm.</small>
+          </div>
+
+          <div class="col-md-6 pt-3">
+            <label class="form-label fw-bold small text-uppercase text-muted">Kích hoạt Sale Rực Lửa ở trang chủ?</label>
+            <div class="form-check form-switch fs-5 mt-2">
+              <input class="form-check-input" type="checkbox" name="is_sale" id="isSale" {% if product and product.IsSale %}checked{% endif %}>
+              <label class="form-check-label ms-2 text-danger fw-bold" for="isSale">Hiện nhãn <i class="fas fa-fire"></i> SALE</label>
+            </div>
+          </div>
+
+          <div class="col-md-6 pt-3">
+            <label class="form-label fw-bold small text-uppercase text-muted">Thời điểm kết thúc Sale</label>
+            <input type="datetime-local" class="form-control bg-light border-0 py-2 fw-semibold" name="sale_end_time" value="{{ product.SaleEndTime.strftime('%Y-%m-%dT%H:%M') if product and product.SaleEndTime else '' }}">
+            <small class="text-muted">Không bắt buộc. Nếu để trống sẽ không hiển thị đếm ngược.</small>
+          </div>
+
+          <div class="col-12 border-top pt-4 mt-4 text-end">
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary fw-bold text-uppercase px-4 py-2 me-2">Hủy</a>
+            <button type="submit" class="btn btn-success fw-bold text-uppercase px-5 py-2 shadow-sm hover-scale btn-anim">
+              <i class="fas fa-save me-2"></i>Lưu Sản Phẩm
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const categorySelect = document.getElementById('categorySelect');
+  const racketSpecsSection = document.getElementById('racketSpecsSection');
+
+  function toggleRacketSpecs() {
+    if (!categorySelect || !racketSpecsSection) return;
+    const selectedText = (categorySelect.options[categorySelect.selectedIndex]?.text || categorySelect.value || '').toLowerCase().trim();
+    // Kiểm tra nếu danh mục có chứa từ 'vợt'
+    if (selectedText.includes('vợt')) {
+      racketSpecsSection.style.display = 'block';
+      racketSpecsSection.classList.add('animate__animated', 'animate__fadeIn');
+    } else {
+      racketSpecsSection.style.display = 'none';
+    }
+  }
+
+  if (categorySelect) {
+    categorySelect.addEventListener('change', toggleRacketSpecs);
+    // Kích hoạt ngay khi tải trang (để giữ trạng thái đúng khi Sửa sản phẩm)
+    toggleRacketSpecs();
+  }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,238 @@
+{% extends 'base.html' %}
+
+{% block title %}Thanh Toán | PT Sports{% endblock %}
+
+{% block content %}
+<div class="container my-5 pb-5">
+  <div class="mb-4 pb-2 border-bottom border-primary d-flex align-items-center">
+    <i class="fas fa-credit-card text-primary fs-2 me-3"></i>
+    <h2 class="mb-0 fw-bolder text-uppercase">Thanh Toán Đơn Hàng</h2>
+  </div>
+
+  <form method="POST" action="{{ url_for('checkout') }}" id="checkoutForm">
+    <!-- IDs của sản phẩm sẽ được gửi lên -->
+    <input type="hidden" name="ids" value="{{ ids }}">
+    
+    <div class="row g-4 mt-2">
+      <!-- Form Thông tin giao hàng -->
+      <div class="col-lg-7">
+        <div class="card shadow-sm border-0 rounded-4 mb-4">
+          <div class="card-header bg-dark text-white py-3 border-0 rounded-top-4">
+            <h5 class="mb-0 fw-bold text-uppercase"><i class="fas fa-map-marked-alt text-warning me-2"></i>Thông Tin Giao Hàng</h5>
+          </div>
+          <div class="card-body p-4 bg-white rounded-bottom-4">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label fw-bold small text-uppercase">Họ tên người nhận <span class="text-danger">*</span></label>
+                <input type="text" class="form-control bg-light border-0 py-2 fw-semibold" name="full_name" required placeholder="Nguyễn Văn A" value="{{ user_info.Name or '' }}">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-bold small text-uppercase">Số điện thoại <span class="text-danger">*</span></label>
+                <input type="text" class="form-control bg-light border-0 py-2 fw-semibold" name="phone" required placeholder="09xxxxxxx" value="{{ user_info.Phone or '' }}">
+              </div>
+              <div class="col-12">
+                <label class="form-label fw-bold small text-uppercase">Địa chỉ nhận hàng (Chi tiết) <span class="text-danger">*</span></label>
+                <textarea class="form-control bg-light border-0 py-2 fw-semibold" name="address" rows="3" required placeholder="Số nhà, đường, phường, quận...">{{ user_info.Address or '' }}</textarea>
+              </div>
+              
+              <div class="col-12 mt-4">
+                <h6 class="fw-bold mb-3 border-bottom pb-2">Phương Thức Vận Chuyển</h6>
+                <div class="form-check p-3 border rounded mb-2 bg-light custom-radio-box hover-scale-slight">
+                  <input class="form-check-input ms-1" type="radio" name="shipping_method" id="ship1" value="Tiết kiệm" required>
+                  <label class="form-check-label ms-2 d-flex justify-content-between w-100 cursor-pointer" for="ship1">
+                    <span class="fw-bold"><i class="fas fa-truck text-muted me-2"></i>Giao hàng tiết kiệm (3-5 ngày)</span>
+                    <span class="text-success fw-bold">15.000 VNĐ</span>
+                  </label>
+                </div>
+                <div class="form-check p-3 border rounded mb-2 bg-light custom-radio-box hover-scale-slight">
+                  <input class="form-check-input ms-1" type="radio" name="shipping_method" id="ship2" value="Nhanh" checked>
+                  <label class="form-check-label ms-2 d-flex justify-content-between w-100 cursor-pointer" for="ship2">
+                    <span class="fw-bold"><i class="fas fa-shipping-fast text-primary me-2"></i>Giao hàng nhanh (1-2 ngày)</span>
+                    <span class="text-danger fw-bold">30.000 VNĐ</span>
+                  </label>
+                </div>
+                <div class="form-check p-3 border rounded bg-light custom-radio-box hover-scale-slight">
+                  <input class="form-check-input ms-1" type="radio" name="shipping_method" id="ship3" value="Hỏa tốc">
+                  <label class="form-check-label ms-2 d-flex justify-content-between w-100 cursor-pointer" for="ship3">
+                    <span class="fw-bold"><i class="fas fa-rocket text-warning me-2"></i>Giao hỏa tốc (Trong ngày)</span>
+                    <span class="text-danger fw-bold">50.000 VNĐ</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="col-12 mt-4">
+                <h6 class="fw-bold mb-3 border-bottom pb-2">Mã Giảm Giá</h6>
+                <div class="input-group mb-1">
+                  <input type="text" id="voucherInput" class="form-control bg-light border-0 fw-bold text-uppercase" name="voucher_code" autocomplete="off" placeholder="Nhập mã voucher (vd: SHOPPT)">
+                </div>
+                <div id="voucherMessage"></div>
+                {% if user_vouchers and user_vouchers|length > 0 %}
+                <div class="d-flex flex-wrap gap-2 mt-2">
+                  <span class="text-muted small align-self-center me-1">Mã của bạn:</span>
+                  {% for code in user_vouchers %}
+                  <button type="button" class="btn btn-sm btn-outline-danger fw-bold rounded-pill px-3 py-1 voucher-btn" onclick="document.getElementById('voucherInput').value = '{{ code }}'">{{ code }}</button>
+                  {% endfor %}
+                </div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Đơn hàng & Tổng kết -->
+      <div class="col-lg-5">
+        <div class="card shadow-sm border-0 rounded-4 sticky-top" style="top: 100px;">
+          <div class="card-header bg-dark text-white py-3 border-0 rounded-top-4">
+            <h5 class="mb-0 fw-bold text-uppercase"><i class="fas fa-clipboard-list text-info me-2"></i>Tóm Tắt Đơn Hàng</h5>
+          </div>
+          <div class="card-body p-4 bg-white rounded-bottom-4">
+            <div class="d-flex flex-column gap-3 mb-4 max-h-300 overflow-auto pe-2">
+              {% for item in items %}
+              <div class="d-flex justify-content-between align-items-center border-bottom pb-2">
+                <div>
+                  <h6 class="fw-bold mb-1 text-dark">{{ item.name }}</h6>
+                  {% if item.size or item.color %}
+                  <div class="text-secondary small fw-medium mb-1">
+                    {% if item.size %}Size: {{ item.size }} {% endif %}
+                    {% if item.color %}Màu: {{ item.color }} {% endif %}
+                  </div>
+                  {% endif %}
+                  <small class="text-muted">SL: <span class="fw-bold text-dark">{{ item.quantity }}</span> x {{ item.price }}</small>
+                </div>
+                <div class="fw-bold text-danger">{{ "{:,.0f}".format(item.line_price).replace(',', '.') }} VNĐ</div>
+              </div>
+              {% endfor %}
+            </div>
+
+            <div class="bg-light p-3 rounded mb-4">
+              <div class="d-flex justify-content-between mb-2">
+                <span class="text-muted fw-semibold">Tạm tính:</span>
+                <span class="fw-bold" id="checkoutSubtotal" data-value="{{ total }}">{{ "{:,.0f}".format(total).replace(',', '.') }} VNĐ</span>
+              </div>
+              <div class="d-flex justify-content-between mb-2 text-primary">
+                <span class="fw-semibold">Phí giao hàng:</span>
+                <span class="fw-bold" id="checkoutShipping">+ 0 VNĐ</span>
+              </div>
+              <div class="d-flex justify-content-between mb-2 text-success">
+                <span class="fw-semibold">Giảm giá:</span>
+                <span class="fw-bold" id="checkoutDiscount">- 0 VNĐ</span>
+              </div>
+              <div class="d-flex justify-content-between mt-3 pt-2 border-top border-secondary">
+                <span class="fw-bold text-uppercase fs-5">Tổng cộng:</span>
+                <span class="fw-bolder text-danger fs-4" id="checkoutFinalTotal">{{ "{:,.0f}".format(total).replace(',', '.') }} VNĐ</span>
+              </div>
+            </div>
+
+            <h6 class="fw-bold mb-3 border-bottom pb-2">Phương Thức Thanh Toán</h6>
+            <div class="form-check p-3 border rounded mb-2 custom-radio-box hover-scale-slight">
+              <input class="form-check-input ms-1" type="radio" name="payment_method" id="pay1" value="COD" checked>
+              <label class="form-check-label ms-2 d-flex align-items-center cursor-pointer fw-bold" for="pay1">
+                <i class="fas fa-money-bill-wave text-success fs-4 me-3"></i> Thanh toán tiền mặt (COD)
+              </label>
+            </div>
+            <div class="form-check p-3 border rounded mb-4 custom-radio-box hover-scale-slight">
+              <input class="form-check-input ms-1" type="radio" name="payment_method" id="pay2" value="VNPay">
+              <label class="form-check-label ms-2 d-flex align-items-center cursor-pointer fw-bold" for="pay2">
+                <i class="fas fa-wallet text-primary fs-4 me-3"></i> Thanh toán qua VNPay
+              </label>
+            </div>
+
+            <button type="submit" class="btn btn-danger btn-lg w-100 fw-bold text-uppercase py-3 hover-scale btn-anim rounded-pill shadow">
+              Khẳng Định Đặt Hàng <i class="fas fa-arrow-right ms-2"></i>
+            </button>
+            <div class="text-center mt-3">
+              <a href="{{ url_for('product') }}" class="text-muted text-decoration-none small fw-semibold hover-text-dark"><i class="fas fa-undo me-1"></i> Quay lại giỏ hàng</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    function formatMoney(val) {
+        return Number(val).toLocaleString('vi-VN') + ' VNĐ';
+    }
+
+    var allVouchers = {{ all_vouchers_json | default('[]') | safe }};
+
+    function calculateTotal() {
+        var subtotalEl = document.getElementById('checkoutSubtotal');
+        if (!subtotalEl) return;
+        var subtotal = parseInt(subtotalEl.getAttribute('data-value')) || 0;
+        
+        var shippingFee = 0;
+        var shipMethod = document.querySelector('input[name="shipping_method"]:checked');
+        if (shipMethod) {
+            if (shipMethod.value === 'Tiết kiệm') shippingFee = 15000;
+            else if (shipMethod.value === 'Nhanh') shippingFee = 30000;
+            else if (shipMethod.value === 'Hỏa tốc') shippingFee = 50000;
+        }
+
+        var discountAmount = 0;
+        var voucherInput = document.getElementById('voucherInput');
+        var voucherMessage = document.getElementById('voucherMessage');
+        
+        if (voucherInput) {
+            var vc = voucherInput.value.trim().toUpperCase();
+            if (vc) {
+                var matchedVoucher = allVouchers.find(function(v) { return v.Code === vc; });
+                if (matchedVoucher) {
+                    if (subtotal < matchedVoucher.MinOrderValue) {
+                        if(voucherMessage) voucherMessage.textContent = 'Chưa đạt giá trị đơn tối thiểu ' + formatMoney(matchedVoucher.MinOrderValue);
+                        if(voucherMessage) voucherMessage.className = 'text-danger small fw-bold';
+                    } else {
+                        if (matchedVoucher.DiscountType === 'freeship') {
+                            discountAmount = shippingFee;
+                        } else if (matchedVoucher.DiscountType === 'percent') {
+                            discountAmount = Math.floor(subtotal * (matchedVoucher.DiscountAmount / 100));
+                        } else {
+                            discountAmount = matchedVoucher.DiscountAmount;
+                        }
+                        if(voucherMessage) voucherMessage.textContent = 'Đã áp dụng mã giảm giá!';
+                        if(voucherMessage) voucherMessage.className = 'text-success small fw-bold';
+                    }
+                } else {
+                    if(voucherMessage) voucherMessage.textContent = 'Mã giảm giá không hợp lệ hoặc hết hạn';
+                    if(voucherMessage) voucherMessage.className = 'text-danger small fw-bold';
+                }
+            } else {
+                if(voucherMessage) voucherMessage.textContent = '';
+            }
+        }
+
+        var finalTotal = subtotal + shippingFee - discountAmount;
+        if (finalTotal < 0) finalTotal = 0;
+
+        document.getElementById('checkoutShipping').textContent = '+ ' + formatMoney(shippingFee);
+        document.getElementById('checkoutDiscount').textContent = '- ' + formatMoney(discountAmount);
+        document.getElementById('checkoutFinalTotal').textContent = formatMoney(finalTotal);
+    }
+
+    var shipRadios = document.querySelectorAll('input[name="shipping_method"]');
+    shipRadios.forEach(function(radio) {
+        radio.addEventListener('change', calculateTotal);
+    });
+
+    var voucherInput = document.getElementById('voucherInput');
+    if (voucherInput) {
+        voucherInput.addEventListener('input', calculateTotal);
+    }
+    
+    // Support voucher buttons clicking to trigger change
+    var voucherBtns = document.querySelectorAll('.voucher-btn');
+    voucherBtns.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            setTimeout(calculateTotal, 50); // wait for inline script to set value
+        });
+    });
+
+    calculateTotal(); // Initial calc
+});
+</script>
+{% endblock %}

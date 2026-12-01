@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+
+{% block title %}Quản Lý Thương Hiệu | PT Sports{% endblock %}
+
+{% block content %}
+<div class="bg-dark text-white pt-4 pb-5 mb-5" style="margin-top: -1.5rem;">
+  <div class="container">
+     <div class="d-flex justify-content-between align-items-center">
+        <div>
+           <h2 class="fw-bolder text-uppercase mb-2"><i class="fas fa-copyright text-info me-2"></i>Quản Lý Thương Hiệu</h2>
+           <p class="mb-0 text-muted">Thêm, sửa, xóa các nhãn hàng thể thao (Yonex, Victor, Lining, Mizuno, Kumpoo...)</p>
+        </div>
+        <div class="d-flex gap-2">
+           <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-light fw-bold"><i class="fas fa-arrow-left me-2"></i>Quay lại Dashboard</a>
+        </div>
+     </div>
+  </div>
+</div>
+
+<div class="container my-5" style="margin-top: -3rem !important; position: relative; z-index: 10;">
+  <div class="row g-4">
+    <div class="col-lg-4">
+      <div class="card shadow-lg border-0 rounded-4">
+        <div class="card-header bg-white border-0 py-3 rounded-top-4">
+          <h5 class="mb-0 fw-bold"><i class="fas fa-plus-circle text-success me-2"></i>Thêm Thương Hiệu</h5>
+        </div>
+        <div class="card-body">
+          <form method="POST" action="{{ url_for('admin_brands') }}">
+            <div class="mb-3">
+              <label class="form-label fw-bold small text-uppercase text-muted">Tên Thương Hiệu <span class="text-danger">*</span></label>
+              <input type="text" class="form-control bg-light border-0 py-2 fw-semibold" name="name" required placeholder="Ví dụ: Yonex">
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-bold small text-uppercase text-muted">Mô Tả / Xuất Xứ</label>
+              <textarea class="form-control bg-light border-0 py-2" name="description" rows="3" placeholder="Ví dụ: Thương hiệu cầu lông số 1 thế giới đến từ Nhật Bản"></textarea>
+            </div>
+            <button type="submit" class="btn btn-success fw-bold w-100 hover-scale text-uppercase py-2"><i class="fas fa-save me-2"></i>Thêm Thương Hiệu</button>
+          </form>
+        </div>
+      </div>
+    </div>
+    
+    <div class="col-lg-8">
+      <div class="card shadow-lg border-0 rounded-4">
+        <div class="card-header bg-white border-0 py-3 rounded-top-4 d-flex justify-content-between align-items-center">
+          <h5 class="mb-0 fw-bold"><i class="fas fa-list text-primary me-2"></i>Danh Sách Thương Hiệu</h5>
+          <span class="badge bg-primary rounded-pill px-3 py-2">{{ brands_data|length }} Thương hiệu</span>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-dark small text-uppercase">
+                <tr>
+                  <th class="py-3 px-3">ID</th>
+                  <th class="py-3">Tên Thương Hiệu</th>
+                  <th class="py-3">Mô Tả</th>
+                  <th class="py-3 text-center">Số SP</th>
+                  <th class="py-3 text-center">Hành Động</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for item in brands_data %}
+                <tr>
+                  <td class="px-3 text-muted fw-bold">#{{ item.brand.BrandID }}</td>
+                  <td class="fw-bolder text-dark">
+                    <span class="badge bg-light text-primary border fs-6 px-3 py-2">{{ item.brand.Name }}</span>
+                  </td>
+                  <td class="small text-muted text-wrap" style="max-width: 250px;">{{ item.brand.Description or 'Chưa có mô tả' }}</td>
+                  <td class="text-center">
+                    <span class="badge bg-secondary rounded-pill px-3 py-2">{{ item.prod_count }}</span>
+                  </td>
+                  <td class="text-center">
+                    <div class="d-flex justify-content-center gap-2">
+                      <button type="button" class="btn btn-outline-primary btn-sm fw-bold" data-bs-toggle="modal" data-bs-target="#editBrandModal{{ item.brand.BrandID }}">
+                        <i class="fas fa-edit me-1"></i> Sửa
+                      </button>
+                      <form action="{{ url_for('admin_delete_brand', id=item.brand.BrandID) }}" method="POST" class="d-inline">
+                        <button type="submit" class="btn btn-outline-danger btn-sm fw-bold" onclick="return confirm('Bạn có chắc chắn muốn xóa thương hiệu {{ item.brand.Name }} không?')">
+                          <i class="fas fa-trash-alt me-1"></i> Xóa
+                        </button>
+                      </form>
+                    </div>
+
+                    <!-- Modal Sửa Thương Hiệu -->
+                    <div class="modal fade" id="editBrandModal{{ item.brand.BrandID }}" tabindex="-1" aria-hidden="true">
+                      <div class="modal-dialog modal-dialog-centered text-start">
+                        <div class="modal-content rounded-4 border-0 shadow">
+                          <form method="POST" action="{{ url_for('admin_edit_brand', id=item.brand.BrandID) }}">
+                            <div class="modal-header bg-dark text-white rounded-top-4">
+                              <h5 class="modal-title fw-bold"><i class="fas fa-edit me-2 text-warning"></i>Sửa Thương Hiệu #{{ item.brand.BrandID }}</h5>
+                              <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body p-4">
+                              <div class="mb-3">
+                                <label class="form-label fw-bold small text-uppercase text-muted">Tên Thương Hiệu <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control bg-light border-0 py-2 fw-semibold" name="name" value="{{ item.brand.Name }}" required>
+                              </div>
+                              <div class="mb-3">
+                                <label class="form-label fw-bold small text-uppercase text-muted">Mô Tả</label>
+                                <textarea class="form-control bg-light border-0 py-2" name="description" rows="3">{{ item.brand.Description or '' }}</textarea>
+                              </div>
+                              <div class="alert alert-info small mb-0">
+                                <i class="fas fa-info-circle me-1"></i> Đổi tên sẽ tự động cập nhật thương hiệu cho tất cả sản phẩm đang liên kết.
+                              </div>
+                            </div>
+                            <div class="modal-footer border-0">
+                              <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Hủy</button>
+                              <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold">Lưu Thay Đổi</button>
+                            </div>
+                          </form>
+                        </div>
+                      </div>
+                    </div>
+
+                  </td>
+                </tr>
+                {% else %}
+                <tr>
+                  <td colspan="5" class="text-muted py-5 text-center">
+                     <div class="mb-3"><i class="fas fa-copyright fs-1 text-muted opacity-50"></i></div>
+                     <h5>Chưa có thương hiệu nào.</h5>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,214 @@
+{% extends 'base.html' %}
+
+{% block title %}Đặt Lịch Căng Vợt Cầu Lông | PP Sport{% endblock %}
+
+{% block content %}
+<div class="bg-dark text-white pt-4 pb-5 mb-5" style="margin-top: -1.5rem;">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <span class="badge bg-info text-dark fw-bold text-uppercase mb-2 px-3 py-2 rounded-pill">
+          <i class="fas fa-tools me-1"></i>Dịch Vụ Chuyên Nghiệp
+        </span>
+        <h2 class="fw-bolder text-uppercase mb-2">
+          <i class="fas fa-calendar-check text-info me-2"></i>Đặt Lịch Căng Vợt Điện Tử
+        </h2>
+        <p class="mb-0 text-light opacity-75">Căng vợt chuẩn máy điện tử Victor / Yonex 4 nút - Đúng số ký, bảo vệ khung vợt tối đa.</p>
+      </div>
+      <div>
+        <a href="{{ url_for('stringing_history') }}" class="btn btn-outline-info fw-bold text-uppercase px-4 py-2 rounded-pill shadow-sm hover-scale">
+          <i class="fas fa-history me-2"></i>Theo Dõi Lịch Sử Căng Vợt
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container my-5" style="margin-top: -3rem !important; position: relative; z-index: 10;">
+  <div class="row g-4">
+    <!-- FORM ĐẶT LỊCH -->
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+        <div class="card-header bg-white py-4 border-bottom">
+          <h4 class="mb-0 fw-bold text-uppercase">
+            <i class="fas fa-edit text-primary me-2"></i>Thông Tin Đặt Hẹn Căng Vợt
+          </h4>
+        </div>
+        <div class="card-body p-4 p-md-5">
+          <form method="POST" action="{{ url_for('stringing_booking') }}">
+            <div class="row g-4">
+              <!-- Thông tin khách hàng -->
+              <div class="col-md-6">
+                <label class="form-label fw-bold small text-uppercase text-muted">Họ và Tên <span class="text-danger">*</span></label>
+                <input type="text" name="customer_name" class="form-control bg-light border-0 py-2 fw-semibold" required
+                       value="{{ rebook_data.CustomerName if rebook_data else (user_info.Name if user_info else '') }}"
+                       placeholder="Nhập họ tên của bạn">
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-bold small text-uppercase text-muted">Số Điện Thoại <span class="text-danger">*</span></label>
+                <input type="tel" name="phone" class="form-control bg-light border-0 py-2 fw-semibold" required
+                       value="{{ rebook_data.Phone if rebook_data else (user_info.Phone if (user_info and user_info.Phone) else '') }}"
+                       placeholder="VD: 0912345678">
+              </div>
+
+              <!-- Tên vợt -->
+              <div class="col-12">
+                <label class="form-label fw-bold small text-uppercase text-muted">Tên Cây Vợt Cần Căng <span class="text-danger">*</span></label>
+                <input type="text" name="racket_name" id="racketNameInput" list="shopRacketsList" 
+                       class="form-control bg-light border-0 py-2 fw-semibold" required
+                       value="{{ rebook_data.RacketName if rebook_data else '' }}"
+                       placeholder="Nhập tên cây vợt của bạn hoặc chọn nhanh từ danh sách...">
+                <datalist id="shopRacketsList">
+                  {% for r in rackets %}
+                  <option value="{{ r.Name }}">
+                  {% endfor %}
+                </datalist>
+                <small class="text-muted">Bạn có thể chọn tên vợt có sẵn của shop hoặc tự nhập tên cây vợt bạn đang dùng.</small>
+              </div>
+
+              <!-- Loại cước -->
+              <div class="col-md-8">
+                <label class="form-label fw-bold small text-uppercase text-muted">Chọn Loại Cước <span class="text-danger">*</span></label>
+                <select name="string_type" id="stringTypeSelect" class="form-select bg-light border-0 py-2 fw-semibold" required>
+                  {% for s_name, s_price in string_prices.items() %}
+                  <option value="{{ s_name }}" data-price="{{ s_price }}"
+                          {% if rebook_data and rebook_data.StringType == s_name %}selected{% endif %}>
+                    {{ s_name }} — {{ "{:,}".format(s_price).replace(',', '.') }} VNĐ
+                  </option>
+                  {% endfor %}
+                </select>
+              </div>
+
+              <!-- Kiểu đan -->
+              <div class="col-md-4">
+                <label class="form-label fw-bold small text-uppercase text-muted">Kiểu Đan</label>
+                <select name="knots" class="form-select bg-light border-0 py-2 fw-semibold">
+                  <option value="4 nút" {% if not rebook_data or rebook_data.Knots == '4 nút' %}selected{% endif %}>4 nút (Chuẩn quốc tế)</option>
+                  <option value="2 nút" {% if rebook_data and rebook_data.Knots == '2 nút' %}selected{% endif %}>2 nút (Truyền thống)</option>
+                </select>
+              </div>
+
+              <!-- Mức căng LBS -->
+              <div class="col-12">
+                <label class="form-label fw-bold small text-uppercase text-muted d-flex justify-content-between">
+                  <span>Mức Căng Mong Muốn (LBS) <span class="text-danger">*</span></span>
+                  <span class="badge bg-danger fs-6 rounded-pill px-3" id="tensionDisplay">
+                    {{ rebook_data.TensionLBS if rebook_data else 26 }} LBS (~ {{ "%.1f"|format((rebook_data.TensionLBS if rebook_data else 26) * 0.4536) }} kg)
+                  </span>
+                </label>
+                <input type="range" class="form-range" name="tension_lbs" id="tensionRange" min="20" max="32" step="1"
+                       value="{{ rebook_data.TensionLBS if rebook_data else 26 }}">
+                <div class="d-flex justify-content-between small text-muted fw-semibold">
+                  <span>20 LBS (9.0 kg - Mới chơi)</span>
+                  <span>26 LBS (11.8 kg - Phong trào)</span>
+                  <span>32 LBS (14.5 kg - Chuyên nghiệp)</span>
+                </div>
+              </div>
+
+              <!-- Ngày & Giờ hẹn -->
+              <div class="col-md-6">
+                <label class="form-label fw-bold small text-uppercase text-muted">Ngày Mang Vợt Tới <span class="text-danger">*</span></label>
+                <input type="date" name="booking_date" class="form-control bg-light border-0 py-2 fw-semibold" 
+                       min="{{ today_str }}" value="{{ today_str }}" required>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label fw-bold small text-uppercase text-muted">Khung Giờ Hẹn <span class="text-danger">*</span></label>
+                <select name="booking_time" class="form-select bg-light border-0 py-2 fw-semibold" required>
+                  <option value="08:30 - 11:30 (Buổi sáng)">08:30 - 11:30 (Buổi sáng)</option>
+                  <option value="13:30 - 17:00 (Buổi chiều)">13:30 - 17:00 (Buổi chiều)</option>
+                  <option value="17:30 - 20:30 (Buổi tối)">17:30 - 20:30 (Buổi tối)</option>
+                </select>
+              </div>
+
+              <!-- Ghi chú -->
+              <div class="col-12">
+                <label class="form-label fw-bold small text-uppercase text-muted">Ghi Chú Cho Kỹ Thuật Viên</label>
+                <textarea name="note" rows="3" class="form-control bg-light border-0 py-2 fw-semibold" 
+                          placeholder="Ví dụ: Vợt bị đứt dây cũ nhờ cắt giúp, kiểm tra gen vợt, muốn lấy trong ngày...">{{ rebook_data.Note if rebook_data else '' }}</textarea>
+              </div>
+
+              <!-- Chi phí dự kiến & Nút gửi -->
+              <div class="col-12 border-top pt-4 mt-2 d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div>
+                  <span class="text-muted small text-uppercase fw-bold d-block">Tổng chi phí dự kiến (Cước + Công)</span>
+                  <span class="fs-3 fw-bolder text-danger" id="estimatedPriceDisplay">130.000 VNĐ</span>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg fw-bold text-uppercase px-5 py-3 rounded-pill shadow hover-scale btn-anim">
+                  <i class="fas fa-paper-plane me-2"></i>Xác Nhận Đặt Lịch
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- CỘT PHẢI: BẢNG GIÁ & QUY TRÌNH -->
+    <div class="col-lg-4">
+      <div class="card border-0 shadow-sm rounded-4 mb-4 bg-white">
+        <div class="card-header bg-primary text-white py-3 rounded-top-4">
+          <h5 class="mb-0 fw-bold text-uppercase fs-6">
+            <i class="fas fa-tags me-2"></i>Bảng Giá Cước & Dịch Vụ
+          </h5>
+        </div>
+        <div class="card-body p-0">
+          <ul class="list-group list-group-flush">
+            {% for s_name, s_price in string_prices.items() %}
+            <li class="list-group-item d-flex justify-content-between align-items-center py-3 px-4">
+              <span class="small fw-semibold text-dark">{{ s_name }}</span>
+              <span class="badge bg-danger-subtle text-danger fw-bold rounded-pill px-2 py-1">
+                {{ "{:,}".format(s_price).replace(',', '.') }}đ
+              </span>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+
+      <div class="card border-0 shadow-sm rounded-4 bg-dark text-white p-4">
+        <h6 class="fw-bold text-uppercase text-info mb-3"><i class="fas fa-shield-alt me-2"></i>Cam Kết Tại PP Sport</h6>
+        <ul class="list-unstyled small mb-0 d-flex flex-column gap-2 opacity-90">
+          <li><i class="fas fa-check text-success me-2"></i>100% cước chính hãng Yonex / Li-Ning.</li>
+          <li><i class="fas fa-check text-success me-2"></i>Căng bằng máy điện tử độ chính xác 0.1 lbs.</li>
+          <li><i class="fas fa-check text-success me-2"></i>Miễn phí kiểm tra & thay gen vợt bị mòn.</li>
+          <li><i class="fas fa-check text-success me-2"></i>Lưu lại thông số lịch sử cho lần căng sau.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const tensionRange = document.getElementById('tensionRange');
+  const tensionDisplay = document.getElementById('tensionDisplay');
+  const stringSelect = document.getElementById('stringTypeSelect');
+  const priceDisplay = document.getElementById('estimatedPriceDisplay');
+
+  function updateTension() {
+    if (!tensionRange || !tensionDisplay) return;
+    const lbs = parseInt(tensionRange.value);
+    const kg = (lbs * 0.453592).toFixed(1);
+    tensionDisplay.textContent = `${lbs} LBS (~ ${kg} kg)`;
+  }
+
+  function updatePrice() {
+    if (!stringSelect || !priceDisplay) return;
+    const selectedOpt = stringSelect.options[stringSelect.selectedIndex];
+    const price = parseInt(selectedOpt.getAttribute('data-price') || 0);
+    priceDisplay.textContent = price.toLocaleString('vi-VN') + ' VNĐ';
+  }
+
+  if (tensionRange) {
+    tensionRange.addEventListener('input', updateTension);
+    updateTension();
+  }
+  if (stringSelect) {
+    stringSelect.addEventListener('change', updatePrice);
+    updatePrice();
+  }
+});
+</script>
+{% endblock %}

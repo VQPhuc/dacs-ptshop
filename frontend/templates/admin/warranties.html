@@ -1,0 +1,331 @@
+{% extends 'base.html' %}
+
+{% block title %}Quản Lý Bảo Hành | Admin PT Sports{% endblock %}
+
+{% block content %}
+<div class="bg-dark text-white pt-4 pb-5 mb-5" style="margin-top: -1.5rem;">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+      <div>
+        <h2 class="fw-bolder text-uppercase mb-2"><i class="fas fa-shield-alt text-success me-2"></i>Quản Lý Bảo Hành
+        </h2>
+        <p class="mb-0 text-muted">Hệ thống cấp phát thẻ bảo hành điện tử và xử lý tiếp nhận sửa chữa vợt/giày.</p>
+      </div>
+      <div class="d-flex gap-2">
+        <button type="button" class="btn btn-success fw-bold hover-scale" data-bs-toggle="modal"
+          data-bs-target="#addWarrantyModal">
+          <i class="fas fa-plus-circle me-1"></i> Cấp Thẻ Bảo Hành Mới
+        </button>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-light fw-bold">
+          <i class="fas fa-arrow-left me-2"></i>Dashboard
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container my-5" style="margin-top: -3.5rem !important; position: relative; z-index: 10;">
+  <!-- KPI THỐNG KÊ -->
+  <div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+      <div class="card shadow-sm border-0 rounded-4 bg-white p-3 border-start border-4 border-primary">
+        <div class="text-muted small fw-bold text-uppercase">Tổng thẻ bảo hành</div>
+        <div class="fs-3 fw-bolder text-dark">{{ total_cards }}</div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="card shadow-sm border-0 rounded-4 bg-white p-3 border-start border-4 border-success">
+        <div class="text-muted small fw-bold text-uppercase">Đang trong thời hạn</div>
+        <div class="fs-3 fw-bolder text-success">{{ active_cards }}</div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="card shadow-sm border-0 rounded-4 bg-white p-3 border-start border-4 border-warning">
+        <div class="text-muted small fw-bold text-uppercase">Yêu cầu bảo hành mới</div>
+        <div class="fs-3 fw-bolder text-warning">{{ pending_claims }}</div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="card shadow-sm border-0 rounded-4 bg-white p-3 border-start border-4 border-info">
+        <div class="text-muted small fw-bold text-uppercase">Tổng lượt yêu cầu</div>
+        <div class="fs-3 fw-bolder text-info">{{ total_claims }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABS ĐIỀU HƯỚNG -->
+  <div class="card shadow-lg border-0 rounded-4 bg-white overflow-hidden">
+    <div class="card-header bg-white border-bottom p-3">
+      <ul class="nav nav-pills card-header-pills fw-bold" id="warrantyTab" role="tablist">
+        <li class="nav-item">
+          <a class="nav-link {% if current_tab != 'claims' %}active{% endif %} rounded-pill px-4"
+            href="{{ url_for('admin_warranties', tab='cards') }}">
+            <i class="fas fa-id-card me-2"></i>Thẻ Bảo Hành Điện Tử ({{ total_cards }})
+          </a>
+        </li>
+        <li class="nav-item ms-2">
+          <a class="nav-link {% if current_tab == 'claims' %}active{% endif %} rounded-pill px-4"
+            href="{{ url_for('admin_warranties', tab='claims') }}">
+            <i class="fas fa-tools me-2"></i>Tiếp Nhận Sửa Chữa ({{ total_claims }})
+            {% if pending_claims > 0 %}
+            <span class="badge bg-danger ms-1">{{ pending_claims }}</span>
+            {% endif %}
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="card-body p-0">
+      {% if current_tab != 'claims' %}
+      <!-- TAB 1: DANH SÁCH THẺ BẢO HÀNH -->
+      <div class="p-3 bg-light border-bottom">
+        <form method="GET" action="{{ url_for('admin_warranties') }}" class="row g-2 align-items-center">
+          <input type="hidden" name="tab" value="cards">
+          <div class="col-md-5">
+            <div class="input-group">
+              <span class="input-group-text bg-white border-0"><i class="fas fa-search text-muted"></i></span>
+              <input type="text" name="q" value="{{ q }}" class="form-control border-0 shadow-none fw-semibold"
+                placeholder="Tìm theo Số Serial, Số điện thoại hoặc Tên khách...">
+            </div>
+          </div>
+          <div class="col-md-3">
+            <select name="status" class="form-select border-0 shadow-none fw-semibold" onchange="this.form.submit()">
+              <option value="all" {% if current_status=='all' %}selected{% endif %}>Tất cả trạng thái</option>
+              <option value="Còn hiệu lực" {% if current_status=='Còn hiệu lực' %}selected{% endif %}>Còn hiệu lực
+              </option>
+              <option value="Đang xử lý" {% if current_status=='Đang xử lý' %}selected{% endif %}>Đang xử lý bảo hành
+              </option>
+              <option value="Hết hạn" {% if current_status=='Hết hạn' %}selected{% endif %}>Hết hạn</option>
+            </select>
+          </div>
+          <div class="col-md-4 d-flex gap-2">
+            <button type="submit" class="btn btn-primary fw-bold px-3">Lọc</button>
+            <a href="{{ url_for('admin_warranties', tab='cards') }}" class="btn btn-light fw-bold">Xóa lọc</a>
+          </div>
+        </form>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-hover table-striped align-middle mb-0">
+          <thead class="table-dark text-uppercase small">
+            <tr>
+              <th scope="col" class="py-3 px-4">Số Serial</th>
+              <th scope="col" class="py-3">Sản phẩm</th>
+              <th scope="col" class="py-3">Khách hàng / SĐT</th>
+              <th scope="col" class="py-3">Thời hạn</th>
+              <th scope="col" class="py-3 text-center">Trạng thái</th>
+            </tr>
+          </thead>
+          <tbody class="fw-semibold text-secondary">
+            {% for c in cards %}
+            <tr>
+              <td class="px-4 text-dark">
+                <span class="badge bg-dark font-monospace fs-6 px-3 py-2 rounded-pill">
+                  <i class="fas fa-barcode text-warning me-1"></i> {{ c.SerialNumber }}
+                </span>
+                {% if c.OrderID %}
+                <div class="text-muted small mt-1">Đơn hàng #{{ c.OrderID }}</div>
+                {% endif %}
+              </td>
+              <td>
+                <div class="fw-bold text-dark">{{ c.Product.Name if c.Product else 'Sản phẩm' }}</div>
+                <small class="badge bg-light text-primary border">{{ c.Product.Category if c.Product else '' }}</small>
+              </td>
+              <td>
+                <div class="fw-bold text-dark">{{ c.CustomerName }}</div>
+                <div class="text-muted small"><i class="fas fa-phone-alt me-1"></i>{{ c.CustomerPhone }}</div>
+              </td>
+              <td>
+                <div>Từ: <span class="text-dark">{{ c.StartDate.strftime('%d/%m/%Y') }}</span></div>
+                <div>Đến: <span class="text-danger fw-bold">{{ c.EndDate.strftime('%d/%m/%Y') }}</span></div>
+              </td>
+              <td class="text-center">
+                {% if c.Status == 'Còn hiệu lực' %}
+                <span class="badge bg-success py-2 px-3 rounded-pill fw-bold">Còn hiệu lực</span>
+                {% elif c.Status == 'Đang xử lý' %}
+                <span class="badge bg-warning text-dark py-2 px-3 rounded-pill fw-bold">Đang xử lý</span>
+                {% else %}
+                <span class="badge bg-secondary py-2 px-3 rounded-pill fw-bold">Hết hạn</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="5" class="text-center py-5 text-muted">
+                <i class="fas fa-id-card display-4 mb-3 d-block opacity-50"></i>
+                <div class="fw-bold mb-1">Không tìm thấy thẻ bảo hành nào!</div>
+                <small class="text-muted">Thẻ bảo hành sẽ được tự động kích hoạt khi đơn hàng chuyển sang trạng thái <strong>Hoàn thành</strong>, hoặc bạn có thể bấm <strong>"Cấp Thẻ Bảo Hành Mới"</strong> ở phía trên.</small>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      {% else %}
+      <!-- TAB 2: DANH SÁCH YÊU CẦU TIẾP NHẬN (CLAIMS) -->
+      <div class="table-responsive">
+        <table class="table table-hover table-striped align-middle mb-0">
+          <thead class="table-dark text-uppercase small">
+            <tr>
+              <th scope="col" class="py-3 px-4">Mã Claim / Ngày</th>
+              <th scope="col" class="py-3">Thẻ bảo hành & Sản phẩm</th>
+              <th scope="col" class="py-3">Tình trạng hư hỏng</th>
+              <th scope="col" class="py-3 text-center">Trạng thái</th>
+              <th scope="col" class="py-3 text-center px-4">Xử lý</th>
+            </tr>
+          </thead>
+          <tbody class="fw-semibold text-secondary">
+            {% for cl in claims %}
+            <tr>
+              <td class="px-4 text-dark">
+                <div class="fw-bold mb-1">#CLM-{{ cl.ClaimID }}</div>
+                <small class="text-muted"><i class="far fa-clock me-1"></i>{{ cl.CreatedAt.strftime('%H:%M %d/%m/%Y')
+                  }}</small>
+              </td>
+              <td>
+                <span class="badge bg-dark font-monospace px-2 py-1">{{ cl.warranty.SerialNumber if cl.warranty else
+                  'N/A' }}</span>
+                <div class="fw-bold text-dark mt-1">{{ cl.warranty.Product.Name if cl.warranty and cl.warranty.Product
+                  else '' }}</div>
+                <small class="text-muted">{{ cl.warranty.CustomerName if cl.warranty else '' }} ({{
+                  cl.warranty.CustomerPhone if cl.warranty else '' }})</small>
+              </td>
+              <td>
+                <div class="text-dark small mb-1" style="max-width: 300px;">{{ cl.IssueDescription }}</div>
+                {% if cl.ImageEvidence %}
+                <a href="{{ url_for('static', filename='img/' + cl.ImageEvidence) }}" target="_blank"
+                  class="badge bg-light text-dark border small text-decoration-none">
+                  <i class="fas fa-image me-1 text-primary"></i> Xem ảnh lỗi
+                </a>
+                {% endif %}
+                {% if cl.ResolutionNote %}
+                <div class="text-success small mt-1"><strong>Kết quả:</strong> {{ cl.ResolutionNote }}</div>
+                {% endif %}
+              </td>
+              <td class="text-center">
+                {% if cl.Status == 'Tiếp nhận' %}
+                <span class="badge bg-warning text-dark py-2 px-3 rounded-pill fw-bold">Tiếp nhận mới</span>
+                {% elif cl.Status == 'Đang kiểm tra' %}
+                <span class="badge bg-info text-dark py-2 px-3 rounded-pill fw-bold">Đang kiểm tra/sửa</span>
+                {% elif cl.Status == 'Đã bảo hành xong' %}
+                <span class="badge bg-success py-2 px-3 rounded-pill fw-bold">Đã hoàn thành</span>
+                {% else %}
+                <span class="badge bg-danger py-2 px-3 rounded-pill fw-bold">{{ cl.Status }}</span>
+                {% endif %}
+              </td>
+              <td class="text-center px-4">
+                <button type="button" class="btn btn-outline-primary btn-sm fw-bold rounded-pill px-3"
+                  data-bs-toggle="modal" data-bs-target="#editClaimModal{{ cl.ClaimID }}">
+                  <i class="fas fa-edit me-1"></i> Xử lý
+                </button>
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="5" class="text-center py-5 text-muted">Chưa có yêu cầu tiếp nhận bảo hành nào!</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Modal cập nhật Claim (Đưa ra ngoài table để tránh lỗi trình duyệt bóc tách form) -->
+{% for cl in claims %}
+<div class="modal fade" id="editClaimModal{{ cl.ClaimID }}" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+      <div class="modal-header bg-dark text-white border-0 py-3 rounded-top-4">
+        <h5 class="modal-title fw-bold text-uppercase">Xử Lý Tiếp Nhận Bảo Hành #CLM-{{ cl.ClaimID }}</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form action="{{ url_for('admin_update_warranty_claim', id=cl.ClaimID) }}" method="POST">
+        <div class="modal-body p-4 text-dark">
+          <div class="mb-3">
+            <label class="form-label fw-bold small text-uppercase">Trạng thái xử lý</label>
+            <select name="status" class="form-select fw-bold">
+              <option value="Tiếp nhận" {% if cl.Status=='Tiếp nhận' %}selected{% endif %}>Tiếp nhận (Chờ
+                khách mang qua shop)</option>
+              <option value="Đang kiểm tra" {% if cl.Status=='Đang kiểm tra' %}selected{% endif %}>Đang kiểm
+                tra kỹ thuật / Gửi hãng</option>
+              <option value="Đã bảo hành xong" {% if cl.Status=='Đã bảo hành xong' %}selected{% endif %}>Đã
+                bảo hành xong (Đổi mới / Đã sửa)</option>
+              <option value="Từ chối" {% if cl.Status=='Từ chối' %}selected{% endif %}>Từ chối (Vi phạm điều
+                kiện bảo hành)</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-bold small text-uppercase">Kết quả giải quyết / Ghi chú</label>
+            <textarea name="resolution_note" class="form-control" rows="3"
+              placeholder="Ghi chú kết quả: Đổi khung vợt mới cho khách, dán lại keo đế giày...">{{ cl.ResolutionNote or '' }}</textarea>
+          </div>
+        </div>
+        <div class="modal-footer border-0 p-3 bg-light rounded-bottom-4">
+          <button type="button" class="btn btn-outline-secondary fw-bold rounded-pill px-4"
+            data-bs-dismiss="modal">Đóng</button>
+          <button type="submit" class="btn btn-primary fw-bold text-uppercase rounded-pill px-4">Cập Nhật</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endfor %}
+
+<!-- Modal cấp thẻ bảo hành thủ công -->
+<div class="modal fade" id="addWarrantyModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+      <div class="modal-header bg-dark text-white border-0 py-3 rounded-top-4">
+        <h5 class="modal-title fw-bold text-uppercase"><i class="fas fa-plus-circle text-success me-2"></i>Cấp Thẻ Bảo
+          Hành Mới</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form action="{{ url_for('admin_add_warranty') }}" method="POST">
+        <div class="modal-body p-4 text-dark">
+          <div class="mb-3">
+            <label class="form-label fw-bold small text-uppercase">Chọn sản phẩm <span
+                class="text-danger">*</span></label>
+            <select name="product_id" class="form-select fw-semibold" required>
+              <option value="">-- Chọn sản phẩm --</option>
+              {% for p in products %}
+              <option value="{{ p.ProductID }}">[{{ p.Category }}] {{ p.Name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-bold small text-uppercase">Họ tên khách hàng <span
+                class="text-danger">*</span></label>
+            <input type="text" name="customer_name" class="form-control" required placeholder="Nguyễn Văn A">
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-bold small text-uppercase">Số điện thoại <span
+                class="text-danger">*</span></label>
+            <input type="text" name="customer_phone" class="form-control" required placeholder="0901234567">
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-bold small text-uppercase">Thời hạn bảo hành (Tháng)</label>
+            <select name="months" class="form-select fw-bold">
+              <option value="3">3 tháng</option>
+              <option value="6" selected>6 tháng (Tiêu chuẩn)</option>
+              <option value="12">12 tháng (Cao cấp)</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-bold small text-uppercase">Ghi chú thêm</label>
+            <input type="text" name="note" class="form-control" placeholder="Mua trực tiếp tại cửa hàng">
+          </div>
+        </div>
+        <div class="modal-footer border-0 p-3 bg-light rounded-bottom-4">
+          <button type="button" class="btn btn-outline-secondary fw-bold rounded-pill px-4"
+            data-bs-dismiss="modal">Hủy</button>
+          <button type="submit" class="btn btn-success fw-bold text-uppercase rounded-pill px-4">Kích Hoạt Thẻ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,250 @@
+{% extends 'base.html' %}
+
+{% block title %}Tra Cứu Bảo Hành Điện Tử | PT Sports{% endblock %}
+
+{% block content %}
+<div class="bg-dark text-white pt-4 pb-5 mb-5" style="margin-top: -1.5rem;">
+  <div class="container text-center py-3">
+    <span
+      class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2 rounded-pill fw-bold text-uppercase mb-3">
+      <i class="fas fa-shield-alt me-1"></i> Chính Hãng & Uy Tín
+    </span>
+    <h2 class="display-6 fw-bolder text-uppercase mb-2">Tra Cứu Bảo Hành Điện Tử</h2>
+    <p class="text-white-50 mx-auto mb-4" style="max-width: 600px;">
+      Kiểm tra thời hạn bảo hành, tình trạng tiếp nhận sửa chữa hoặc gửi yêu cầu bảo hành cho vợt và giày thể thao của
+      bạn.
+    </p>
+
+    <!-- Search Form -->
+    <div class="mx-auto" style="max-width: 550px;">
+      <form action="{{ url_for('warranty_lookup') }}" method="GET"
+        class="input-group input-group-lg shadow-lg rounded-pill overflow-hidden bg-white p-1">
+        <span class="input-group-text bg-white border-0 text-muted ps-4">
+          <i class="fas fa-search"></i>
+        </span>
+        <input type="text" name="q" value="{{ q }}" class="form-control border-0 shadow-none fw-semibold"
+          placeholder="Nhập Số Serial (vd: PT-VOT-...) hoặc Số điện thoại...">
+        <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold text-uppercase hover-scale">
+          Tra Cứu
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="container my-5" style="margin-top: -3rem !important; position: relative; z-index: 10;">
+  {% if has_searched %}
+  {% if not warranties %}
+  <div class="card shadow-sm border-0 rounded-4 bg-white text-center py-5 px-3 mb-5">
+    <div class="mb-3">
+      <i class="fas fa-search-minus display-3 text-muted opacity-50"></i>
+    </div>
+    <h4 class="fw-bold text-dark mb-2">Không tìm thấy thông tin bảo hành</h4>
+    <p class="text-secondary mb-3">
+      Không có dữ liệu thẻ bảo hành nào khớp với từ khóa "<strong>{{ q }}</strong>".
+    </p>
+    <small class="text-muted">
+      Lưu ý: Quý khách vui lòng kiểm tra lại đúng Số Serial in trên phiếu/tem hoặc Số điện thoại đã đăng ký khi mua
+      hàng.
+    </small>
+  </div>
+  {% else %}
+  <div class="mb-4 d-flex justify-content-between align-items-center">
+    <h4 class="fw-bold text-uppercase mb-0">
+      <i class="fas fa-check-circle text-success me-2"></i>Kết quả tìm kiếm ({{ warranties|length }} thẻ bảo hành)
+    </h4>
+  </div>
+
+  <div class="row g-4 mb-5">
+    {% for w in warranties %}
+    <div class="col-lg-6">
+      <div class="card shadow-sm border-0 rounded-4 bg-white h-100 overflow-hidden">
+        <div class="card-header bg-light border-0 py-3 d-flex justify-content-between align-items-center">
+          <div>
+            <span class="badge bg-dark fw-bold px-3 py-2 rounded-pill font-monospace fs-6">
+              <i class="fas fa-barcode me-1 text-warning"></i> {{ w.SerialNumber }}
+            </span>
+          </div>
+          <div>
+            {% if w.Status == 'Còn hiệu lực' %}
+            <span class="badge bg-success py-2 px-3 rounded-pill fw-bold"><i class="fas fa-check-circle me-1"></i> Còn
+              hiệu lực</span>
+            {% elif w.Status == 'Đang xử lý' %}
+            <span class="badge bg-warning text-dark py-2 px-3 rounded-pill fw-bold"><i class="fas fa-tools me-1"></i>
+              Đang xử lý</span>
+            {% else %}
+            <span class="badge bg-secondary py-2 px-3 rounded-pill fw-bold"><i class="fas fa-times-circle me-1"></i> Hết
+              hạn</span>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="card-body p-4">
+          <div class="d-flex gap-3 align-items-center mb-3">
+            {% if w.Product and w.Product.Image %}
+            <img src="{{ url_for('static', filename='img/' + w.Product.Image) }}"
+              class="rounded shadow-sm border object-fit-cover" style="width: 80px; height: 80px;"
+              alt="{{ w.Product.Name }}">
+            {% else %}
+            <div class="bg-light rounded d-flex align-items-center justify-content-center border"
+              style="width: 80px; height: 80px;">
+              <i class="fas fa-cube text-muted fs-3"></i>
+            </div>
+            {% endif %}
+            <div>
+              <h5 class="fw-bold mb-1 text-dark">{{ w.Product.Name if w.Product else 'Sản phẩm PT Sports' }}</h5>
+              <span class="badge bg-light text-primary border border-primary-subtle small fw-semibold">
+                {{ w.Product.Category if w.Product else 'Cầu lông' }}
+              </span>
+              {% if w.OrderID %}
+              <small class="text-muted ms-2">Mã đơn: #{{ w.OrderID }}</small>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="bg-light p-3 rounded-3 mb-3 small">
+            <div class="row g-2">
+              <div class="col-6">
+                <span class="text-muted">Khách hàng:</span> <strong class="text-dark">{{ w.CustomerName }}</strong>
+              </div>
+              <div class="col-6">
+                <span class="text-muted">SĐT:</span> <strong class="text-dark">{{ w.CustomerPhone }}</strong>
+              </div>
+              <div class="col-6">
+                <span class="text-muted">Ngày kích hoạt:</span> <strong class="text-dark">{{
+                  w.StartDate.strftime('%d/%m/%Y') }}</strong>
+              </div>
+              <div class="col-6">
+                <span class="text-muted">Hạn bảo hành:</span> <strong class="text-danger">{{
+                  w.EndDate.strftime('%d/%m/%Y') }}</strong>
+              </div>
+            </div>
+            {% if w.Note %}
+            <div class="mt-2 pt-2 border-top text-secondary">
+              <i class="fas fa-info-circle me-1 text-primary"></i>{{ w.Note }}
+            </div>
+            {% endif %}
+          </div>
+
+          <!-- Lịch sử bảo hành / Claim nếu có -->
+          {% if w.claims %}
+          <div class="mb-3">
+            <h6 class="fw-bold small text-uppercase text-secondary mb-2"><i class="fas fa-history me-1"></i>Lịch sử xử
+              lý bảo hành:</h6>
+            <div class="list-group list-group-flush border rounded-3 bg-white">
+              {% for c in w.claims %}
+              <div class="list-group-item p-2 small">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <span class="badge bg-info text-dark">{{ c.Status }}</span>
+                  <span class="text-muted">{{ c.CreatedAt.strftime('%H:%M %d/%m/%Y') }}</span>
+                </div>
+                <div><strong>Vấn đề:</strong> {{ c.IssueDescription }}</div>
+                {% if c.ResolutionNote %}
+                <div class="text-success mt-1"><strong>Kết quả:</strong> {{ c.ResolutionNote }}</div>
+                {% endif %}
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+
+          <!-- Nút gửi yêu cầu bảo hành -->
+          {% if w.Status == 'Còn hiệu lực' %}
+          <button type="button" class="btn btn-primary w-100 fw-bold text-uppercase py-2 rounded-pill hover-scale"
+            data-bs-toggle="modal" data-bs-target="#claimModal{{ w.WarrantyID }}">
+            <i class="fas fa-paper-plane me-1"></i> Gửi Yêu Cầu Tiếp Nhận Bảo Hành
+          </button>
+          {% else %}
+          <button class="btn btn-secondary w-100 fw-bold py-2 rounded-pill" disabled>
+            Thẻ bảo hành đã hết hạn hiệu lực
+          </button>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% endif %}
+
+  <!-- Chính sách bảo hành PT Sports -->
+  <div class="card shadow-sm border-0 rounded-4 bg-white p-4 p-md-5">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-6">
+        <h3 class="fw-bolder text-uppercase text-dark mb-3">
+          <i class="fas fa-certificate text-warning me-2"></i>Chính Sách Bảo Hành Chính Hãng
+        </h3>
+        <p class="text-secondary leading-relaxed mb-4">
+          Tại PT Sports, tất cả các sản phẩm Vợt cầu lông và Giày thể thao chính hãng phân phối đều được kích hoạt bảo
+          hành điện tử tự động <strong>6 tháng</strong> kể từ ngày quý khách nhận hàng thành công.
+        </p>
+        <ul class="list-unstyled text-dark mb-0">
+          <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i> <strong>Vợt cầu lông:</strong> Bảo hành
+            nứt, gãy khung do lỗi nhà sản xuất (không va quẹt, căng quá số lbs quy định).</li>
+          <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i> <strong>Giày thể thao:</strong> Bảo
+            hành bung keo, rách đế trong thời gian quy định.</li>
+          <li class="mb-2"><i class="fas fa-check-circle text-success me-2"></i> <strong>Thời gian xử lý:</strong> Phản
+            hồi và hỗ trợ tiếp nhận sản phẩm trong vòng 24h - 48h.</li>
+        </ul>
+      </div>
+      <div class="col-lg-6">
+        <div class="bg-light p-4 rounded-4 border text-center">
+          <i class="fas fa-headset display-4 text-primary mb-3"></i>
+          <h5 class="fw-bold mb-2">Cần hỗ trợ trực tiếp?</h5>
+          <p class="text-muted small mb-3">Nếu bạn có thắc mắc về quy trình bảo hành hoặc cần trợ giúp gấp, hãy liên hệ
+            ngay với trung tâm chăm sóc khách hàng PT Sports.</p>
+          <a href="{{ url_for('contact') }}" class="btn btn-outline-dark fw-bold rounded-pill px-4 hover-scale">
+            <i class="fas fa-envelope me-1"></i> Gửi Tin Nhắn Hỗ Trợ
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal gửi Claim (Đặt ngoài container để tránh xung đột z-index với backdrop của Bootstrap) -->
+{% if warranties %}
+{% for w in warranties %}
+<div class="modal fade" id="claimModal{{ w.WarrantyID }}" tabindex="-1" aria-hidden="true" style="z-index: 1060;">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg rounded-4">
+      <div class="modal-header bg-dark text-white border-0 py-3 rounded-top-4">
+        <h5 class="modal-title fw-bold text-uppercase">
+          <i class="fas fa-shield-alt text-warning me-2"></i>Gửi Yêu Cầu Bảo Hành
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <form action="{{ url_for('submit_warranty_claim') }}" method="POST" enctype="multipart/form-data">
+        <input type="hidden" name="warranty_id" value="{{ w.WarrantyID }}">
+        <div class="modal-body p-4 text-dark">
+          <div class="alert alert-info py-2 small mb-3">
+            Số Serial: <strong>{{ w.SerialNumber }}</strong> | Sản phẩm: <strong>{{ w.Product.Name if w.Product else
+              'Sản phẩm' }}</strong>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-bold small text-uppercase">Mô tả tình trạng hư hỏng <span
+                class="text-danger">*</span></label>
+            <textarea name="issue_description" class="form-control" rows="3" required
+              placeholder="Vui lòng mô tả chi tiết: sập vành vợt, gãy cán, bung keo đế giày, nứt gen..."></textarea>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-bold small text-uppercase">Ảnh chụp hiện trạng hư hỏng (Tùy chọn)</label>
+            <input type="file" name="image_evidence_file" class="form-control" accept="image/*">
+            <small class="text-muted">Chụp rõ vị trí nứt, gãy hoặc bong keo để kỹ thuật viên thẩm định nhanh.</small>
+          </div>
+        </div>
+        <div class="modal-footer border-0 p-3 bg-light rounded-bottom-4">
+          <button type="button" class="btn btn-outline-secondary fw-bold rounded-pill px-4"
+            data-bs-dismiss="modal">Hủy</button>
+          <button type="submit" class="btn btn-primary fw-bold text-uppercase rounded-pill px-4 hover-scale">Gửi Yêu
+            Cầu</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endfor %}
+{% endif %}
+{% endblock %}

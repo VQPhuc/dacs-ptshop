@@ -1,0 +1,666 @@
+{% extends 'base.html' %}
+
+{% block title %}Sản Phẩm | PT Sports{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+  <div class="row">
+    <!-- Product Grid -->
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2 border-bottom pb-3 section-title">
+        <div class="d-flex align-items-center gap-3">
+            <h2 class="mb-0 fw-bolder text-uppercase"><i class="fas fa-boxes text-primary me-2"></i>Tất cả sản phẩm</h2>
+            <button class="btn btn-outline-dark fw-bold btn-sm shadow-sm hover-scale rounded-pill px-3" type="button" data-bs-toggle="offcanvas" data-bs-target="#filterOffcanvas">
+                <i class="fas fa-filter"></i> Bộ Lọc
+            </button>
+        </div>
+        
+        <form class="d-flex align-items-center gap-2 m-0" action="{{ url_for('product') }}" method="GET">
+          {% if current_category %}
+          <input type="hidden" name="category" value="{{ current_category }}">
+          {% endif %}
+          {% if current_brand %}
+          <input type="hidden" name="brand" value="{{ current_brand }}">
+          {% endif %}
+          {% if current_gender %}<input type="hidden" name="gender" value="{{ current_gender }}">{% endif %}
+          {% if current_size %}<input type="hidden" name="size" value="{{ current_size }}">{% endif %}
+          {% if is_sale %}<input type="hidden" name="is_sale" value="true">{% endif %}
+          {% if min_price is not none %}<input type="hidden" name="min_price" value="{{ min_price }}">{% endif %}
+          {% if max_price is not none %}<input type="hidden" name="max_price" value="{{ max_price }}">{% endif %}
+          
+          <label class="text-muted fw-semibold small text-uppercase mb-0 ms-2" for="backendSortSelect">Sắp xếp</label>
+          <select id="backendSortSelect" name="sort" class="form-select form-select-sm shadow-sm fw-bold bg-light" aria-label="Sắp xếp sản phẩm" onchange="this.form.submit()" style="width: auto;">
+            <option value="">Mặc định</option>
+            <option value="price_asc" {% if current_sort == 'price_asc' %}selected{% endif %}>Giá: Thấp đến Cao</option>
+            <option value="price_desc" {% if current_sort == 'price_desc' %}selected{% endif %}>Giá: Cao đến Thấp</option>
+            <option value="newest" {% if current_sort == 'newest' %}selected{% endif %}>Mới nhất</option>
+          </select>
+        </form>
+      </div>
+
+      <div class="row g-4" id="productGrid">
+        {% for product in products %}
+        <div class="col-md-6 col-lg-3 product-item position-relative" data-category="{{ product.category }}" data-brand="{{ product.brand }}" data-id="{{ product.id }}" data-price="{{ product.price_raw }}" data-gender="{{ product.gender }}" data-sale="{{ product.is_sale }}">
+          <div class="card h-100 border-0 product-card shadow-sm">
+            <!-- Nút Yêu thích (Wishlist) -->
+            <button type="button" 
+                    class="btn btn-light rounded-circle shadow-sm position-absolute top-0 end-0 m-3 z-3 border-0 hover-scale btn-wishlist-toggle" 
+                    data-product-id="{{ product.id }}"
+                    title="Thêm vào yêu thích"
+                    style="width: 38px; height: 38px; display: flex; align-items: center; justify-content: center;">
+              <i class="far fa-heart fs-5 text-danger"></i>
+            </button>
+            <div class="position-absolute top-0 start-0 m-3 z-3">
+              {% if product.is_sale %}
+              <span class="badge bg-danger shadow-sm px-3 py-2 fw-bold text-uppercase rounded-pill mb-1 d-inline-block"><i class="fas fa-bolt text-warning"></i> SALE</span>
+              {% endif %}
+              {% if product.sale_end %}
+              <span class="badge bg-dark px-2 py-1 shadow-sm rounded-pill fw-medium d-block text-center mt-1" data-sale-end="{{ product.sale_end }}"><i class="fas fa-spinner fa-spin"></i></span>
+              {% endif %}
+            </div>
+            <div class="overflow-hidden">
+               <a href="{{ url_for('detail', product_id=product.id) }}">
+                 <img src="{{ url_for('static', filename='img/' + product.image) }}" class="card-img-top product-img" alt="{{ product.name }}">
+               </a>
+            </div>
+            <div class="card-body d-flex flex-column p-4">
+              <div class="d-flex align-items-center justify-content-between mb-1">
+                <span class="text-muted small text-uppercase fw-semibold">{{ product.category }}</span>
+                {% if product.brand %}
+                <span class="badge bg-light text-primary border border-primary-subtle small">{{ product.brand }}</span>
+                {% endif %}
+              </div>
+              <h5 class="card-title fw-bold text-uppercase mb-2"><a href="{{ url_for('detail', product_id=product.id) }}" class="text-dark text-decoration-none hover-text-primary">{{ product.name }}</a></h5>
+              <p class="card-text text-secondary mb-2 small">{{ product.desc }}</p>
+
+              {% if product.racket_weight or product.racket_balance %}
+              <div class="mb-3 p-2 bg-light rounded-3 small border border-info-subtle">
+                <div class="d-flex flex-wrap gap-1 align-items-center">
+                  {% if product.racket_weight %}
+                  <span class="badge bg-secondary-subtle text-dark border"><i class="fas fa-weight-hanging me-1"></i>{{ product.racket_weight }}</span>
+                  {% endif %}
+                  {% if product.racket_balance %}
+                  <span class="badge bg-info-subtle text-dark border">{{ product.racket_balance }}</span>
+                  {% endif %}
+                  {% if product.racket_stiffness %}
+                  <span class="badge bg-warning-subtle text-dark border">{{ product.racket_stiffness }}</span>
+                  {% endif %}
+                  {% if product.racket_max_tension %}
+                  <span class="badge bg-danger-subtle text-danger border">Max {{ product.racket_max_tension }} LBS</span>
+                  {% endif %}
+                </div>
+              </div>
+              {% endif %}
+              
+              <div class="mt-auto">
+                <p class="fs-5 mb-3">
+                    {% if product.is_sale and product.discount_percent > 0 %}
+                    <span class="fw-bolder text-danger">{{ product.price }}</span>
+                    <del class="text-muted small ms-2">{{ product.original_price | replace('₫', 'VNĐ') | replace('VND', 'VNĐ') }}</del>
+                    <span class="badge bg-warning text-dark ms-1">-{{ product.discount_percent }}%</span>
+                    {% else %}
+                    <span class="fw-bolder text-danger">{{ product.price | replace('₫', 'VNĐ') | replace('VND', 'VNĐ') }}</span>
+                    {% endif %}
+                </p>
+
+                {% if product.sizes %}
+                <div class="d-flex mb-3 gap-2 align-items-center">
+                  <select class="form-select form-select-sm size-select bg-dark text-white fw-bold" title="Chọn size" aria-label="Chọn size">
+                    <option value="">Chọn Size</option>
+                    {% for size in product.sizes.split(',') %}
+                    {% if size.strip() %}
+                    <option value="{{ size.strip() }}">{{ size.strip() }}</option>
+                    {% endif %}
+                    {% endfor %}
+                  </select>
+                  <input type="number" min="1" value="1" class="form-control form-control-sm qty-input bg-light fw-bold text-center" style="width: 60px;" title="Số lượng" aria-label="Số lượng">
+                </div>
+                {% endif %}
+                <div class="d-flex gap-2">
+                   <a href="{{ url_for('detail', product_id=product.id) }}" class="btn btn-outline-dark btn-sm flex-grow-1 fw-bold text-uppercase py-2 hover-scale">Chi Tiết</a>
+                   {% if product.stock <= 0 %}
+                   <button class="btn btn-secondary btn-sm flex-grow-1 fw-bold text-uppercase py-2" disabled><i class="fas fa-ban"></i> Hết hàng</button>
+                   {% else %}
+                   <button class="btn btn-primary btn-sm flex-grow-1 fw-bold text-uppercase py-2 hover-scale btn-anim" data-id="{{ product.id }}" data-title="{{ product.name }}"><i class="fas fa-cart-plus"></i> Chọn Mua</button>
+                   {% endif %}
+                </div>
+
+                {% if 'vợt' in product.category.lower() or product.racket_weight %}
+                <button type="button" 
+                        class="btn btn-outline-info btn-sm w-100 mt-2 fw-bold text-uppercase py-2 rounded-3 btn-compare-racket shadow-2xs hover-scale"
+                        data-id="{{ product.id }}"
+                        data-name="{{ product.name }}"
+                        data-image="{{ url_for('static', filename='img/' + product.image) }}"
+                        data-price="{{ product.price }}"
+                        data-brand="{{ product.brand }}"
+                        data-weight="{{ product.racket_weight }}"
+                        data-balance="{{ product.racket_balance }}"
+                        data-stiffness="{{ product.racket_stiffness }}"
+                        data-tension="{{ product.racket_max_tension or '' }}"
+                        data-url="{{ url_for('detail', product_id=product.id) }}">
+                  <i class="fas fa-scale-balanced me-1"></i>+ So sánh vợt
+                </button>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      
+      <!-- Pagination Controls -->
+      {% if pagination and pagination.pages > 1 %}
+      <nav aria-label="Page navigation" class="mt-5">
+        <ul class="pagination justify-content-center">
+          <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+            <a class="page-link shadow-sm fw-bold" href="{{ url_for('product', page=pagination.prev_num, q=q, category=current_category, brand=current_brand, sort=current_sort, min_price=min_price, max_price=max_price, size=current_size, gender=current_gender, is_sale=is_sale) if pagination.has_prev else '#' }}" aria-label="Previous">
+              <span aria-hidden="true">&laquo; Trang trước</span>
+            </a>
+          </li>
+          
+          {% for p in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+            {% if p %}
+              <li class="page-item {% if p == pagination.page %}active{% endif %}">
+                <a class="page-link shadow-sm fw-bold" href="{{ url_for('product', page=p, q=q, category=current_category, brand=current_brand, sort=current_sort, min_price=min_price, max_price=max_price, size=current_size, gender=current_gender, is_sale=is_sale) }}">{{ p }}</a>
+              </li>
+            {% else %}
+              <li class="page-item disabled"><span class="page-link border-0 bg-transparent text-muted">...</span></li>
+            {% endif %}
+          {% endfor %}
+          
+          <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+            <a class="page-link shadow-sm fw-bold" href="{{ url_for('product', page=pagination.next_num, q=q, category=current_category, brand=current_brand, sort=current_sort, min_price=min_price, max_price=max_price, size=current_size, gender=current_gender, is_sale=is_sale) if pagination.has_next else '#' }}" aria-label="Next">
+              <span aria-hidden="true">Trang sau &raquo;</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+      {% endif %}
+      
+    </div>
+  </div>
+</div>
+
+<!-- Filter Offcanvas -->
+<div class="offcanvas offcanvas-start shadow" tabindex="-1" id="filterOffcanvas" aria-labelledby="filterOffcanvasLabel">
+  <div class="offcanvas-header bg-dark text-white border-bottom border-primary border-4">
+    <h5 class="offcanvas-title fw-bold text-uppercase" id="filterOffcanvasLabel"><i class="fas fa-filter text-primary me-2"></i>Bộ Lọc Sản Phẩm</h5>
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body p-4 bg-light">
+    <form method="GET" action="{{ url_for('product') }}">
+      <!-- Preserve search and sort -->
+      {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+      {% if current_sort %}<input type="hidden" name="sort" value="{{ current_sort }}">{% endif %}
+      
+      <div class="mb-4 bg-white p-3 rounded shadow-sm">
+        <h6 class="fw-bold text-uppercase mb-3 border-bottom pb-2 text-primary">Danh mục</h6>
+        <select name="category" class="form-select shadow-sm fw-bold">
+          <option value="">Tất cả danh mục</option>
+          {% for cat in categories %}
+          <option value="{{ cat.Name }}" {% if current_category == cat.Name %}selected{% endif %}>{{ cat.Name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="mb-4 bg-white p-3 rounded shadow-sm">
+        <h6 class="fw-bold text-uppercase mb-3 border-bottom pb-2 text-primary">Thương hiệu</h6>
+        <select name="brand" class="form-select shadow-sm fw-bold">
+          <option value="">Tất cả thương hiệu</option>
+          {% for b in brands %}
+          <option value="{{ b.Name }}" {% if current_brand == b.Name %}selected{% endif %}>{{ b.Name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="mb-4 bg-white p-3 rounded shadow-sm">
+        <h6 class="fw-bold text-uppercase mb-3 border-bottom pb-2 text-primary">Giới tính</h6>
+        <select name="gender" class="form-select form-select-sm shadow-sm fw-bold">
+          <option value="all" {% if not current_gender or current_gender == 'all' %}selected{% endif %}>Tất cả</option>
+          <option value="Nam" {% if current_gender == 'Nam' %}selected{% endif %}>Nam</option>
+          <option value="Nữ" {% if current_gender == 'Nữ' %}selected{% endif %}>Nữ</option>
+          <option value="Cả 2" {% if current_gender == 'Cả 2' %}selected{% endif %}>Cả 2</option>
+        </select>
+      </div>
+      <div class="mb-4 bg-white p-3 rounded shadow-sm">
+        <h6 class="fw-bold text-uppercase mb-3 border-bottom pb-2 text-primary">Trạng thái đặc biệt</h6>
+        <div class="form-check form-switch">
+          <input class="form-check-input" type="checkbox" name="is_sale" value="true" id="saleCheck" {% if is_sale %}checked{% endif %}>
+          <label class="form-check-label text-danger fw-bold text-uppercase" for="saleCheck"><i class="fas fa-fire me-1"></i>Sản phẩm đang Sale</label>
+        </div>
+      </div>
+      <!-- Bộ lọc chuyên sâu Thông số Vợt cầu lông -->
+      <div class="mb-4 bg-white p-3 rounded shadow-sm border border-info-subtle">
+        <h6 class="fw-bold text-uppercase mb-3 border-bottom pb-2 text-info">
+          <i class="fas fa-table-tennis-paddle-ball me-1"></i>Thông số Vợt
+        </h6>
+        
+        <div class="mb-3">
+          <label class="form-label small fw-bold text-muted">Trọng lượng</label>
+          <select name="racket_weight" class="form-select form-select-sm shadow-sm fw-bold">
+            <option value="">Tất cả trọng lượng</option>
+            <option value="3U" {% if current_racket_weight == '3U' %}selected{% endif %}>3U (85 - 89g)</option>
+            <option value="4U" {% if current_racket_weight == '4U' %}selected{% endif %}>4U (80 - 84g)</option>
+            <option value="5U" {% if current_racket_weight == '5U' %}selected{% endif %}>5U (75 - 79g)</option>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label small fw-bold text-muted">Điểm cân bằng</label>
+          <select name="racket_balance" class="form-select form-select-sm shadow-sm fw-bold">
+            <option value="">Tất cả điểm cân bằng</option>
+            <option value="Nặng đầu" {% if current_racket_balance == 'Nặng đầu' %}selected{% endif %}>Nặng đầu (Thiên công)</option>
+            <option value="Cân bằng" {% if current_racket_balance == 'Cân bằng' %}selected{% endif %}>Cân bằng (Công thủ toàn diện)</option>
+            <option value="Nhẹ đầu" {% if current_racket_balance == 'Nhẹ đầu' %}selected{% endif %}>Nhẹ đầu (Thủ / Phản tạt)</option>
+          </select>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label small fw-bold text-muted">Độ cứng thân vợt</label>
+          <select name="racket_stiffness" class="form-select form-select-sm shadow-sm fw-bold">
+            <option value="">Tất cả độ cứng</option>
+            <option value="Dẻo" {% if current_racket_stiffness == 'Dẻo' %}selected{% endif %}>Dẻo (Trợ lực tốt)</option>
+            <option value="Trung bình" {% if current_racket_stiffness == 'Trung bình' %}selected{% endif %}>Trung bình (Linh hoạt)</option>
+            <option value="Cứng" {% if current_racket_stiffness == 'Cứng' %}selected{% endif %}>Cứng (Chuẩn xác, đập mạnh)</option>
+          </select>
+        </div>
+
+        <div class="mb-2">
+          <label class="form-label small fw-bold text-muted">Mức căng cước tối thiểu</label>
+          <select name="racket_min_tension" class="form-select form-select-sm shadow-sm fw-bold">
+            <option value="">Tất cả mức căng</option>
+            <option value="26" {% if current_racket_min_tension == 26 %}selected{% endif %}>Từ 26 LBS trở lên</option>
+            <option value="28" {% if current_racket_min_tension == 28 %}selected{% endif %}>Từ 28 LBS trở lên (~ 12.7 kg)</option>
+            <option value="30" {% if current_racket_min_tension == 30 %}selected{% endif %}>Từ 30 LBS trở lên (~ 13.6 kg)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="mb-4 bg-white p-3 rounded shadow-sm">
+        <h6 class="fw-bold text-uppercase mb-3 border-bottom pb-2 text-primary">Kích cỡ (Size)</h6>
+        <select name="size" class="form-select form-select-sm shadow-sm fw-bold">
+           <option value="all" {% if not current_size or current_size == 'all' %}selected{% endif %}>Tất cả Sizes</option>
+           <option value="XS" {% if current_size == 'XS' %}selected{% endif %}>XS</option>
+           <option value="S" {% if current_size == 'S' %}selected{% endif %}>S</option>
+           <option value="M" {% if current_size == 'M' %}selected{% endif %}>M</option>
+           <option value="L" {% if current_size == 'L' %}selected{% endif %}>L</option>
+           <option value="XL" {% if current_size == 'XL' %}selected{% endif %}>XL</option>
+        </select>
+      </div>
+      <div class="mb-4 bg-white p-3 rounded shadow-sm">
+        <h6 class="fw-bold text-uppercase mb-3 border-bottom pb-2 text-primary">Khoảng Giá</h6>
+        <div class="mb-2">
+          <label class="form-label small fw-bold text-muted" for="minPrice">Từ (VNĐ)</label>
+          <input name="min_price" id="minPrice" type="number" class="form-control form-control-sm shadow-sm" min="0" placeholder="0" value="{{ min_price if min_price is not none else '' }}">
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-bold text-muted" for="maxPrice">Đến (VNĐ)</label>
+          <input name="max_price" id="maxPrice" type="number" class="form-control form-control-sm shadow-sm" min="0" placeholder="10000000" value="{{ max_price if max_price is not none else '' }}">
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm w-100 mb-2 fw-bold text-uppercase py-2 hover-scale">Áp dụng Lọc</button>
+        <a href="{{ url_for('product') }}" class="btn btn-outline-secondary btn-sm w-100 text-uppercase py-2">Xóa Lọc</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ================= THANH SO SÁNH NỔI (FLOATING COMPARE BAR) ================= -->
+<div id="floatingCompareBar" class="position-fixed shadow-lg bg-dark text-white rounded-pill px-4 py-3 d-none align-items-center justify-content-between" 
+     style="bottom: 25px; left: 50%; transform: translateX(-50%); z-index: 1060; min-width: 320px; max-width: 95vw; border: 2px solid #0dcaf0;">
+  <div class="d-flex align-items-center gap-3">
+    <div class="d-flex align-items-center gap-2" id="compareThumbsContainer">
+      <!-- Thumbnail các vợt được chọn -->
+    </div>
+    <div>
+      <span class="badge bg-info text-dark fw-bold rounded-pill" id="compareCountBadge">0/3</span>
+      <span class="small fw-semibold ms-1 d-none d-sm-inline">vợt được chọn</span>
+    </div>
+  </div>
+  <div class="d-flex gap-2 align-items-center ms-3">
+    <button type="button" class="btn btn-info btn-sm rounded-pill fw-bold text-uppercase px-3 py-2 shadow-sm hover-scale" id="btnOpenCompareModal">
+      <i class="fas fa-scale-balanced me-1"></i>So sánh ngay
+    </button>
+    <button type="button" class="btn btn-outline-light btn-sm rounded-circle" id="btnClearCompare" title="Xóa tất cả" style="width: 34px; height: 34px;">
+      <i class="fas fa-times"></i>
+    </button>
+  </div>
+</div>
+
+<!-- ================= MODAL SO SÁNH ĐỐI ĐẦU VỢT CẦU LÔNG ================= -->
+<div class="modal fade" id="compareModal" tabindex="-1" aria-labelledby="compareModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+      <div class="modal-header bg-dark text-white border-bottom border-info border-3 py-3">
+        <h5 class="modal-title fw-bold text-uppercase d-flex align-items-center" id="compareModalLabel">
+          <i class="fas fa-scale-balanced text-info me-2 fs-4"></i>Bảng So Sánh Đối Đầu Vợt Cầu Lông
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4 bg-light">
+        <div class="table-responsive bg-white rounded-3 shadow-sm border">
+          <table class="table table-bordered align-middle text-center mb-0" id="compareTable">
+            <thead class="table-light">
+              <tr id="compareRowHeader">
+                <th style="width: 20%; min-width: 160px;" class="text-uppercase fw-bold text-muted small bg-light">Tiêu chí so sánh</th>
+                <!-- Cột động từng vợt -->
+              </tr>
+            </thead>
+            <tbody>
+              <!-- Ảnh đại diện -->
+              <tr id="compareRowImage">
+                <td class="fw-bold bg-light text-muted small text-uppercase">Hình ảnh</td>
+              </tr>
+              <!-- Tên vợt -->
+              <tr id="compareRowName">
+                <td class="fw-bold bg-light text-muted small text-uppercase">Tên vợt</td>
+              </tr>
+              <!-- Giá bán -->
+              <tr id="compareRowPrice">
+                <td class="fw-bold bg-light text-muted small text-uppercase">Giá bán</td>
+              </tr>
+              <!-- Thương hiệu -->
+              <tr id="compareRowBrand">
+                <td class="fw-bold bg-light text-muted small text-uppercase">Thương hiệu</td>
+              </tr>
+              <!-- Trọng lượng -->
+              <tr id="compareRowWeight">
+                <td class="fw-bold bg-light text-muted small text-uppercase">Trọng lượng</td>
+              </tr>
+              <!-- Điểm cân bằng -->
+              <tr id="compareRowBalance">
+                <td class="fw-bold bg-light text-muted small text-uppercase">Điểm cân bằng</td>
+              </tr>
+              <!-- Độ cứng thân vợt -->
+              <tr id="compareRowStiffness">
+                <td class="fw-bold bg-light text-muted small text-uppercase">Độ cứng đũa</td>
+              </tr>
+              <!-- Mức căng tối đa -->
+              <tr id="compareRowTension">
+                <td class="fw-bold bg-light text-muted small text-uppercase">Sức căng tối đa</td>
+              </tr>
+              <!-- Hành động -->
+              <tr id="compareRowAction">
+                <td class="fw-bold bg-light text-muted small text-uppercase">Hành động</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer bg-white border-0 py-3">
+        <button type="button" class="btn btn-secondary fw-bold text-uppercase px-4" data-bs-dismiss="modal">Đóng</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= JAVASCRIPT SO SÁNH VỢT ================= -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const STORAGE_KEY = 'pp_sport_racket_compare_list';
+  let compareList = [];
+
+  try {
+    const saved = sessionStorage.getItem(STORAGE_KEY);
+    if (saved) compareList = JSON.parse(saved);
+  } catch (e) {
+    compareList = [];
+  }
+
+  const floatingBar = document.getElementById('floatingCompareBar');
+  const countBadge = document.getElementById('compareCountBadge');
+  const thumbsContainer = document.getElementById('compareThumbsContainer');
+  const btnOpenModal = document.getElementById('btnOpenCompareModal');
+  const btnClear = document.getElementById('btnClearCompare');
+  const compareModalEl = document.getElementById('compareModal');
+  const compareModal = compareModalEl ? new bootstrap.Modal(compareModalEl) : null;
+
+  function updateUI() {
+    // Lưu lại session
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(compareList));
+
+    // Cập nhật trạng thái các nút "+ So sánh vợt" trên grid
+    document.querySelectorAll('.btn-compare-racket').forEach(btn => {
+      const pid = btn.getAttribute('data-id');
+      const isSelected = compareList.some(item => item.id === pid);
+      if (isSelected) {
+        btn.classList.remove('btn-outline-info');
+        btn.classList.add('btn-info', 'text-dark');
+        btn.innerHTML = '<i class="fas fa-check me-1"></i>Đã chọn so sánh';
+      } else {
+        btn.classList.remove('btn-info', 'text-dark');
+        btn.classList.add('btn-outline-info');
+        btn.innerHTML = '<i class="fas fa-scale-balanced me-1"></i>+ So sánh vợt';
+      }
+    });
+
+    // Cập nhật floating bar
+    if (compareList.length > 0) {
+      floatingBar.classList.remove('d-none');
+      floatingBar.classList.add('d-flex');
+      countBadge.textContent = `${compareList.length}/3`;
+
+      // Render thumbnails
+      thumbsContainer.innerHTML = '';
+      compareList.forEach(item => {
+        const thumbDiv = document.createElement('div');
+        thumbDiv.className = 'position-relative';
+        thumbDiv.innerHTML = `
+          <img src="${item.image}" alt="${item.name}" class="rounded-circle border border-2 border-info shadow-xs" 
+               style="width: 38px; height: 38px; object-fit: cover;" title="${item.name}">
+          <button type="button" class="btn-remove-single position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-light p-1" 
+                  style="cursor: pointer; font-size: 8px; width: 16px; height: 16px; display: flex; align-items: center; justify-content: center;"
+                  data-id="${item.id}">×</button>
+        `;
+        thumbsContainer.appendChild(thumbDiv);
+      });
+    } else {
+      floatingBar.classList.remove('d-flex');
+      floatingBar.classList.add('d-none');
+    }
+  }
+
+  // Bắt sự kiện click nút "+ So sánh vợt"
+  document.querySelectorAll('.btn-compare-racket').forEach(btn => {
+    btn.addEventListener('click', function(e) {
+      e.preventDefault();
+      const id = this.getAttribute('data-id');
+      const name = this.getAttribute('data-name');
+      const image = this.getAttribute('data-image');
+      const price = this.getAttribute('data-price');
+      const brand = this.getAttribute('data-brand');
+      const weight = this.getAttribute('data-weight');
+      const balance = this.getAttribute('data-balance');
+      const stiffness = this.getAttribute('data-stiffness');
+      const tension = this.getAttribute('data-tension');
+      const url = this.getAttribute('data-url');
+
+      const existingIndex = compareList.findIndex(item => item.id === id);
+      if (existingIndex !== -1) {
+        // Nếu đã có thì bỏ chọn
+        compareList.splice(existingIndex, 1);
+      } else {
+        if (compareList.length >= 3) {
+          alert('Bạn chỉ có thể so sánh tối đa 3 cây vợt cùng một lúc. Vui lòng bỏ bớt để thêm cây vợt mới!');
+          return;
+        }
+        compareList.push({ id, name, image, price, brand, weight, balance, stiffness, tension, url });
+      }
+      updateUI();
+    });
+  });
+
+  // Xóa 1 cây vợt từ floating bar
+  if (thumbsContainer) {
+    thumbsContainer.addEventListener('click', function(e) {
+      if (e.target.classList.contains('btn-remove-single')) {
+        const id = e.target.getAttribute('data-id');
+        compareList = compareList.filter(item => item.id !== id);
+        updateUI();
+      }
+    });
+  }
+
+  // Nút xóa tất cả
+  if (btnClear) {
+    btnClear.addEventListener('click', function() {
+      compareList = [];
+      updateUI();
+    });
+  }
+
+  // Nút mở modal So sánh
+  if (btnOpenModal) {
+    btnOpenModal.addEventListener('click', function() {
+      if (compareList.length < 2) {
+        alert('Vui lòng chọn ít nhất 2 cây vợt để xem so sánh đối đầu!');
+        return;
+      }
+      renderCompareTable();
+      if (compareModal) compareModal.show();
+    });
+  }
+
+  function renderCompareTable() {
+    const colWidth = (80 / compareList.length) + '%';
+    
+    // Header
+    const rowHeader = document.getElementById('compareRowHeader');
+    rowHeader.innerHTML = '<th style="width: 20%;" class="text-uppercase fw-bold text-muted small bg-light">Tiêu chí so sánh</th>';
+    
+    // Image
+    const rowImage = document.getElementById('compareRowImage');
+    rowImage.innerHTML = '<td class="fw-bold bg-light text-muted small text-uppercase">Hình ảnh</td>';
+    
+    // Name
+    const rowName = document.getElementById('compareRowName');
+    rowName.innerHTML = '<td class="fw-bold bg-light text-muted small text-uppercase">Tên vợt</td>';
+    
+    // Price
+    const rowPrice = document.getElementById('compareRowPrice');
+    rowPrice.innerHTML = '<td class="fw-bold bg-light text-muted small text-uppercase">Giá bán</td>';
+    
+    // Brand
+    const rowBrand = document.getElementById('compareRowBrand');
+    rowBrand.innerHTML = '<td class="fw-bold bg-light text-muted small text-uppercase">Thương hiệu</td>';
+    
+    // Weight
+    const rowWeight = document.getElementById('compareRowWeight');
+    rowWeight.innerHTML = '<td class="fw-bold bg-light text-muted small text-uppercase">Trọng lượng</td>';
+    
+    // Balance
+    const rowBalance = document.getElementById('compareRowBalance');
+    rowBalance.innerHTML = '<td class="fw-bold bg-light text-muted small text-uppercase">Điểm cân bằng</td>';
+    
+    // Stiffness
+    const rowStiffness = document.getElementById('compareRowStiffness');
+    rowStiffness.innerHTML = '<td class="fw-bold bg-light text-muted small text-uppercase">Độ cứng đũa</td>';
+    
+    // Tension
+    const rowTension = document.getElementById('compareRowTension');
+    rowTension.innerHTML = '<td class="fw-bold bg-light text-muted small text-uppercase">Sức căng tối đa</td>';
+    
+    // Action
+    const rowAction = document.getElementById('compareRowAction');
+    rowAction.innerHTML = '<td class="fw-bold bg-light text-muted small text-uppercase">Chi tiết</td>';
+
+    compareList.forEach((item, index) => {
+      // Header với nút xóa
+      rowHeader.innerHTML += `
+        <th style="width: ${colWidth};" class="position-relative bg-white">
+          <div class="d-flex justify-content-between align-items-center">
+            <span class="badge bg-primary">Vợt ${index + 1}</span>
+            <button type="button" class="btn btn-sm btn-outline-danger border-0 py-0 px-1 btn-modal-remove" data-id="${item.id}" title="Xóa cây vợt này">
+              <i class="fas fa-trash-alt"></i>
+            </button>
+          </div>
+        </th>
+      `;
+
+      // Image
+      rowImage.innerHTML += `
+        <td class="bg-white">
+          <img src="${item.image}" alt="${item.name}" class="rounded-3 shadow-xs border" style="width: 100px; height: 100px; object-fit: cover;">
+        </td>
+      `;
+
+      // Name
+      rowName.innerHTML += `<td class="fw-bold text-dark fs-6">${item.name}</td>`;
+
+      // Price
+      rowPrice.innerHTML += `<td class="fw-bolder text-danger fs-5">${item.price}</td>`;
+
+      // Brand
+      rowBrand.innerHTML += `<td><span class="badge bg-light text-primary border border-primary-subtle px-3 py-2 fs-6">${item.brand || 'Khác'}</span></td>`;
+
+      // Weight
+      rowWeight.innerHTML += `
+        <td>
+          <span class="badge bg-secondary-subtle text-dark border px-3 py-2 fs-6">
+            <i class="fas fa-weight-hanging me-1 text-primary"></i>${item.weight || 'Đang cập nhật'}
+          </span>
+        </td>
+      `;
+
+      // Balance
+      let balanceBadge = 'bg-secondary';
+      if (item.balance === 'Nặng đầu') balanceBadge = 'bg-danger text-white';
+      else if (item.balance === 'Cân bằng') balanceBadge = 'bg-success text-white';
+      else if (item.balance === 'Nhẹ đầu') balanceBadge = 'bg-info text-dark';
+      rowBalance.innerHTML += `
+        <td>
+          <span class="badge ${balanceBadge} px-3 py-2 fs-6 shadow-xs">
+            <i class="fas fa-balance-scale me-1"></i>${item.balance || 'Đang cập nhật'}
+          </span>
+        </td>
+      `;
+
+      // Stiffness
+      let stiffBadge = 'bg-secondary';
+      if (item.stiffness === 'Cứng') stiffBadge = 'bg-dark text-white';
+      else if (item.stiffness === 'Trung bình') stiffBadge = 'bg-warning text-dark';
+      else if (item.stiffness === 'Dẻo') stiffBadge = 'bg-primary text-white';
+      rowStiffness.innerHTML += `
+        <td>
+          <span class="badge ${stiffBadge} px-3 py-2 fs-6 shadow-xs">
+            <i class="fas fa-bolt me-1"></i>${item.stiffness || 'Đang cập nhật'}
+          </span>
+        </td>
+      `;
+
+      // Tension
+      rowTension.innerHTML += `
+        <td>
+          <span class="badge bg-light text-danger border border-danger-subtle px-3 py-2 fs-6 fw-bold">
+            <i class="fas fa-tachometer-alt me-1"></i>${item.tension ? item.tension + ' LBS' : 'Đang cập nhật'}
+          </span>
+        </td>
+      `;
+
+      // Action
+      rowAction.innerHTML += `
+        <td>
+          <a href="${item.url}" class="btn btn-outline-dark btn-sm fw-bold text-uppercase px-3 py-2 hover-scale">
+            Xem Chi Tiết
+          </a>
+        </td>
+      `;
+    });
+
+    // Bắt sự kiện xóa vợt ngay trong Modal
+    document.querySelectorAll('.btn-modal-remove').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const id = this.getAttribute('data-id');
+        compareList = compareList.filter(item => item.id !== id);
+        updateUI();
+        if (compareList.length < 2) {
+          if (compareModal) compareModal.hide();
+        } else {
+          renderCompareTable();
+        }
+      });
+    });
+  }
+
+  // Khởi tạo ban đầu
+  updateUI();
+});
+</script>
+{% endblock %}

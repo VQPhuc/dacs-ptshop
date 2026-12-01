@@ -28,3 +28,4 @@ instance/
 *.log
 tmp/
 temp/
+scratch/

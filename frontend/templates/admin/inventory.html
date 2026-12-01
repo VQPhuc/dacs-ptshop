@@ -1,0 +1,355 @@
+{% extends 'base.html' %}
+
+{% block title %}Quản Lý Tồn Kho | PT Sports{% endblock %}
+
+{% block content %}
+<div class="bg-dark text-white pt-4 pb-5 mb-5" style="margin-top: -1.5rem;">
+  <div class="container">
+     <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+           <h2 class="fw-bolder text-uppercase mb-2"><i class="fas fa-warehouse text-warning me-2"></i>Quản Lý Tồn Kho</h2>
+           <p class="mb-0 text-muted">Theo dõi số lượng hàng tồn kho, cảnh báo cạn hàng và kiểm kê hàng hóa hệ thống.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+           <a href="{{ url_for('admin_inventory_export') }}" class="btn btn-success fw-bold shadow-sm">
+             <i class="fas fa-file-excel me-2"></i>Xuất Báo Cáo CSV
+           </a>
+           <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-light fw-bold">
+             <i class="fas fa-arrow-left me-2"></i>Quay lại Dashboard
+           </a>
+        </div>
+     </div>
+  </div>
+</div>
+
+<div class="container my-5" style="margin-top: -3.5rem !important; position: relative; z-index: 10;">
+  <!-- KPI CARDS THỐNG KÊ TỒN KHO -->
+  <div class="row g-3 mb-4">
+    <!-- Tổng lượng hàng tồn -->
+    <div class="col-sm-6 col-lg-3">
+      <div class="card shadow-sm border-0 rounded-4 h-100 text-white" style="background: linear-gradient(135deg, #2563eb, #1d4ed8);">
+        <div class="card-body p-4">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="text-uppercase small fw-bold text-white-50">Tổng số lượng tồn</span>
+            <i class="fas fa-cubes fs-4 text-white-50"></i>
+          </div>
+          <h3 class="fw-bolder mb-1">{{ "{:,.0f}".format(total_stock).replace(',', '.') }} <small class="fs-6 fw-normal">sản phẩm</small></h3>
+          <small class="text-white-50">Phân bố trên {{ total_products }} mã hàng</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tổng giá trị kho -->
+    <div class="col-sm-6 col-lg-3">
+      <div class="card shadow-sm border-0 rounded-4 h-100 text-white" style="background: linear-gradient(135deg, #059669, #047857);">
+        <div class="card-body p-4">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="text-uppercase small fw-bold text-white-50">Tổng giá trị tồn kho</span>
+            <i class="fas fa-coins fs-4 text-white-50"></i>
+          </div>
+          <h3 class="fw-bolder mb-1">{{ "{:,.0f}".format(total_valuation).replace(',', '.') }} <small class="fs-6 fw-normal">VNĐ</small></h3>
+          <small class="text-white-50">Định giá theo giá bán lẻ niêm yết</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cảnh báo Hết Hàng -->
+    <div class="col-sm-6 col-lg-3">
+      <a href="{{ url_for('admin_inventory', status='out_of_stock') }}" class="text-decoration-none">
+        <div class="card shadow-sm border-0 rounded-4 h-100 text-white hover-scale" style="background: linear-gradient(135deg, #dc2626, #b91c1c);">
+          <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="text-uppercase small fw-bold text-white-50">Hết Hàng (Cần nhập)</span>
+              <i class="fas fa-exclamation-triangle fs-4 text-white-50"></i>
+            </div>
+            <h3 class="fw-bolder mb-1">{{ out_of_stock_count }} <small class="fs-6 fw-normal">mã hàng</small></h3>
+            <small class="text-white-50">Tồn kho bằng 0 (khách không thể mua)</small>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <!-- Cảnh báo Sắp Hết Hàng -->
+    <div class="col-sm-6 col-lg-3">
+      <a href="{{ url_for('admin_inventory', status='low_stock') }}" class="text-decoration-none">
+        <div class="card shadow-sm border-0 rounded-4 h-100 text-white hover-scale" style="background: linear-gradient(135deg, #d97706, #b45309);">
+          <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="text-uppercase small fw-bold text-white-50">Sắp Hết Hàng (&le; 10)</span>
+              <i class="fas fa-hourglass-half fs-4 text-white-50"></i>
+            </div>
+            <h3 class="fw-bolder mb-1">{{ low_stock_count }} <small class="fs-6 fw-normal">mã hàng</small></h3>
+            <small class="text-white-50">Số lượng còn lại dưới 10 cái</small>
+          </div>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <!-- BỘ LỌC TỒN KHO -->
+  <div class="card shadow-sm border-0 rounded-4 mb-4 bg-white">
+    <div class="card-body p-4">
+      <form method="GET" action="{{ url_for('admin_inventory') }}" class="row g-3 align-items-end">
+        <div class="col-md-3">
+          <label class="form-label small fw-bold text-uppercase text-muted">Tìm kiếm sản phẩm</label>
+          <div class="input-group">
+            <span class="input-group-text bg-light border-0"><i class="fas fa-search text-muted"></i></span>
+            <input type="text" name="q" value="{{ q }}" class="form-control bg-light border-0 py-2 fw-semibold" placeholder="Tên hoặc mã SP...">
+          </div>
+        </div>
+
+        <div class="col-md-2">
+          <label class="form-label small fw-bold text-uppercase text-muted">Trạng thái kho</label>
+          <select name="status" class="form-select bg-light border-0 py-2 fw-semibold">
+            <option value="all" {% if current_status == 'all' %}selected{% endif %}>Tất cả trạng thái</option>
+            <option value="out_of_stock" {% if current_status == 'out_of_stock' %}selected{% endif %}>⚠️ Hết hàng (0)</option>
+            <option value="low_stock" {% if current_status == 'low_stock' %}selected{% endif %}>⏳ Sắp hết (&le; 10)</option>
+            <option value="in_stock" {% if current_status == 'in_stock' %}selected{% endif %}>✅ Còn hàng dồi dào (> 10)</option>
+          </select>
+        </div>
+
+        <div class="col-md-2">
+          <label class="form-label small fw-bold text-uppercase text-muted">Danh mục</label>
+          <select name="category" class="form-select bg-light border-0 py-2 fw-semibold">
+            <option value="">Tất cả danh mục</option>
+            {% for cat in categories %}
+            <option value="{{ cat.Name }}" {% if current_category == cat.Name %}selected{% endif %}>{{ cat.Name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-md-2">
+          <label class="form-label small fw-bold text-uppercase text-muted">Thương hiệu</label>
+          <select name="brand" class="form-select bg-light border-0 py-2 fw-semibold">
+            <option value="">Tất cả thương hiệu</option>
+            {% for b in brands %}
+            <option value="{{ b.Name }}" {% if current_brand == b.Name %}selected{% endif %}>{{ b.Name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="col-md-2">
+          <label class="form-label small fw-bold text-uppercase text-muted">Sắp xếp</label>
+          <select name="sort" class="form-select bg-light border-0 py-2 fw-semibold">
+            <option value="stock_asc" {% if current_sort == 'stock_asc' %}selected{% endif %}>Tồn kho: Ít đến nhiều</option>
+            <option value="stock_desc" {% if current_sort == 'stock_desc' %}selected{% endif %}>Tồn kho: Nhiều đến ít</option>
+            <option value="price_desc" {% if current_sort == 'price_desc' %}selected{% endif %}>Giá bán cao nhất</option>
+            <option value="name_asc" {% if current_sort == 'name_asc' %}selected{% endif %}>Tên sản phẩm A-Z</option>
+          </select>
+        </div>
+
+        <div class="col-md-1 d-flex gap-2">
+          <button type="submit" class="btn btn-primary fw-bold w-100 py-2" title="Lọc"><i class="fas fa-filter"></i></button>
+          <a href="{{ url_for('admin_inventory') }}" class="btn btn-light fw-bold py-2" title="Xóa lọc"><i class="fas fa-undo"></i></a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- BẢNG DANH SÁCH TỒN KHO -->
+  <div class="card shadow-lg border-0 rounded-4">
+    <div class="card-header bg-white border-0 py-3 rounded-top-4 d-flex justify-content-between align-items-center">
+      <h5 class="mb-0 fw-bold text-uppercase"><i class="fas fa-boxes text-primary me-2"></i>Danh Sách Kiểm Kê Hàng Hóa</h5>
+      <span class="badge bg-secondary rounded-pill px-3 py-2">Hiển thị {{ products|length }} sản phẩm</span>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-dark small text-uppercase">
+            <tr>
+              <th class="py-3 px-3" style="width: 70px;">Ảnh</th>
+              <th class="py-3">Mã & Tên Sản Phẩm</th>
+              <th class="py-3">Danh Mục / Hãng</th>
+              <th class="py-3 text-end">Giá Bán</th>
+              <th class="py-3 text-center" style="min-width: 160px;">Mức Tồn Kho</th>
+              <th class="py-3 text-center">Tình Trạng</th>
+              <th class="py-3 text-end">Giá Trị Tồn</th>
+              <th class="py-3 text-center px-3" style="min-width: 170px;">Thao Tác Kho</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in products %}
+            {% set stock = p.Stock if p.Stock is not none else 0 %}
+            <tr>
+              <td class="px-3">
+                {% if p.Image %}
+                <img src="{{ url_for('static', filename='img/' + p.Image) }}" class="rounded shadow-sm border object-fit-cover" style="width: 50px; height: 50px;" alt="{{ p.Name }}">
+                {% else %}
+                <div class="rounded bg-light d-flex align-items-center justify-content-center border" style="width: 50px; height: 50px;">
+                  <i class="fas fa-cube text-muted"></i>
+                </div>
+                {% endif %}
+              </td>
+              <td>
+                <div class="fw-bold text-dark mb-0">{{ p.Name }}</div>
+                <small class="text-muted"><span class="badge bg-light text-secondary border">#{{ p.ID_String }}</span></small>
+              </td>
+              <td>
+                <span class="badge bg-light text-dark border mb-1">{{ p.Category }}</span>
+                {% if p.Brand %}
+                <br><span class="badge bg-light text-primary border border-primary-subtle">{{ p.Brand }}</span>
+                {% endif %}
+              </td>
+              <td class="text-end fw-bold text-dark">
+                {{ "{:,.0f}".format(p.PriceRaw).replace(',', '.') }} ₫
+              </td>
+              <td class="text-center">
+                <div class="d-flex justify-content-between align-items-center mb-1 px-2">
+                  <small class="text-muted">Tổng tồn:</small>
+                  <span class="fw-bold fs-6 {% if stock == 0 %}text-danger{% elif stock <= 10 %}text-warning{% else %}text-success{% endif %}">
+                    {{ stock }}
+                  </span>
+                </div>
+                <!-- Stock progress bar (max 100) -->
+                {% set percent = (stock / 100 * 100) if stock <= 100 else 100 %}
+                <div class="progress mb-1" style="height: 6px;">
+                  <div class="progress-bar {% if stock == 0 %}bg-danger{% elif stock <= 10 %}bg-warning{% else %}bg-success{% endif %}" role="progressbar" style="width: {{ percent }}%;"></div>
+                </div>
+                <!-- Chi tiết tồn kho từng size -->
+                {% if p.size_variants %}
+                <div class="d-flex flex-wrap gap-1 justify-content-center mt-2">
+                  {% for sv in p.size_variants %}
+                  <span class="badge {% if sv.Stock == 0 %}bg-danger-subtle text-danger border border-danger-subtle{% elif sv.Stock <= 5 %}bg-warning-subtle text-warning-emphasis border border-warning-subtle{% else %}bg-light text-dark border{% endif %}" style="font-size: 0.72rem;" title="Size {{ sv.Size }}: {{ sv.Stock }} cái">
+                    {{ sv.Size }}: <strong>{{ sv.Stock }}</strong>
+                  </span>
+                  {% endfor %}
+                </div>
+                {% endif %}
+              </td>
+              <td class="text-center">
+                {% if stock == 0 %}
+                <span class="badge bg-danger py-2 px-3 rounded-pill fw-bold text-uppercase"><i class="fas fa-times-circle me-1"></i>Hết Hàng</span>
+                {% elif stock <= 10 %}
+                <span class="badge bg-warning text-dark py-2 px-3 rounded-pill fw-bold text-uppercase"><i class="fas fa-exclamation-triangle me-1"></i>Sắp Hết ({{ stock }})</span>
+                {% else %}
+                <span class="badge bg-success py-2 px-3 rounded-pill fw-bold text-uppercase"><i class="fas fa-check-circle me-1"></i>Còn Hàng</span>
+                {% endif %}
+              </td>
+              <td class="text-end fw-bold text-primary">
+                {{ "{:,.0f}".format(stock * p.PriceRaw).replace(',', '.') }} ₫
+              </td>
+              <td class="text-center px-3">
+                <div class="d-flex justify-content-center gap-1">
+                  <!-- Nút Cập Nhật Kho Nhanh -->
+                  <button type="button" class="btn btn-outline-primary btn-sm fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#stockModal{{ p.ProductID }}" title="Nhập hàng hoặc điều chỉnh kho">
+                    <i class="fas fa-edit me-1"></i>Chỉnh Kho
+                  </button>
+                  <!-- Nút Sửa Sản Phẩm Chi Tiết -->
+                  <a href="{{ url_for('admin_edit_product', id=p.ProductID) }}" class="btn btn-outline-secondary btn-sm" title="Sửa thông tin sản phẩm">
+                    <i class="fas fa-cog"></i>
+                  </a>
+                </div>
+
+                <!-- MODAL CẬP NHẬT TỒN KHO -->
+                <div class="modal fade" id="stockModal{{ p.ProductID }}" tabindex="-1" aria-hidden="true">
+                  <div class="modal-dialog modal-dialog-centered text-start">
+                    <div class="modal-content rounded-4 border-0 shadow">
+                      <form method="POST" action="{{ url_for('admin_inventory_update', id=p.ProductID) }}">
+                        <div class="modal-header bg-dark text-white rounded-top-4">
+                          <h5 class="modal-title fw-bold"><i class="fas fa-warehouse text-warning me-2"></i>Điều Chỉnh Kho - {{ p.Name }}</h5>
+                          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body p-4">
+                          <div class="d-flex align-items-center gap-3 p-3 bg-light rounded-3 mb-3">
+                            <img src="{{ url_for('static', filename='img/' + p.Image) }}" class="rounded border" style="width: 50px; height: 50px; object-fit: cover;">
+                            <div>
+                              <div class="fw-bold text-dark">{{ p.Name }}</div>
+                              <div class="text-muted small">Tồn kho hiện tại: <strong class="text-primary fs-6" id="currentStockDisplay{{ p.ProductID }}">{{ stock }}</strong> cái</div>
+                            </div>
+                          </div>
+
+                          {% if p.size_variants %}
+                          <div class="mb-3">
+                            <label class="form-label fw-bold small text-uppercase text-muted"><i class="fas fa-ruler-combined me-1"></i>Chọn Size cần điều chỉnh</label>
+                            <select name="size" class="form-select bg-light border-0 py-2 fw-semibold" id="sizeSelectModal{{ p.ProductID }}" onchange="updateModalStockInfo({{ p.ProductID }})">
+                              <option value="" data-stock="{{ stock }}">-- Áp dụng cho Toàn bộ (Tổng: {{ stock }}) --</option>
+                              {% for sv in p.size_variants %}
+                              <option value="{{ sv.Size }}" data-stock="{{ sv.Stock }}">Size {{ sv.Size }} (Đang có: {{ sv.Stock }} cái)</option>
+                              {% endfor %}
+                            </select>
+                          </div>
+                          {% endif %}
+
+                          <div class="mb-3">
+                            <label class="form-label fw-bold small text-uppercase text-muted">Phương thức thao tác</label>
+                            <div class="d-flex gap-3">
+                              <div class="form-check">
+                                <input class="form-check-input" type="radio" name="action_type" id="actionAdd{{ p.ProductID }}" value="add" checked onchange="toggleStockLabel({{ p.ProductID }}, 'add')">
+                                <label class="form-check-label fw-bold text-success" for="actionAdd{{ p.ProductID }}">
+                                  <i class="fas fa-plus-circle me-1"></i>Nhập thêm hàng (+SL)
+                                </label>
+                              </div>
+                              <div class="form-check">
+                                <input class="form-check-input" type="radio" name="action_type" id="actionSet{{ p.ProductID }}" value="set" onchange="toggleStockLabel({{ p.ProductID }}, 'set')">
+                                <label class="form-check-label fw-bold text-primary" for="actionSet{{ p.ProductID }}">
+                                  <i class="fas fa-pen me-1"></i>Đặt lại tồn kho (=SL)
+                                </label>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div class="mb-3">
+                            <label class="form-label fw-bold small text-uppercase text-muted" id="stockLabel{{ p.ProductID }}">Số lượng nhập thêm <span class="text-danger">*</span></label>
+                            <input type="number" name="stock_value" min="0" required class="form-control bg-light border-0 py-2 fs-5 fw-bold text-dark" placeholder="Nhập số lượng...">
+                          </div>
+
+                          <div class="mb-3">
+                            <label class="form-label fw-bold small text-uppercase text-muted">Ghi chú (Tùy chọn)</label>
+                            <input type="text" name="note" class="form-control bg-light border-0 py-2" placeholder="Ví dụ: Nhập hàng đợt mới, Kiểm kho định kỳ...">
+                          </div>
+                        </div>
+                        <div class="modal-footer border-0">
+                          <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Hủy</button>
+                          <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold">Xác Nhận Lưu</button>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="8" class="text-center py-5 text-muted">
+                <i class="fas fa-boxes fs-1 text-muted opacity-50 mb-3 d-block"></i>
+                <h5>Không tìm thấy sản phẩm nào phù hợp với bộ lọc kho.</h5>
+                <a href="{{ url_for('admin_inventory') }}" class="btn btn-outline-primary btn-sm rounded-pill mt-2">Xem tất cả tồn kho</a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function toggleStockLabel(prodId, type) {
+  const label = document.getElementById('stockLabel' + prodId);
+  if (label) {
+    if (type === 'add') {
+      label.innerHTML = 'Số lượng nhập thêm (+SL) <span class="text-danger">*</span>';
+    } else {
+      label.innerHTML = 'Số lượng tồn kho mới (=SL) <span class="text-danger">*</span>';
+    }
+  }
+}
+
+function updateModalStockInfo(prodId) {
+  const select = document.getElementById('sizeSelectModal' + prodId);
+  const display = document.getElementById('currentStockDisplay' + prodId);
+  if (select && display) {
+    const selectedOpt = select.options[select.selectedIndex];
+    const curStock = selectedOpt.getAttribute('data-stock') || '0';
+    const sizeVal = selectedOpt.value;
+    if (sizeVal) {
+      display.innerHTML = curStock + ' <span class="badge bg-secondary ms-1">Size ' + sizeVal + '</span>';
+    } else {
+      display.innerHTML = curStock + ' <span class="badge bg-dark ms-1">Tổng</span>';
+    }
+  }
+}
+</script>
+{% endblock %}

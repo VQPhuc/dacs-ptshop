@@ -1,0 +1,202 @@
+{% extends 'base.html' %}
+
+{% block title %}Quản Lý Combo Sản Phẩm | Admin PP Sport{% endblock %}
+
+{% block content %}
+<div class="bg-dark text-white pt-4 pb-5 mb-5" style="margin-top: -1.5rem;">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <h2 class="fw-bolder text-uppercase mb-2">
+          <i class="fas fa-layer-group text-warning me-2"></i>Quản Lý Combo Sản Phẩm
+        </h2>
+        <p class="mb-0 text-light opacity-75">Tạo các gói sản phẩm kết hợp giá ưu đãi để kích thích mua sắm.</p>
+      </div>
+      <div>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-light fw-bold">
+          <i class="fas fa-arrow-left me-2"></i>Quay lại Dashboard
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container my-5" style="margin-top: -3rem !important; position: relative; z-index: 10;">
+  <div class="row g-4">
+    <!-- FORM TẠO COMBO MỚI -->
+    <div class="col-lg-5">
+      <div class="card border-0 shadow-lg rounded-4">
+        <div class="card-header bg-white py-3 border-bottom">
+          <h5 class="mb-0 fw-bold text-uppercase text-primary">
+            <i class="fas fa-plus-circle me-2"></i>Tạo Gói Combo Mới
+          </h5>
+        </div>
+        <div class="card-body p-4">
+          <form method="POST" action="{{ url_for('admin_combos') }}" enctype="multipart/form-data">
+            <div class="mb-3">
+              <label class="form-label fw-bold small text-uppercase text-muted">Tên Gói Combo <span class="text-danger">*</span></label>
+              <input type="text" name="name" class="form-control bg-light border-0 py-2 fw-semibold" required
+                     placeholder="VD: Combo Vợt Astrox 100ZZ + Quấn Cán">
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-bold small text-uppercase text-muted">Mô Tả Ngắn</label>
+              <textarea name="description" rows="2" class="form-control bg-light border-0 py-2"
+                        placeholder="Mô tả ưu đãi của gói combo..."></textarea>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-bold small text-uppercase text-muted">Ảnh Đại Diện (Không bắt buộc)</label>
+              <input type="file" name="image_file" class="form-control bg-light border-0" accept="image/*">
+              <small class="text-muted">Nếu bỏ trống sẽ tự động lấy ảnh của sản phẩm đầu tiên.</small>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-bold small text-uppercase text-muted">
+                Chọn Các Sản Phẩm Trong Combo <span class="text-danger">*</span> (Tối thiểu 2)
+              </label>
+              <div class="border rounded-3 p-2 bg-light" style="max-height: 220px; overflow-y: auto;">
+                {% for p in products %}
+                <div class="form-check py-1 border-bottom border-light-subtle">
+                  <input class="form-check-input combo-prod-check" type="checkbox" name="product_ids" 
+                         value="{{ p.ProductID }}" id="cp_{{ p.ProductID }}"
+                         data-price="{{ p.current_price or p.PriceRaw or 0 }}">
+                  <label class="form-check-label d-flex justify-content-between align-items-center small w-100" for="cp_{{ p.ProductID }}">
+                    <span class="fw-semibold text-dark text-truncate" style="max-width: 210px;">
+                      <span class="badge bg-secondary-subtle text-dark">{{ p.Category }}</span> {{ p.Name }}
+                    </span>
+                    <span class="text-danger fw-bold ms-1">{{ p.Price }}</span>
+                  </label>
+                </div>
+                {% endfor %}
+              </div>
+              <div class="d-flex justify-content-between align-items-center mt-2 p-2 bg-info-subtle rounded-3">
+                <span class="small fw-bold text-dark">Tổng giá mua lẻ:</span>
+                <span class="fw-bolder text-primary" id="originalTotalDisplay">0 VNĐ</span>
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label fw-bold small text-uppercase text-danger">Giá Bán Combo (VNĐ) <span class="text-danger">*</span></label>
+              <input type="number" name="combo_price" id="comboPriceInput" class="form-control border-danger fw-bolder fs-5 text-danger" required min="1000" placeholder="VD: 2200000">
+              <small class="text-muted">Nên đặt thấp hơn tổng giá mua lẻ để thu hút khách hàng.</small>
+            </div>
+
+            <button type="submit" class="btn btn-success w-100 fw-bold text-uppercase py-2 rounded-pill shadow-sm">
+              <i class="fas fa-save me-2"></i>Lưu & Phát Hành Combo
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- DANH SÁCH COMBO HIỆN CÓ -->
+    <div class="col-lg-7">
+      <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+        <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+          <h5 class="mb-0 fw-bold text-uppercase">Danh Sách Gói Combo ({{ combos|length }})</h5>
+          <a href="{{ url_for('combos') }}" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill fw-bold">
+            <i class="fas fa-external-link-alt me-1"></i>Xem Trang Khách
+          </a>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th class="ps-4">Combo</th>
+                <th>Sản Phẩm Gồm</th>
+                <th>Giá Combo</th>
+                <th>Trạng Thái</th>
+                <th class="text-end pe-4">Hành Động</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% if combos %}
+                {% for c in combos %}
+                <tr>
+                  <td class="ps-4">
+                    <div class="d-flex align-items-center gap-2">
+                      <img src="{{ url_for('static', filename='img/' + (c.Image or 'img3.webp')) }}" 
+                           class="rounded border" style="width: 48px; height: 48px; object-fit: cover;">
+                      <div>
+                        <div class="fw-bold text-dark">{{ c.Name }}</div>
+                        <small class="text-muted">{{ c.CreatedAt.strftime('%d/%m/%Y') }}</small>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <ul class="list-unstyled mb-0 small">
+                      {% for item in c.items %}
+                      <li>• {{ item.Quantity }}x {{ item.Product.Name if item.Product else 'N/A' }}</li>
+                      {% endfor %}
+                    </ul>
+                  </td>
+                  <td>
+                    <div class="text-decoration-line-through text-muted small">{{ "{:,}".format(c.OriginalTotalPrice).replace(',', '.') }}đ</div>
+                    <div class="fw-bolder text-danger">{{ "{:,}".format(c.ComboPrice).replace(',', '.') }}đ</div>
+                  </td>
+                  <td>
+                    {% if c.IsActive %}
+                    <span class="badge bg-success">Đang bán</span>
+                    {% else %}
+                    <span class="badge bg-secondary">Đang ẩn</span>
+                    {% endif %}
+                  </td>
+                  <td class="text-end pe-4">
+                    <div class="d-flex gap-1 justify-content-end">
+                      <form method="POST" action="{{ url_for('admin_combo_toggle', id=c.ComboID) }}">
+                        <button type="submit" class="btn btn-sm btn-outline-warning" title="Bật/Tắt">
+                          <i class="fas fa-power-off"></i>
+                        </button>
+                      </form>
+                      <form method="POST" action="{{ url_for('admin_combo_delete', id=c.ComboID) }}" onsubmit="return confirm('Xóa gói Combo này?');">
+                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa">
+                          <i class="fas fa-trash"></i>
+                        </button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+                {% endfor %}
+              {% else %}
+                <tr>
+                  <td colspan="5" class="text-center py-5 text-muted">Chưa có gói Combo nào được tạo.</td>
+                </tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const checkboxes = document.querySelectorAll('.combo-prod-check');
+  const totalDisplay = document.getElementById('originalTotalDisplay');
+  const comboPriceInput = document.getElementById('comboPriceInput');
+
+  function calcTotal() {
+    let total = 0;
+    checkboxes.forEach(cb => {
+      if (cb.checked) {
+        total += parseInt(cb.getAttribute('data-price') || 0);
+      }
+    });
+    totalDisplay.textContent = total.toLocaleString('vi-VN') + ' VNĐ';
+    if (total > 0 && !comboPriceInput.dataset.manualEdited) {
+      // Gợi ý giảm 10%
+      comboPriceInput.value = Math.round((total * 0.9) / 1000) * 1000;
+    }
+  }
+
+  checkboxes.forEach(cb => cb.addEventListener('change', calcTotal));
+  if (comboPriceInput) {
+    comboPriceInput.addEventListener('input', function() {
+      this.dataset.manualEdited = 'true';
+    });
+  }
+});
+</script>
+{% endblock %}

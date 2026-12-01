@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}Shop Cầu Lông PT{% endblock %}</title>
+
+  <!-- Google Fonts: Montserrat for sports theme -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=3" />
+  {% block extra_css %}{% endblock %}
+</head>
+<body class="bg-dark text-white">
+
+<!-- Header Top Bar -->
+<header class="top-header py-3">
+  <div class="container d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <a href="{{ url_for('index') }}" class="d-flex align-items-center gap-3 logo-container text-decoration-none">
+      <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Logo" width="75" class="brand-logo">
+      <div>
+        <h1 class="mb-0 brand-title text-uppercase m-0">PT Sports</h1>
+        <p class="brand-subtitle mb-0">Chính hãng & Đẳng cấp</p>
+      </div>
+    </a>
+    <div class="search-container flex-grow-1 position-relative" id="searchContainer" style="max-width: 400px;">
+      <form action="{{ url_for('product') }}" method="GET" class="input-group">
+        <input name="q" value="{{ q if q is defined else '' }}" id="searchInput" type="text" class="form-control rounded-pill-start border-end-0 shadow-none" placeholder="Tìm trang phục, vợt, giày...">
+        <button type="submit" class="btn btn-light input-group-text bg-white rounded-pill-end border-start-0 text-muted">
+          <i class="fas fa-search"></i>
+        </button>
+      </form>
+      <div id="searchResults" class="list-group position-absolute w-100 search-results shadow-lg mt-1" style="display: none; z-index: 1050;"></div>
+    </div>
+    <div class="header-actions d-flex align-items-center gap-3">
+      <a href="{{ url_for('wishlist_page') }}" id="wishlistIcon" class="btn btn-dark text-white rounded-circle position-relative cart-btn" title="Danh sách yêu thích">
+        <i class="fas fa-heart text-danger"></i>
+        <span id="wishlistCount" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-dark">0</span>
+      </a>
+      <a href="#" id="cartIcon" class="btn btn-dark text-white rounded-circle position-relative cart-btn" title="Giỏ hàng">
+        <i class="fas fa-shopping-cart"></i>
+        <span id="cartCount" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-dark">0</span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<!-- Primary Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark main-navbar py-0 sticky-top shadow">
+  <div class="container">
+    <button class="navbar-toggler border-0 shadow-none py-2" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <i class="fas fa-bars fs-4"></i>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav me-auto fw-bold text-uppercase fs-6">
+        <li class="nav-item"><a class="nav-link px-3 py-3" href="{{ url_for('index') }}"><i class="fas fa-home me-1"></i> Trang chủ</a></li>
+        <li class="nav-item"><a class="nav-link px-3 py-3" href="{{ url_for('product') }}"><i class="fas fa-box me-1"></i> Sản Phẩm</a></li>
+        <li class="nav-item"><a class="nav-link px-3 py-3 text-warning" href="{{ url_for('combos') }}"><i class="fas fa-layer-group me-1"></i> Combo</a></li>
+        <li class="nav-item"><a class="nav-link px-3 py-3 text-warning sale-link" href="{{ url_for('sale') }}"><i class="fas fa-bolt me-1"></i> Flash Sale</a></li>
+        <li class="nav-item"><a class="nav-link px-3 py-3 text-info" href="{{ url_for('lucky_wheel') }}"><i class="fas fa-dharmachakra me-1"></i> Vòng Quay</a></li>
+        <li class="nav-item"><a class="nav-link px-3 py-3" href="{{ url_for('about') }}"><i class="fas fa-info-circle me-1"></i> Giới thiệu</a></li>
+        <li class="nav-item"><a class="nav-link px-3 py-3" href="{{ url_for('contact') }}"><i class="fas fa-envelope me-1"></i> Liên hệ</a></li>
+        <li class="nav-item"><a class="nav-link px-3 py-3" href="{{ url_for('warranty_lookup') }}"><i class="fas fa-shield-alt me-1 text-success"></i> Bảo Hành</a></li>
+        <li class="nav-item"><a class="nav-link px-3 py-3" href="{{ url_for('stringing_booking') }}"><i class="fas fa-tools me-1 text-info"></i> Căng Vợt</a></li>
+      </ul>
+      <ul class="navbar-nav fw-semibold align-items-center">
+        {% if user_name or session.get('user_name') %}
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle text-white d-flex align-items-center gap-2" href="#" role="button" data-bs-toggle="dropdown">
+            <i class="fas fa-user-circle fs-4 text-primary"></i> <span class="d-none d-lg-inline">{{ user_name or session.get('user_name') }}</span>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end border-0 shadow mt-2">
+            {% if user_role == 'admin' or session.get('user_role') == 'admin' %}
+            <li><a class="dropdown-item" href="{{ url_for('admin_dashboard') }}"><i class="fas fa-boxes me-2 text-warning"></i>Quản lý Sản Phẩm</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('admin_combos') }}"><i class="fas fa-layer-group me-2 text-warning"></i>Quản lý Combo</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('admin_inventory') }}"><i class="fas fa-warehouse me-2 text-warning"></i>Quản lý Tồn Kho</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('admin_categories') }}"><i class="fas fa-tags me-2 text-primary"></i>Quản lý Danh Mục</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('admin_brands') }}"><i class="fas fa-copyright me-2 text-info"></i>Quản lý Thương Hiệu</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('admin_orders') }}"><i class="fas fa-clipboard-list me-2 text-success"></i>Quản lý Đơn Hàng</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('admin_users') }}"><i class="fas fa-users me-2 text-secondary"></i>Quản lý Người Dùng</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('admin_vouchers') }}"><i class="fas fa-ticket-alt me-2 text-danger"></i>Quản lý Khuyến Mãi</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('admin_ranking') }}"><i class="fas fa-chart-line me-2 text-warning"></i>Xếp Hạng & Thống Kê</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('admin_returns') }}"><i class="fas fa-undo-alt me-2 text-danger"></i>Quản lý Đổi Trả</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('admin_warranties') }}"><i class="fas fa-shield-alt me-2 text-success"></i>Quản lý Bảo Hành</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('admin_stringing') }}"><i class="fas fa-tools me-2 text-info"></i>Quản lý Căng Vợt</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('admin_contacts') }}"><i class="fas fa-envelope-open-text me-2 text-info"></i>Hộp Thư Phản Hồi</a></li>
+            <li><hr class="dropdown-divider"></li>
+            {% endif %}
+            <li><a class="dropdown-item" href="{{ url_for('stringing_history') }}"><i class="fas fa-history me-2 text-primary"></i>Lịch sử Căng Vợt</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('my_account') }}"><i class="fas fa-user-cog me-2 text-info"></i>Quản lý Tài khoản</a></li>
+            <li><a class="dropdown-item text-danger" href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt me-2"></i>Đăng xuất</a></li>
+          </ul>
+        </li>
+        {% else %}
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('login') }}"><i class="fas fa-sign-in-alt me-1"></i> Đăng nhập</a></li>
+        <li class="nav-item ms-2 d-none d-lg-block"><a class="btn btn-primary rounded-pill fw-bold px-3 py-1" href="{{ url_for('register') }}">Đăng ký</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Flash messages -->
+<div class="container mt-3">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm border-0" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+</div>
+
+<!-- Main Content -->
+<main class="main-content min-vh-100">
+  {% block content %}{% endblock %}
+</main>
+
+<!-- Cart Modal -->
+<div class="modal fade" id="cartModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content bg-white border-0 shadow-lg">
+      <div class="modal-header bg-dark text-white border-0">
+        <h5 class="modal-title fw-bold text-uppercase"><i class="fas fa-shopping-bag me-2"></i>Giỏ Hàng Của Bạn</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body p-4 text-dark" id="cartItemsContainer"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer class="bg-dark text-light pt-5 pb-3 border-top border-4 border-primary">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4 col-md-6">
+        <h4 class="text-uppercase fw-bold mb-4 d-flex align-items-center gap-2"><img src="{{ url_for('static', filename='img/logo.png') }}" width="30"> PT Sports</h4>
+        <p class="text-secondary">Chuyên phân phối các sản phẩm, dung cụ, trang phục thi đấu cầu lông chính hãng hàng đầu tại Việt Nam.</p>
+        <div class="d-flex gap-3 mt-4">
+          <a href="#" class="social-icon bg-light text-dark rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;"><i class="fab fa-facebook-f"></i></a>
+          <a href="#" class="social-icon bg-light text-dark rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;"><i class="fab fa-instagram"></i></a>
+          <a href="#" class="social-icon bg-light text-danger rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;"><i class="fab fa-youtube"></i></a>
+          <a href="#" class="social-icon bg-light text-dark rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;"><i class="fab fa-tiktok"></i></a>
+        </div>
+      </div>
+      <div class="col-lg-4 col-md-6">
+        <h5 class="text-uppercase fw-bold mb-4 border-bottom pb-2 d-inline-block">Thông tin & Hỗ trợ</h5>
+        <ul class="list-unstyled footer-links">
+          <li class="mb-2"><a href="{{ url_for('about') }}" class="text-secondary text-decoration-none hover-text-primary"><i class="fas fa-angle-right me-2"></i>Về chúng tôi</a></li>
+          <li class="mb-2"><a href="#" class="text-secondary text-decoration-none hover-text-primary"><i class="fas fa-angle-right me-2"></i>Chính sách bảo hành</a></li>
+          <li class="mb-2"><a href="#" class="text-secondary text-decoration-none hover-text-primary"><i class="fas fa-angle-right me-2"></i>Chính sách đổi trả</a></li>
+          <li class="mb-2"><a href="{{ url_for('contact') }}" class="text-secondary text-decoration-none hover-text-primary"><i class="fas fa-angle-right me-2"></i>Liên hệ hợp tác</a></li>
+        </ul>
+      </div>
+      <div class="col-lg-4 col-md-6">
+        <h5 class="text-uppercase fw-bold mb-4 border-bottom pb-2 d-inline-block">Hệ thống Cửa hàng</h5>
+        <ul class="list-unstyled">
+          <li class="mb-3 d-flex gap-3">
+            <i class="fas fa-map-marker-alt text-primary fs-5 mt-1"></i>
+            <span class="text-secondary">123 Đường Sức Mạnh, Quận Quyết Tâm, TP.HCM</span>
+          </li>
+          <li class="mb-3 d-flex gap-3">
+            <i class="fas fa-envelope text-primary fs-5 mt-1"></i>
+            <span class="text-secondary">hotro@ptsports.vn</span>
+          </li>
+          <li class="mb-3 d-flex gap-3">
+            <i class="fas fa-phone-alt text-primary fs-5 mt-1"></i>
+            <span class="fw-bold text-white fs-5">0909 123 456</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="text-center mt-5 pt-3 border-top border-secondary text-muted small">
+      &copy; 2026 PT Sports. All rights reserved.
+    </div>
+  </div>
+</footer>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script id="productsData" type="application/json">
+  {{ all_products | tojson if all_products is defined else '[]' | safe }}
+</script>
+<script>
+window.APP_URLS = {
+  detailTemplate: "{{ url_for('detail', product_id='__ID__') }}"
+};
+window.PRODUCTS_DATA = JSON.parse(document.getElementById('productsData').textContent || '[]');
+</script>
+<!-- Chatbot Widget -->
+<div class="chat-widget-btn" id="chatWidgetBtn" onclick="toggleChat()">
+  <i class="fas fa-comment-dots"></i>
+</div>
+
+<div class="chat-window shadow border border-light bg-white" id="chatWindow">
+  <div class="chat-header p-3 text-white d-flex justify-content-between align-items-center" style="background: linear-gradient(135deg, #2563eb, #1d4ed8); border-top-left-radius: 12px; border-top-right-radius: 12px;">
+    <div class="fw-bold"><i class="fas fa-robot me-2"></i> Trợ Lý Ảo PT Sports</div>
+    <button type="button" class="btn-close btn-close-white" onclick="toggleChat()" style="font-size: 0.8rem;"></button>
+  </div>
+  <div class="chat-body flex-grow-1 p-3 overflow-auto d-flex flex-column gap-2" id="chatBody" style="background-color: #f8fafc; font-size: 0.95rem;">
+    <!-- Welcome message -->
+    <div class="chat-bubble bot bg-white text-dark p-3 rounded-4 border shadow-sm" style="max-width: 85%; align-self: flex-start; border-bottom-left-radius: 4px;">
+      <b>Xin chào!</b> 👋<br>Mình là AI trợ lý của PT Sports. Bạn cần tư vấn chọn Vợt, Áo, Quần hay Giày ạ?
+    </div>
+  </div>
+  <div class="chat-footer p-3 bg-white border-top" style="border-bottom-left-radius: 12px; border-bottom-right-radius: 12px;">
+    <div class="input-group dropup">
+      <input type="text" id="chatInput" class="form-control rounded-pill border-secondary border-opacity-25" placeholder="Nhập câu hỏi của bạn..." onkeypress="handleChatPress(event)" style="padding-left: 20px;">
+      <button class="btn btn-primary rounded-circle ms-2 shadow-sm flex-shrink-0 d-flex align-items-center justify-content-center" type="button" onclick="sendChatMessage()" style="width: 42px; height: 42px;">
+        <i class="fas fa-paper-plane" style="margin-left: -2px;"></i>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/main.js') }}?v=5"></script>
+<script>
+function toggleChat() {
+  const chatWindow = document.getElementById('chatWindow');
+  chatWindow.classList.toggle('active');
+  if (chatWindow.classList.contains('active')) {
+    document.getElementById('chatInput').focus();
+  }
+}
+
+function handleChatPress(e) {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    sendChatMessage();
+  }
+}
+
+function scrollToChatBottom() {
+  const chatBody = document.getElementById('chatBody');
+  chatBody.scrollTop = chatBody.scrollHeight;
+}
+
+function sendChatMessage() {
+  const input = document.getElementById('chatInput');
+  const msg = input.value.trim();
+  if (!msg) return;
+
+  const chatBody = document.getElementById('chatBody');
+  const userDiv = document.createElement('div');
+  userDiv.className = 'chat-bubble user bg-primary text-white p-2 rounded-4 shadow-sm';
+  userDiv.style.maxWidth = '85%';
+  userDiv.style.alignSelf = 'flex-end';
+  userDiv.style.borderBottomRightRadius = '4px';
+  userDiv.textContent = msg;
+  chatBody.appendChild(userDiv);
+  input.value = '';
+  scrollToChatBottom();
+
+  const typingDiv = document.createElement('div');
+  typingDiv.className = 'typing-indicator chat-bubble bot bg-white text-dark p-2 rounded-4 border shadow-sm mt-2';
+  typingDiv.style.alignSelf = 'flex-start';
+  typingDiv.style.borderBottomLeftRadius = '4px';
+  typingDiv.id = 'typingIndicator';
+  typingDiv.innerHTML = '<span></span><span></span><span></span>';
+  chatBody.appendChild(typingDiv);
+  scrollToChatBottom();
+
+  fetch('/api/chat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message: msg })
+  })
+  .then(res => res.json())
+  .then(data => {
+    const indicator = document.getElementById('typingIndicator');
+    if (indicator) indicator.remove();
+    
+    const botDiv = document.createElement('div');
+    botDiv.className = 'chat-bubble bot bg-white text-dark p-3 rounded-4 border shadow-sm mt-2';
+    botDiv.style.maxWidth = '85%';
+    botDiv.style.alignSelf = 'flex-start';
+    botDiv.style.borderBottomLeftRadius = '4px';
+    botDiv.innerHTML = data.success ? data.reply.replace(/\n/g, '<br>') : 'Xin lỗi, hệ thống lỗi.';
+    chatBody.appendChild(botDiv);
+    scrollToChatBottom();
+  })
+  .catch(err => {
+    console.error(err);
+    const indicator = document.getElementById('typingIndicator');
+    if (indicator) indicator.remove();
+    const botDiv = document.createElement('div');
+    botDiv.className = 'chat-bubble bot bg-white text-dark p-3 rounded-4 border shadow-sm mt-2 text-danger';
+    botDiv.style.maxWidth = '85%';
+    botDiv.style.alignSelf = 'flex-start';
+    botDiv.style.borderBottomLeftRadius = '4px';
+    botDiv.innerHTML = 'Đã xảy ra lỗi kết nối. Bạn thử lại sau nhé!';
+    chatBody.appendChild(botDiv);
+    scrollToChatBottom();
+  });
+}
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

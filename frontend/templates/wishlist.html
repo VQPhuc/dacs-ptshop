@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+
+{% block title %}Sản Phẩm Yêu Thích | PT Sports{% endblock %}
+
+{% block content %}
+<div class="bg-dark text-white pt-4 pb-5 mb-5" style="margin-top: -1.5rem;">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+      <div>
+        <h2 class="fw-bolder text-uppercase mb-2"><i class="fas fa-heart text-danger me-2"></i>Sản Phẩm Yêu Thích</h2>
+        <p class="mb-0 text-muted">Bộ sưu tập các món đồ thể thao bạn đã quan tâm và lưu lại.</p>
+      </div>
+      <div>
+        <a href="{{ url_for('product') }}" class="btn btn-outline-light fw-bold hover-scale">
+          <i class="fas fa-shopping-bag me-2"></i>Tiếp tục mua sắm
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container my-5" style="margin-top: -3.5rem !important; position: relative; z-index: 10;">
+  {% if not products %}
+  <div class="card shadow-sm border-0 rounded-4 bg-white text-center py-5 px-3">
+    <div class="mb-3">
+      <div class="d-inline-flex p-4 rounded-circle bg-danger-subtle text-danger mb-3">
+        <i class="far fa-heart display-3"></i>
+      </div>
+    </div>
+    <h3 class="fw-bold text-dark mb-2">Danh sách yêu thích của bạn đang trống!</h3>
+    <p class="text-secondary mb-4 mx-auto" style="max-width: 500px;">
+      Hãy duyệt qua các mẫu vợt, giày và áo thể thao đỉnh cao của PT Sports và nhấn vào biểu tượng trái tim để lưu lại
+      nhé.
+    </p>
+    <div>
+      <a href="{{ url_for('product') }}"
+        class="btn btn-primary btn-lg rounded-pill px-5 fw-bold text-uppercase shadow-sm hover-scale">
+        <i class="fas fa-boxes me-2"></i>Khám Phá Sản Phẩm Ngay
+      </a>
+    </div>
+  </div>
+  {% else %}
+  <div class="row g-4" id="wishlistGrid">
+    {% for product in products %}
+    <div class="col-md-6 col-lg-3 product-item position-relative" id="wishlist-card-{{ product.id }}"
+      data-id="{{ product.id }}">
+      <div class="card h-100 border-0 product-card shadow-sm bg-white">
+
+        <!-- Nút xóa nhanh khỏi Wishlist -->
+        <button type="button"
+          class="btn btn-light rounded-circle shadow-sm position-absolute top-0 end-0 m-3 z-3 text-danger border-0 hover-scale btn-unlike"
+          onclick="toggleWishlist('{{ product.id }}', this, true)" title="Bỏ khỏi yêu thích"
+          style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">
+          <i class="fas fa-heart fs-5"></i>
+        </button>
+
+        {% if product.is_sale %}
+        <div class="position-absolute top-0 start-0 m-3 z-3">
+          <span class="badge bg-danger shadow-sm px-3 py-2 fw-bold text-uppercase rounded-pill"><i
+              class="fas fa-bolt text-warning"></i> SALE</span>
+        </div>
+        {% endif %}
+
+        <div class="overflow-hidden">
+          <a href="{{ url_for('detail', product_id=product.id) }}">
+            <img src="{{ url_for('static', filename='img/' + product.image) }}" class="card-img-top product-img"
+              alt="{{ product.name }}">
+          </a>
+        </div>
+
+        <div class="card-body d-flex flex-column p-4">
+          <div class="d-flex align-items-center justify-content-between mb-1">
+            <span class="text-muted small text-uppercase fw-semibold">{{ product.category }}</span>
+            {% if product.brand %}
+            <span class="badge bg-light text-primary border border-primary-subtle small">{{ product.brand }}</span>
+            {% endif %}
+          </div>
+
+          <h5 class="card-title fw-bold text-uppercase mb-2">
+            <a href="{{ url_for('detail', product_id=product.id) }}"
+              class="text-dark text-decoration-none hover-text-primary">
+              {{ product.name }}
+            </a>
+          </h5>
+          <p class="card-text text-secondary mb-3 small">{{ product.desc }}</p>
+
+          <div class="mt-auto">
+            <p class="fs-5 mb-3">
+              {% if product.is_sale and product.discount_percent > 0 %}
+              <span class="fw-bolder text-danger">{{ product.price }}</span>
+              <del class="text-muted small ms-2">{{ product.original_price | replace('₫', 'VNĐ') | replace('VND', 'VNĐ')
+                }}</del>
+              {% else %}
+              <span class="fw-bolder text-danger">{{ product.price | replace('₫', 'VNĐ') | replace('VND', 'VNĐ')
+                }}</span>
+              {% endif %}
+            </p>
+
+            <div class="d-flex gap-2">
+              <a href="{{ url_for('detail', product_id=product.id) }}"
+                class="btn btn-outline-dark btn-sm flex-grow-1 fw-bold text-uppercase py-2 hover-scale">
+                Chi Tiết
+              </a>
+              {% if product.stock <= 0 %} <button
+                class="btn btn-secondary btn-sm flex-grow-1 fw-bold text-uppercase py-2" disabled>Hết hàng</button>
+                {% else %}
+                <a href="{{ url_for('detail', product_id=product.id) }}"
+                  class="btn btn-primary btn-sm flex-grow-1 fw-bold text-uppercase py-2 hover-scale">
+                  <i class="fas fa-cart-plus me-1"></i> Mua Ngay
+                </a>
+                {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

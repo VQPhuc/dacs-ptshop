@@ -1,0 +1,436 @@
+{% extends 'base.html' %}
+
+{% block title %}Quản Lý Tài Khoản | PT Sports{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+  <div class="row align-items-center mb-4 pb-3 border-bottom">
+    <div class="col-12">
+      <h2 class="mb-0 fw-bolder text-uppercase"><i class="fas fa-user-cog text-primary me-3"></i> Quản Lý Tài Khoản</h2>
+    </div>
+  </div>
+
+  <div class="row">
+    <!-- Sidebar Tabs -->
+    <div class="col-lg-3 col-md-4 mb-4">
+      <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
+        <div class="card-body p-0">
+          <div class="nav flex-column nav-pills p-3" id="account-tabs" role="tablist" aria-orientation="vertical">
+            <button class="nav-link active text-start py-3 mb-2 rounded-3 fw-bold" id="tab-profile" data-bs-toggle="pill" data-bs-target="#content-profile" type="button" role="tab">
+              <i class="fas fa-user-circle fs-5 w-20 me-2 text-center"></i> Hồ sơ của tôi
+            </button>
+            <button class="nav-link text-start py-3 mb-2 rounded-3 fw-bold" id="tab-vouchers" data-bs-toggle="pill" data-bs-target="#content-vouchers" type="button" role="tab">
+              <i class="fas fa-ticket-alt fs-5 w-20 me-2 text-center"></i> Kho Voucher
+            </button>
+            <button class="nav-link text-start py-3 mb-2 rounded-3 fw-bold" id="tab-orders" data-bs-toggle="pill" data-bs-target="#content-orders" type="button" role="tab">
+              <i class="fas fa-box-open fs-5 w-20 me-2 text-center"></i> Lịch sử Đơn hàng
+            </button>
+            <button class="nav-link text-start py-3 mb-2 rounded-3 fw-bold" id="tab-returns" data-bs-toggle="pill" data-bs-target="#content-returns" type="button" role="tab">
+              <i class="fas fa-undo-alt fs-5 w-20 me-2 text-center text-danger"></i> Yêu cầu Đổi / Trả
+              {% if return_requests %}
+              <span class="badge bg-danger ms-1 float-end">{{ return_requests|length }}</span>
+              {% endif %}
+            </button>
+            <button class="nav-link text-start py-3 rounded-3 fw-bold" id="tab-warranties" data-bs-toggle="pill" data-bs-target="#content-warranties" type="button" role="tab">
+              <i class="fas fa-shield-alt fs-5 w-20 me-2 text-center text-success"></i> Thẻ Bảo Hành
+              {% if user_warranties %}
+              <span class="badge bg-success ms-1 float-end">{{ user_warranties|length }}</span>
+              {% endif %}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Content Area -->
+    <div class="col-lg-9 col-md-8">
+      <div class="tab-content" id="account-tabsContent">
+        
+        <!-- THÔNG TIN HỒ SƠ -->
+        <div class="tab-pane fade show active" id="content-profile" role="tabpanel">
+          <div class="card shadow-sm border-0 rounded-4 mb-4">
+            <div class="card-header bg-white border-bottom py-3">
+              <h5 class="mb-0 fw-bold"><i class="fas fa-id-badge text-primary me-2"></i> Thông tin cá nhân</h5>
+            </div>
+            <div class="card-body p-4">
+              <form action="{{ url_for('account_update') }}" method="POST">
+                
+                <div class="row mb-3">
+                  <div class="col-md-6">
+                    <label class="form-label fw-bold">Email (Không thể đổi)</label>
+                    <input type="text" class="form-control form-control-lg bg-light" value="{{ user_info.Email }}" readonly disabled>
+                  </div>
+                  <div class="col-md-6 mt-3 mt-md-0">
+                    <label class="form-label fw-bold">Điểm tích lũy & Lượt quay</label>
+                    <div class="form-control form-control-lg bg-light d-flex justify-content-between">
+                      <span><i class="fas fa-coins text-warning me-2"></i>{{ user_info.Points or 0 }} Điểm</span>
+                      <span class="text-muted">|</span>
+                      <span><i class="fas fa-sync-alt text-primary me-2"></i>{{ user_info.SpinsAvailable or 0 }} Lượt</span>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="mb-4">
+                  <label for="name" class="form-label fw-bold">Tên hiển thị</label>
+                  <input type="text" class="form-control form-control-lg" id="name" name="name" value="{{ user_info.Name }}" required>
+                </div>
+
+                <div class="mb-4">
+                  <label for="phone" class="form-label fw-bold">Số điện thoại mặc định</label>
+                  <input type="text" class="form-control form-control-lg" id="phone" name="phone" value="{{ user_info.Phone or '' }}" placeholder="Nhập số điện thoại">
+                </div>
+
+                <div class="mb-4">
+                  <label for="address" class="form-label fw-bold">Địa chỉ nhận hàng mặc định</label>
+                  <textarea class="form-control" id="address" name="address" rows="2" placeholder="Nhập địa chỉ giao hàng">{{ user_info.Address or '' }}</textarea>
+                </div>
+                
+                <hr class="my-4">
+                <h6 class="fw-bold mb-3 text-secondary">Đổi mật khẩu (Tùy chọn)</h6>
+                
+                <div class="mb-3">
+                  <label for="current_password" class="form-label">Mật khẩu hiện tại</label>
+                  <input type="password" class="form-control" id="current_password" name="current_password" placeholder="Nhập để xác nhận nếu muốn đổi MK">
+                </div>
+                <div class="mb-4">
+                  <label for="new_password" class="form-label">Mật khẩu mới</label>
+                  <input type="password" class="form-control" id="new_password" name="new_password" placeholder="Mật khẩu mới (Bỏ trống nếu chỉ đổi Tên)">
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-lg rounded-pill px-5 fw-bold w-100 shadow-sm">Lưu Thay Đổi</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- KHO VOUCHER -->
+        <div class="tab-pane fade" id="content-vouchers" role="tabpanel">
+          <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-header bg-white border-bottom py-3">
+              <h5 class="mb-0 fw-bold"><i class="fas fa-gift text-danger me-2"></i> Kho Voucher của bạn</h5>
+            </div>
+            <div class="card-body p-4">
+              {% if not vouchers %}
+              <div class="text-center py-5">
+                <div class="mb-3"><i class="fas fa-ticket-alt text-muted opacity-25" style="font-size: 5rem;"></i></div>
+                <h5 class="fw-bold">Chưa có Voucher nào</h5>
+                <p class="text-muted">Tham gia Vòng quay may mắn mỗi ngày để nhận quà nhé!</p>
+                <a href="{{ url_for('lucky_wheel') }}" class="btn btn-warning rounded-pill fw-bold hover-scale px-4">Chơi Ngay</a>
+              </div>
+              {% else %}
+              <div class="row g-3">
+                {% for v in vouchers %}
+                <div class="col-md-6 mb-3">
+                  <div class="card border-warning border-2 h-100 rounded-3" style="background: #fffdf5;">
+                    <div class="card-body d-flex align-items-center">
+                      <div class="fs-1 text-warning me-3"><i class="fas fa-tags"></i></div>
+                      <div>
+                        <h5 class="fw-bold text-dark mb-1">{{ v }}</h5>
+                        <p class="text-secondary small mb-0">Hạn sử dụng: Thu thập từ vòng quay</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                {% endfor %}
+              </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <!-- ĐƠN HÀNG -->
+        <div class="tab-pane fade" id="content-orders" role="tabpanel">
+          {% if not orders_data %}
+          <div class="text-center py-5 bg-white shadow-sm rounded-4 border">
+            <div class="mb-4">
+               <i class="fas fa-box-open text-muted opacity-25" style="font-size: 6rem;"></i>
+            </div>
+            <h5 class="fw-bold text-dark mb-2">Bạn chưa mua gì cả.</h5>
+            <p class="text-secondary mb-4">Khám phá các sản phẩm hot đang đợi bạn!</p>
+            <a href="{{ url_for('product') }}" class="btn btn-primary fw-bold text-uppercase px-4 hover-scale rounded-pill">Shop Now</a>
+          </div>
+          {% else %}
+            {% for o_data in orders_data %}
+            <div class="card shadow-sm border-0 mb-4 rounded-4 overflow-hidden">
+              <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3 border-0">
+                <div>
+                  <span class="fs-6 fw-bold me-3 text-warning">Mã đơn: #{{ o_data.order.OrderID }}</span>
+                  <span class="text-light small"><i class="far fa-clock me-1"></i>{{ o_data.order.CreatedAt.strftime('%H:%M - %d/%m/%Y') }}</span>
+                </div>
+                <div>
+                  {% if o_data.order.Status == 'Chờ xử lý' %}
+                  <span class="badge bg-warning text-dark py-2 px-3 rounded-pill fw-bold">Chờ xử lý</span>
+                  {% elif o_data.order.Status == 'Đang giao hàng' %}
+                  <span class="badge bg-info text-dark py-2 px-3 rounded-pill fw-bold">Đang giao hàng</span>
+                  {% elif o_data.order.Status == 'Hoàn thành' %}
+                  <span class="badge bg-success py-2 px-3 rounded-pill fw-bold">Hoàn thành</span>
+                  {% else %}
+                  <span class="badge py-2 px-3 rounded-pill fw-bold bg-danger">{{ o_data.order.Status }}</span>
+                  {% endif %}
+                </div>
+              </div>
+              
+              <div class="card-body p-4 bg-white">
+                <div class="table-responsive mb-3 border rounded-3">
+                  <table class="table align-middle mb-0">
+                    <thead class="bg-light">
+                       <tr>
+                          <th colspan="2" class="text-muted small text-uppercase py-3 ps-3">Sản phẩm</th>
+                          <th class="text-center text-muted small text-uppercase">SL</th>
+                          <th class="text-end text-muted small text-uppercase pe-3">Thành tiền</th>
+                       </tr>
+                    </thead>
+                    <tbody>
+                      {% for item in o_data.order_items %}
+                      <tr>
+                        <td style="width: 80px;" class="ps-3 text-center">
+                          {% if item.image %}
+                          <img src="{{ url_for('static', filename='img/' + item.image) }}" width="50" height="50" class="object-fit-cover rounded shadow-sm border">
+                          {% else %}
+                          <div class="bg-light rounded d-flex align-items-center justify-content-center border shadow-sm" style="width: 50px; height: 50px;">
+                            <i class="fas fa-cube text-muted"></i>
+                          </div>
+                          {% endif %}
+                        </td>
+                        <td class="fw-bold text-dark">{{ item.product_name }}</td>
+                        <td class="text-center fw-semibold">x{{ item.quantity }}</td>
+                        <td class="text-end fw-bold text-danger pe-3">{{ "{:,.0f}".format(item.price * item.quantity).replace(',', '.') }} ₫</td>
+                      </tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                </div>
+                
+                <!-- Order summary and actions -->
+                <div class="bg-light p-3 rounded-3 d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
+                  <div>
+                    <div class="text-muted small mb-1">
+                      <i class="fas fa-ticket-alt text-success me-1"></i> Voucher áp dụng: 
+                      <strong class="text-dark">{{ o_data.order.VoucherCode if o_data.order.VoucherCode else 'Không' }}</strong>
+                    </div>
+                    <div class="text-muted small d-none d-md-block">
+                      Phương thức: <strong class="text-dark">{{ o_data.order.PaymentMethod }}</strong>
+                    </div>
+                  </div>
+                  
+                  <div class="d-flex align-items-center gap-3">
+                    <div class="text-end me-3">
+                      <div class="text-muted small">Tổng thanh toán</div>
+                      <div class="fs-4 fw-bolder text-danger">{{ "{:,.0f}".format(o_data.order.TotalAmount).replace(',', '.') }} ₫</div>
+                    </div>
+                    
+                    <div class="d-flex flex-column gap-2">
+                      {% if o_data.order.Status == 'Chờ xử lý' %}
+                      <form action="{{ url_for('order_cancel', order_id=o_data.order.OrderID) }}" method="POST" onsubmit="return confirm('Bạn chắc chắn muốn hủy đơn hàng này?');">
+                        <button type="submit" class="btn btn-outline-danger btn-sm fw-bold px-3 w-100 rounded-pill">Hủy Đơn</button>
+                      </form>
+                      {% endif %}
+
+                      {% if o_data.order.Status == 'Hoàn thành' %}
+                      <button type="button" class="btn btn-outline-primary btn-sm fw-bold px-3 w-100 rounded-pill hover-scale" data-bs-toggle="modal" data-bs-target="#returnModal{{ o_data.order.OrderID }}">
+                        <i class="fas fa-undo me-1"></i> Yêu cầu Đổi/Trả
+                      </button>
+                      {% endif %}
+                      
+                      {% if o_data.order.Status == 'Đã hủy' %}
+                      <form action="{{ url_for('order_delete', order_id=o_data.order.OrderID) }}" method="POST" onsubmit="return confirm('Hành động này sẽ xóa vĩnh viễn đơn hàng khỏi lịch sử. Tiếp tục?');">
+                        <button type="submit" class="btn btn-danger btn-sm fw-bold px-3 w-100 rounded-pill"><i class="fas fa-trash-alt me-1"></i> Xóa Đơn</button>
+                      </form>
+                      {% endif %}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Modal gửi Yêu cầu Đổi trả cho đơn hàng này -->
+            {% if o_data.order.Status == 'Hoàn thành' %}
+            <div class="modal fade" id="returnModal{{ o_data.order.OrderID }}" tabindex="-1" aria-hidden="true">
+              <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow-lg rounded-4">
+                  <div class="modal-header bg-dark text-white border-0 py-3 rounded-top-4">
+                    <h5 class="modal-title fw-bold text-uppercase"><i class="fas fa-undo-alt text-danger me-2"></i>Yêu Cầu Đổi / Trả Đơn Hàng #{{ o_data.order.OrderID }}</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                  </div>
+                  <form action="{{ url_for('create_return_request') }}" method="POST" enctype="multipart/form-data">
+                    <input type="hidden" name="order_id" value="{{ o_data.order.OrderID }}">
+                    <div class="modal-body p-4 text-dark">
+                      <div class="mb-3">
+                        <label class="form-label fw-bold small text-uppercase">Hình thức yêu cầu <span class="text-danger">*</span></label>
+                        <select name="return_type" class="form-select fw-semibold" required>
+                          <option value="Đổi hàng">Đổi hàng (Đổi size khác hoặc đổi mẫu)</option>
+                          <option value="Trả hàng hoàn tiền">Trả hàng hoàn tiền (Sản phẩm lỗi/hư hỏng)</option>
+                        </select>
+                      </div>
+                      <div class="mb-3">
+                        <label class="form-label fw-bold small text-uppercase">Lý do chi tiết <span class="text-danger">*</span></label>
+                        <textarea name="reason" class="form-control" rows="3" required placeholder="Vui lòng nêu rõ lý do: mặc không vừa size (cần đổi sang size L), sản phẩm bị lỗi chỉ may, trầy xước..."></textarea>
+                      </div>
+                      <div class="mb-3">
+                        <label class="form-label fw-bold small text-uppercase">Hình ảnh thực tế (Tùy chọn)</label>
+                        <input type="file" name="image_evidence_file" class="form-control" accept="image/*">
+                        <small class="text-muted">Đính kèm ảnh sản phẩm giúp shop phê duyệt nhanh hơn.</small>
+                      </div>
+                    </div>
+                    <div class="modal-footer border-0 p-3 bg-light rounded-bottom-4">
+                      <button type="button" class="btn btn-outline-secondary fw-bold rounded-pill px-4" data-bs-dismiss="modal">Hủy</button>
+                      <button type="submit" class="btn btn-primary fw-bold text-uppercase rounded-pill px-4 hover-scale">Gửi Yêu Cầu</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+            {% endif %}
+            {% endfor %}
+          {% endif %}
+        </div>
+
+        <!-- TAB QUẢN LÝ ĐỔI TRẢ -->
+        <div class="tab-pane fade" id="content-returns" role="tabpanel">
+          <div class="card shadow-sm border-0 rounded-4 bg-white">
+            <div class="card-header bg-white border-bottom py-3">
+              <h5 class="mb-0 fw-bold"><i class="fas fa-undo-alt text-danger me-2"></i> Yêu cầu Đổi / Trả của bạn</h5>
+            </div>
+            <div class="card-body p-4">
+              {% if not return_requests %}
+              <div class="text-center py-5">
+                <i class="fas fa-box-open text-muted opacity-25 display-3 mb-3 d-block"></i>
+                <h5 class="fw-bold">Bạn chưa có yêu cầu đổi trả nào</h5>
+                <p class="text-muted small">Nếu nhận hàng có vấn đề về size hoặc lỗi, bạn có thể nhấn "Yêu cầu Đổi/Trả" trên đơn hàng hoàn thành.</p>
+              </div>
+              {% else %}
+              <div class="table-responsive border rounded-3">
+                <table class="table align-middle mb-0">
+                  <thead class="bg-light text-uppercase small text-muted">
+                    <tr>
+                      <th class="ps-3 py-3">Mã đơn / Ngày</th>
+                      <th>Hình thức</th>
+                      <th>Lý do</th>
+                      <th class="text-center">Trạng thái</th>
+                      <th>Phản hồi của Shop</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {% for ret in return_requests %}
+                    <tr>
+                      <td class="ps-3">
+                        <strong>Đơn #{{ ret.OrderID }}</strong>
+                        <div class="small text-muted">{{ ret.CreatedAt.strftime('%d/%m/%Y') }}</div>
+                      </td>
+                      <td>
+                        <span class="badge bg-light text-dark border">{{ ret.ReturnType }}</span>
+                      </td>
+                      <td>
+                        <div class="small text-dark" style="max-width: 250px;">{{ ret.Reason }}</div>
+                        {% if ret.ImageEvidence %}
+                        <a href="{{ url_for('static', filename='img/' + ret.ImageEvidence) }}" target="_blank" class="small text-primary text-decoration-none">
+                          <i class="fas fa-image me-1"></i> Xem ảnh
+                        </a>
+                        {% endif %}
+                      </td>
+                      <td class="text-center">
+                        {% if ret.Status == 'Chờ duyệt' %}
+                        <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fw-bold">Chờ duyệt</span>
+                        {% elif ret.Status == 'Đã duyệt' %}
+                        <span class="badge bg-info text-dark px-3 py-2 rounded-pill fw-bold">Đã duyệt</span>
+                        {% elif ret.Status == 'Đã hoàn thành' %}
+                        <span class="badge bg-success px-3 py-2 rounded-pill fw-bold">Hoàn thành</span>
+                        {% else %}
+                        <span class="badge bg-danger px-3 py-2 rounded-pill fw-bold">{{ ret.Status }}</span>
+                        {% endif %}
+                      </td>
+                      <td>
+                        {% if ret.AdminNote %}
+                        <span class="text-success small fw-semibold"><i class="fas fa-comment-dots me-1"></i>{{ ret.AdminNote }}</span>
+                        {% else %}
+                        <span class="text-muted small">Đang chờ nhân viên xử lý</span>
+                        {% endif %}
+                      </td>
+                    </tr>
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB QUẢN LÝ BẢO HÀNH CỦA KHÁCH -->
+        <div class="tab-pane fade" id="content-warranties" role="tabpanel">
+          <div class="card shadow-sm border-0 rounded-4 bg-white">
+            <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+              <h5 class="mb-0 fw-bold"><i class="fas fa-shield-alt text-success me-2"></i> Thẻ Bảo Hành Điện Tử Của Bạn</h5>
+              <a href="{{ url_for('warranty_lookup') }}" class="btn btn-sm btn-outline-success rounded-pill fw-bold">
+                <i class="fas fa-search me-1"></i> Tra cứu mở rộng
+              </a>
+            </div>
+            <div class="card-body p-4">
+              {% if not user_warranties %}
+              <div class="text-center py-5">
+                <i class="fas fa-id-card text-muted opacity-25 display-3 mb-3 d-block"></i>
+                <h5 class="fw-bold">Bạn chưa có thẻ bảo hành nào</h5>
+                <p class="text-muted small">Khi bạn mua Vợt hoặc Giày thể thao chính hãng tại PT Sports, thẻ bảo hành điện tử 6 tháng sẽ tự động được cấp tại đây!</p>
+              </div>
+              {% else %}
+              <div class="row g-3">
+                {% for w in user_warranties %}
+                <div class="col-md-6">
+                  <div class="card border rounded-3 h-100 p-3 bg-light">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                      <span class="badge bg-dark font-monospace px-2 py-1">{{ w.SerialNumber }}</span>
+                      {% if w.Status == 'Còn hiệu lực' %}
+                      <span class="badge bg-success">Còn hiệu lực</span>
+                      {% elif w.Status == 'Đang xử lý' %}
+                      <span class="badge bg-warning text-dark">Đang xử lý</span>
+                      {% else %}
+                      <span class="badge bg-secondary">Hết hạn</span>
+                      {% endif %}
+                    </div>
+                    <div class="d-flex gap-3 align-items-center mb-2">
+                      {% if w.Product and w.Product.Image %}
+                      <img src="{{ url_for('static', filename='img/' + w.Product.Image) }}" class="rounded border object-fit-cover" width="55" height="55" alt="{{ w.Product.Name }}">
+                      {% endif %}
+                      <div>
+                        <h6 class="fw-bold mb-1 text-dark">{{ w.Product.Name if w.Product else 'Sản phẩm' }}</h6>
+                        <small class="text-muted">Hết hạn: <strong class="text-danger">{{ w.EndDate.strftime('%d/%m/%Y') }}</strong></small>
+                      </div>
+                    </div>
+                    {% if w.Status == 'Còn hiệu lực' %}
+                    <a href="{{ url_for('warranty_lookup', q=w.SerialNumber) }}" class="btn btn-outline-primary btn-sm rounded-pill fw-bold mt-2">
+                      <i class="fas fa-tools me-1"></i> Gửi Yêu Cầu Sửa Chữa
+                    </a>
+                    {% endif %}
+                  </div>
+                </div>
+                {% endfor %}
+              </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Custom styles for account tabs */
+  #account-tabs .nav-link {
+    color: #495057;
+    background-color: transparent;
+    transition: all 0.3s ease;
+    border: 1px solid transparent;
+  }
+  #account-tabs .nav-link:hover {
+    background-color: #f8f9fa;
+  }
+  #account-tabs .nav-link.active {
+    color: white;
+    background-color: #0d6efd;
+    box-shadow: 0 4px 6px rgba(13, 110, 253, 0.2);
+  }
+  .w-20 { width: 25px; display: inline-block; }
+</style>
+{% endblock %}

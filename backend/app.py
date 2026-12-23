@@ -1201,7 +1201,7 @@ def api_chat():
             genai.configure(api_key=api_key)
             model = genai.GenerativeModel('gemini-2.5-flash')
 
-            system_prompt = f"""Bạn là Trợ lý AI Co-pilot thông minh của shop cầu lông PP Sport (PT Sports).
+            system_prompt = f"""Bạn là Trợ lý AI Co-pilot thông minh của shop cầu lông PT Sport (PT Sports).
 Khách hàng hiện tại có thể là người mới lần đầu vào web hoặc không rành công nghệ. Nhiệm vụ của bạn là VỪA giải đáp thân thiện, dễ hiểu, VỪA chủ động THỰC HIỆN THAO TÁC TRÊN WEB giúp họ (chuyển trang, lọc sản phẩm, thêm vào giỏ, mở bảng so sánh, mở trang đặt lịch căng vợt...).
 
 Trang khách đang đứng hiện tại: {current_path}
@@ -1308,11 +1308,140 @@ HƯỚNG DẪN CHỌN ACTION:
         response_text = "Mình đang chuyển bạn sang khu vực <b>Áo Cầu Lông</b> chính hãng nhé!"
         action = {"type": "navigate", "url": "/product?category=Áo"}
     else:
-        response_text = "Xin chào! Mình là <b>AI Co-pilot của PP Sport</b>. Nếu bạn mới dùng web lần đầu, cứ nhắn cho mình điều bạn muốn (VD: <i>'Tìm vợt nhẹ đầu'</i>, <i>'Nhờ AI chọn vợt'</i>, <i>'Đặt lịch căng vợt'</i>, <i>'Xem combo'</i>), mình sẽ tự động mở đúng trang giúp bạn!"
+        response_text = "Xin chào! Mình là <b>AI Co-pilot của PT Sport</b>. Nếu bạn mới dùng web lần đầu, cứ nhắn cho mình điều bạn muốn (VD: <i>'Tìm vợt nhẹ đầu'</i>, <i>'Nhờ AI chọn vợt'</i>, <i>'Đặt lịch căng vợt'</i>, <i>'Xem combo'</i>), mình sẽ tự động mở đúng trang giúp bạn!"
 
     return {"success": True, "reply": response_text, "action": action}
 
 
+
+import math
+
+PRODUCT_EMBEDDING_CACHE = {}
+
+def cosine_similarity(v1, v2):
+    if not v1 or not v2 or len(v1) != len(v2):
+        return 0.0
+    dot = sum(a * b for a, b in zip(v1, v2))
+    norm1 = math.sqrt(sum(a * a for a in v1))
+    norm2 = math.sqrt(sum(b * b for b in v2))
+    if norm1 == 0 or norm2 == 0:
+        return 0.0
+    return dot / (norm1 * norm2)
+
+def build_product_semantic_text(p):
+    specs = []
+    if p.RacketWeight:
+        specs.append(f"Trọng lượng {p.RacketWeight}")
+    if p.RacketBalance:
+        specs.append(f"Điểm cân bằng {p.RacketBalance}")
+    if p.RacketStiffness:
+        specs.append(f"Độ cứng {p.RacketStiffness}")
+    if p.RacketMaxTension:
+        specs.append(f"Sức căng tối đa {p.RacketMaxTension} LBS")
+    specs_str = ", ".join(specs)
+    return f"Tên: {p.Name}. Danh mục: {p.Category}. Thương hiệu: {p.Brand or 'Chính hãng'}. Giới tính: {p.Gender or 'Cả 2'}. {specs_str}. Mô tả: {p.Desc or ''}"
+
+def semantic_search_products(query_text, all_prods):
+    """
+    Trả về (matched_ids_ordered, score_dict, search_mode)
+    """
+    q_norm = remove_vietnamese_tones(query_text.lower()).strip()
+    score_dict = {}
+
+    # 1. Thử dùng Gemini Embedding Vector Search
+    api_key = os.getenv('GEMINI_API_KEY')
+    if api_key and all_prods:
+        try:
+            import google.generativeai as genai
+            genai.configure(api_key=api_key)
+            embed_model = 'models/gemini-embedding-001'
+
+            # Embed các sản phẩm chưa có hoặc đã đổi text
+            texts_to_embed = []
+            prods_to_embed = []
+            for p in all_prods:
+                sem_text = build_product_semantic_text(p)
+                cached = PRODUCT_EMBEDDING_CACHE.get(p.ProductID)
+                if not cached or cached[0] != sem_text:
+                    texts_to_embed.append(sem_text)
+                    prods_to_embed.append((p.ProductID, sem_text))
+
+            if texts_to_embed:
+                res_batch = genai.embed_content(model=embed_model, content=texts_to_embed)
+                embeddings = res_batch.get('embedding', [])
+                if embeddings and isinstance(embeddings[0], list):
+                    for (pid, sem_text), vec in zip(prods_to_embed, embeddings):
+                        PRODUCT_EMBEDDING_CACHE[pid] = (sem_text, vec)
+                elif embeddings and len(prods_to_embed) == 1:
+                    pid, sem_text = prods_to_embed[0]
+                    PRODUCT_EMBEDDING_CACHE[pid] = (sem_text, embeddings)
+
+            # Embed câu truy vấn
+            q_res = genai.embed_content(model=embed_model, content=query_text)
+            q_vec = q_res.get('embedding', [])
+
+            if q_vec:
+                for p in all_prods:
+                    cached = PRODUCT_EMBEDDING_CACHE.get(p.ProductID)
+                    if cached:
+                        sim = cosine_similarity(q_vec, cached[1])
+                        full_norm = remove_vietnamese_tones(build_product_semantic_text(p).lower())
+                        name_norm = remove_vietnamese_tones((p.Name or '').lower())
+                        # Cộng điểm thưởng ngữ nghĩa nếu khớp trực tiếp tên hoặc thuộc tính kỹ thuật
+                        if q_norm in name_norm:
+                            sim += 0.25
+                        for tok in q_norm.split():
+                            if len(tok) >= 3 and tok in full_norm:
+                                sim += 0.04
+                        score_dict[p.ProductID] = min(99, round(sim * 100))
+
+                # Lọc những sản phẩm có độ tương đồng cao nhất (tối đa 12 sản phẩm liên quan nhất)
+                sorted_items = sorted(score_dict.items(), key=lambda x: x[1], reverse=True)
+                top_score = sorted_items[0][1] if sorted_items else 0
+                threshold = max(62, top_score - 18)
+                matched = [pid for pid, sc in sorted_items if sc >= threshold][:12]
+                if not matched and sorted_items:
+                    matched = [pid for pid, _ in sorted_items[:6]]
+                return matched, score_dict, 'gemini_embedding'
+        except Exception as e:
+            print(f"Semantic Search Embedding fallback: {e}")
+
+    # 2. Fallback: Vietnamese Badminton Semantic Mapping + Keyword Scoring
+    semantic_synonyms = {
+        'moi choi': ['de danh', 'can bang', 'nhe dau', 'deo', 'trung binh', '4u', '5u'],
+        'tay yeu': ['nhe dau', 'deo', '5u', '4u', 'tro luc'],
+        'nu': ['nhe dau', 'can bang', 'deo', '5u', '4u', 'vay', 'nu'],
+        'dap cau': ['nang dau', 'cung', 'smash', 'tan cong', '3u', 'astrox', 'axforce'],
+        'tan cong': ['nang dau', 'cung', 'smash', '3u', 'astrox', 'axforce'],
+        'phong thu': ['nhe dau', 'can bang', 'phan tat', 'nanoflare', 'halbertec'],
+        'phan tat': ['nhe dau', 'toc do', 'nanoflare'],
+        'toan dien': ['can bang', 'trung binh', 'halbertec', 'arcsaber'],
+        'em chan': ['giay', 'shb', 'chong lat', 'bam san'],
+        'thoang mat': ['ao', 'quan', 'tham hut', 'co gian']
+    }
+
+    expanded_terms = set(q_norm.split())
+    for key_phrase, syns in semantic_synonyms.items():
+        if key_phrase in q_norm:
+            expanded_terms.update(syns)
+
+    for p in all_prods:
+        full_norm = remove_vietnamese_tones(build_product_semantic_text(p).lower())
+        name_norm = remove_vietnamese_tones((p.Name or '').lower())
+        sc = 0
+        if q_norm in name_norm:
+            sc += 85
+        elif q_norm in full_norm:
+            sc += 70
+        for term in expanded_terms:
+            if len(term) >= 2 and term in full_norm:
+                sc += 15
+        if sc > 0:
+            score_dict[p.ProductID] = min(98, sc)
+
+    sorted_items = sorted(score_dict.items(), key=lambda x: x[1], reverse=True)
+    matched = [pid for pid, _ in sorted_items]
+    return matched, score_dict, 'semantic_fallback'
 
 @app.route('/product')
 def product():
@@ -1334,12 +1463,17 @@ def product():
     racket_min_tension = request.args.get('racket_min_tension', type=int)
     
     query = Product.query
+    semantic_scores = {}
+    semantic_order = []
+    search_mode = ''
     
     if q:
         all_prods = Product.query.all()
-        q_norm = remove_vietnamese_tones(q.lower())
-        matched_ids = [p.ProductID for p in all_prods if q_norm in remove_vietnamese_tones(p.Name.lower())]
-        query = query.filter(Product.ProductID.in_(matched_ids))
+        semantic_order, semantic_scores, search_mode = semantic_search_products(q, all_prods)
+        if semantic_order:
+            query = query.filter(Product.ProductID.in_(semantic_order))
+        else:
+            query = query.filter(Product.ProductID == -1)
     if category_filter:
         if category_filter.lower() in ['vợt', 'vợt cầu lông']:
             query = query.filter(Product.Category.ilike('%vợt%'))
@@ -1381,6 +1515,10 @@ def product():
         query = query.order_by(Product.PriceRaw.desc())
     elif sort_by == 'newest':
         query = query.order_by(Product.ProductID.desc())
+    elif q and semantic_order:
+        from sqlalchemy import case
+        order_case = case({pid: idx for idx, pid in enumerate(semantic_order)}, value=Product.ProductID)
+        query = query.order_by(order_case.asc())
     else:
         # Sort using database CASE for correct cross-page pagination
         from sqlalchemy import case
@@ -1397,17 +1535,26 @@ def product():
         
     pagination = query.paginate(page=page, per_page=12, error_out=False)
     
-    # If no sort was specified, we can sort the current page by category weight as it was before
-    if not sort_by:
+    # If no sort was specified, sort by semantic score if searching, else by category weight
+    if q and not sort_by and semantic_scores:
+        products_dict = [p.to_dict() for p in pagination.items]
+        for pd in products_dict:
+            pd['semantic_score'] = semantic_scores.get(pd['ProductID'], 0)
+        products_dict.sort(key=lambda x: x.get('semantic_score', 0), reverse=True)
+    elif not sort_by:
         products_dict = sort_products_by_category([p.to_dict() for p in pagination.items])
     else:
         products_dict = [p.to_dict() for p in pagination.items]
+        if q and semantic_scores:
+            for pd in products_dict:
+                pd['semantic_score'] = semantic_scores.get(pd['ProductID'], 0)
         
     categories = Category.query.all()
     brands = Brand.query.all()
     return render_with_user('product.html', products=products_dict, pagination=pagination, categories=categories, 
                            brands=brands,
                            q=q, 
+                           search_mode=search_mode,
                            current_category=category_filter, 
                            current_brand=brand_filter,
                            current_sort=sort_by,
@@ -1421,6 +1568,131 @@ def product():
                            current_racket_stiffness=racket_stiffness,
                            current_racket_min_tension=racket_min_tension)
 
+REVIEW_NLP_CACHE = {}
+
+def analyze_product_reviews_nlp(product_id, product_name, reviews):
+    """
+    NLP Phân tích Review & Aspect-based Sentiment Analysis
+    """
+    if not reviews:
+        return None
+
+    rev_count = len(reviews)
+    cached = REVIEW_NLP_CACHE.get(product_id)
+    if cached and cached[0] == rev_count:
+        return cached[1]
+
+    # 1. Thử phân tích chuyên sâu bằng Gemini NLP
+    api_key = os.getenv('GEMINI_API_KEY')
+    if api_key:
+        try:
+            import google.generativeai as genai
+            import json
+            genai.configure(api_key=api_key)
+            model = genai.GenerativeModel('gemini-2.5-flash')
+
+            reviews_text = ""
+            for idx, r in enumerate(reviews[:30], 1):
+                reviews_text += f"{idx}. [{r.Rating} sao] {r.Comment}\n"
+
+            prompt = f"""Bạn là chuyên gia NLP thực hiện Aspect-based Sentiment Analysis (Phân tích cảm xúc theo khía cạnh) cho các đánh giá của sản phẩm "{product_name}".
+
+DANH SÁCH BÌNH LUẬN KHÁCH HÀNG:
+{reviews_text}
+
+NHIỆM VỤ:
+Phân tích các bình luận trên theo 4 khía cạnh:
+1. "Chất lượng & Độ bền"
+2. "Cảm giác sử dụng / Form dáng"
+3. "Giá cả & Đáng tiền"
+4. "Dịch vụ & Giao hàng"
+
+Trả về DUY NHẤT một chuỗi JSON hợp lệ (không bọc ```json) theo đúng cấu trúc:
+{{
+  "overall_positive": 92,
+  "summary": "Tóm tắt ngắn gọn 2 câu về cảm nhận chung của người mua.",
+  "aspects": [
+    {{"name": "Chất lượng & Độ bền", "positive_pct": 95, "mention_count": 3, "label": "Rất tích cực"}},
+    {{"name": "Cảm giác sử dụng / Form dáng", "positive_pct": 85, "mention_count": 2, "label": "Tích cực"}},
+    {{"name": "Giá cả & Đáng tiền", "positive_pct": 80, "mention_count": 1, "label": "Khá tốt"}},
+    {{"name": "Dịch vụ & Giao hàng", "positive_pct": 95, "mention_count": 2, "label": "Rất tích cực"}}
+  ],
+  "pros": ["Ưu điểm 1 ngắn gọn", "Ưu điểm 2 ngắn gọn"],
+  "cons": ["Điểm cần lưu ý 1 (nếu không có ghi 'Chưa ghi nhận nhược điểm đáng kể')"]
+}}"""
+            resp = model.generate_content(prompt, generation_config={"response_mime_type": "application/json"})
+            raw_text = resp.text.strip()
+            ai_result = json.loads(raw_text)
+            ai_result['source'] = 'gemini_nlp'
+            ai_result['total_reviews'] = rev_count
+            REVIEW_NLP_CACHE[product_id] = (rev_count, ai_result)
+            return ai_result
+        except Exception as e:
+            print(f"NLP Review Gemini fallback: {e}")
+
+    # 2. Fallback: Vietnamese Lexicon Aspect-based Sentiment Analyzer
+    aspect_keywords = {
+        "Chất lượng & Độ bền": ["chat luong", "ben", "chac chan", "xin", "dep", "chinh hang", "nuoc son", "khung", "vai"],
+        "Cảm giác sử dụng / Form dáng": ["dam tay", "thoat tay", "tieng no", "nhe", "em", "form", "vua", "cung", "nang", "deo", "danh"],
+        "Giá cả & Đáng tiền": ["gia", "xung dang", "re", "dat", "cao", "hop ly", "tien"],
+        "Dịch vụ & Giao hàng": ["giao hang", "dong goi", "can than", "nhanh", "tu van", "nhiet tinh", "shop"]
+    }
+    pos_words = ["tot", "ngon", "dep", "ben", "chac", "xin", "nhanh", "can than", "xung dang", "dam tay", "thoat", "vang", "em", "ok", "tuyet"]
+    neg_words = ["te", "xau", "hong", "cham", "dat", "kho danh", "moi tay", "hoi nang", "hoi cung", "loi", "kem"]
+
+    avg_rating = sum(r.Rating for r in reviews) / rev_count
+    base_pos = min(98, max(40, int((avg_rating / 5.0) * 100)))
+
+    aspects_out = []
+    for asp_name, kws in aspect_keywords.items():
+        mentions = 0
+        pos_hits = 0
+        neg_hits = 0
+        for r in reviews:
+            cmt_norm = remove_vietnamese_tones((r.Comment or '').lower())
+            if any(kw in cmt_norm for kw in kws):
+                mentions += 1
+                if any(pw in cmt_norm for pw in pos_words) or r.Rating >= 4:
+                    pos_hits += 1
+                if any(nw in cmt_norm for nw in neg_words) or r.Rating <= 2:
+                    neg_hits += 1
+        if mentions > 0:
+            pct = int((pos_hits / max(1, pos_hits + neg_hits)) * 100)
+        else:
+            pct = base_pos
+        label = "Rất tích cực" if pct >= 85 else ("Tích cực" if pct >= 65 else "Trung tính")
+        aspects_out.append({
+            "name": asp_name,
+            "positive_pct": pct,
+            "mention_count": mentions,
+            "label": label
+        })
+
+    pros = []
+    cons = []
+    for r in reviews:
+        cmt = (r.Comment or '').strip()
+        if r.Rating >= 4 and cmt and len(pros) < 3:
+            pros.append(cmt[:110] + ("..." if len(cmt) > 110 else ""))
+        elif r.Rating <= 3 and cmt and len(cons) < 2:
+            cons.append(cmt[:110] + ("..." if len(cmt) > 110 else ""))
+    if not pros:
+        pros = ["Sản phẩm được khách hàng đánh giá tích cực về chất lượng tổng thể."]
+    if not cons:
+        cons = ["Chưa ghi nhận nhược điểm đáng kể từ người mua."]
+
+    fallback_res = {
+        "overall_positive": base_pos,
+        "summary": f"Dựa trên {rev_count} đánh giá thực tế (trung bình {avg_rating:.1f}/5 sao), đa số khách hàng hài lòng với chất lượng hoàn thiện và trải nghiệm sử dụng của {product_name}.",
+        "aspects": aspects_out,
+        "pros": pros,
+        "cons": cons,
+        "source": "lexicon_nlp",
+        "total_reviews": rev_count
+    }
+    REVIEW_NLP_CACHE[product_id] = (rev_count, fallback_res)
+    return fallback_res
+
 @app.route('/detail/<product_id>')
 def detail(product_id):
     product = Product.query.filter_by(ID_String=product_id).first()
@@ -1432,7 +1704,8 @@ def detail(product_id):
     products = [p.to_dict() for p in related_products_db]
     all_products = [p.to_dict() for p in Product.query.all()]
     reviews = Review.query.filter_by(ProductID=product.ProductID).order_by(Review.CreatedAt.desc()).all()
-    return render_with_user('detail.html', product=product.to_dict(), products=products, all_products=all_products, reviews=reviews)
+    review_analysis = analyze_product_reviews_nlp(product.ProductID, product.Name, reviews)
+    return render_with_user('detail.html', product=product.to_dict(), products=products, all_products=all_products, reviews=reviews, review_analysis=review_analysis)
 
 @app.route('/detail/<product_id>/review', methods=['POST'])
 def add_review(product_id):
@@ -2239,7 +2512,7 @@ def add_to_cart_api():
     data = request.json or {}
     id_str = data.get('id_str')
     prod_id = data.get('product_id')
-    qty = int(data.get('qty', 1))
+    qty = int(data.get('qty', data.get('quantity', 1)))
     size = data.get('size', '').strip()
     color = data.get('color', '').strip()
     
@@ -2313,7 +2586,7 @@ def add_to_cart_api():
 def update_cart_qty_api():
     data = request.json
     cart_item_id = str(data.get('cart_item_id'))
-    qty = int(data.get('qty', 1))
+    qty = int(data.get('qty', data.get('quantity', 1)))
     
     if not session.get('user_email'):
         guest_cart = session.get('guest_cart', [])
@@ -3902,7 +4175,7 @@ def api_ai_advisor():
                     f"Độ cứng: {r.RacketStiffness} | Căng tối đa: {r.RacketMaxTension} LBS | Điểm khớp kỹ thuật: {sc}%\n"
                 )
 
-            prompt = f"""Bạn là Huấn Luyện Viên Cầu Lông chuyên nghiệp tại shop PP Sport.
+            prompt = f"""Bạn là Huấn Luyện Viên Cầu Lông chuyên nghiệp tại shop PT Sport.
 HỒ SƠ NGƯỜI CHƠI:
 - Trình độ: {level}
 - Lực cổ tay: {wrist}

@@ -38,6 +38,16 @@
         </form>
       </div>
 
+      {% if q %}
+      <div class="alert alert-info border-0 shadow-sm rounded-4 d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <div>
+          <span class="badge bg-primary rounded-pill me-2 px-3 py-2"><i class="fas fa-brain me-1"></i>AI Semantic Search</span>
+          <span>Kết quả tìm kiếm theo ngữ nghĩa cho: <strong class="text-dark">"{{ q }}"</strong> — tìm thấy <strong>{{ products|length }}</strong> sản phẩm phù hợp nhất.</span>
+        </div>
+        <a href="{{ url_for('product') }}" class="btn btn-sm btn-outline-dark rounded-pill fw-bold px-3 mt-2 mt-sm-0">Xóa tìm kiếm</a>
+      </div>
+      {% endif %}
+
       <div class="row g-4" id="productGrid">
         {% for product in products %}
         <div class="col-md-6 col-lg-3 product-item position-relative" data-category="{{ product.category }}" data-brand="{{ product.brand }}" data-id="{{ product.id }}" data-price="{{ product.price_raw }}" data-gender="{{ product.gender }}" data-sale="{{ product.is_sale }}">
@@ -51,6 +61,9 @@
               <i class="far fa-heart fs-5 text-danger"></i>
             </button>
             <div class="position-absolute top-0 start-0 m-3 z-3">
+              {% if product.semantic_score %}
+              <span class="badge bg-info text-dark shadow-sm px-3 py-2 fw-bold rounded-pill mb-1 d-inline-block"><i class="fas fa-sparkles me-1"></i>Khớp {{ product.semantic_score }}%</span>
+              {% endif %}
               {% if product.is_sale %}
               <span class="badge bg-danger shadow-sm px-3 py-2 fw-bold text-uppercase rounded-pill mb-1 d-inline-block"><i class="fas fa-bolt text-warning"></i> SALE</span>
               {% endif %}

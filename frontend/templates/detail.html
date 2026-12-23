@@ -219,6 +219,77 @@
         </div>
       </div>
 
+      <!-- AI NLP Review & Aspect-based Sentiment Analysis -->
+      {% if review_analysis %}
+      <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden border border-info-subtle">
+        <div class="card-header bg-dark text-white py-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <div class="fw-bold text-uppercase d-flex align-items-center gap-2">
+            <i class="fas fa-brain text-info fs-5"></i>
+            <span>AI & NLP Phân Tích Đánh Giá Theo Khía Cạnh</span>
+          </div>
+          <span class="badge bg-success fs-6 rounded-pill px-3 py-1">
+            <i class="fas fa-smile me-1"></i>{{ review_analysis.overall_positive }}% Tích cực ({{ review_analysis.total_reviews }} đánh giá)
+          </span>
+        </div>
+        <div class="card-body p-4 bg-white">
+          <p class="text-dark fw-medium mb-4 p-3 bg-light rounded-3 border-start border-info border-4">
+            <i class="fas fa-robot text-primary me-2"></i>{{ review_analysis.summary }}
+          </p>
+
+          <!-- 4 Khía cạnh (Aspects) -->
+          <div class="row g-3 mb-4">
+            {% for asp in review_analysis.aspects %}
+            <div class="col-md-6">
+              <div class="p-3 bg-light rounded-3 border h-100">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <span class="fw-bold small text-dark text-uppercase">{{ asp.name }}</span>
+                  <span class="badge {% if asp.positive_pct >= 80 %}bg-success{% elif asp.positive_pct >= 60 %}bg-info text-dark{% else %}bg-warning text-dark{% endif %} rounded-pill">
+                    {{ asp.positive_pct }}% {{ asp.label }}
+                  </span>
+                </div>
+                <div class="progress" style="height: 8px;">
+                  <div class="progress-bar {% if asp.positive_pct >= 80 %}bg-success{% elif asp.positive_pct >= 60 %}bg-info{% else %}bg-warning{% endif %}" 
+                       role="progressbar" style="width: {{ asp.positive_pct }}%"></div>
+                </div>
+                <small class="text-muted d-block mt-1" style="font-size: 11px;">
+                  <i class="far fa-comment-alt me-1"></i>Được nhắc tới trong {{ asp.mention_count }} nhận xét
+                </small>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+
+          <!-- Ưu điểm & Điểm cần lưu ý -->
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="p-3 rounded-3 bg-success-subtle border border-success-subtle h-100">
+                <h6 class="fw-bold text-success text-uppercase small mb-2">
+                  <i class="fas fa-thumbs-up me-1"></i>Ưu điểm nổi bật
+                </h6>
+                <ul class="mb-0 ps-3 small text-dark">
+                  {% for pro in review_analysis.pros %}
+                  <li class="mb-1">{{ pro }}</li>
+                  {% endfor %}
+                </ul>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="p-3 rounded-3 bg-warning-subtle border border-warning-subtle h-100">
+                <h6 class="fw-bold text-warning-emphasis text-uppercase small mb-2">
+                  <i class="fas fa-exclamation-triangle me-1"></i>Điểm cần lưu ý
+                </h6>
+                <ul class="mb-0 ps-3 small text-dark">
+                  {% for con in review_analysis.cons %}
+                  <li class="mb-1">{{ con }}</li>
+                  {% endfor %}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
       <!-- Review List -->
       <h5 class="fw-bold mb-4">Các đánh giá mới nhất</h5>
       {% if reviews %}

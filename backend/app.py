@@ -812,34 +812,63 @@ def seed_full_from_json():
         if cur_count > 0 and not (db.engine.dialect.name == 'sqlite' and cur_count <= 10 and has_legacy_broken):
             return True
 
-        print(f"[AUTO-SEED] Loading full catalog from {seed_path}...")
+        print(f"[AUTO-SEED] Loading full database from {seed_path}...")
         with open(seed_path, 'r', encoding='utf-8') as f:
             data = json.load(f)
 
         if has_legacy_broken and cur_count <= 10:
+            WarrantyClaim.query.delete()
+            WarrantyCard.query.delete()
+            ReturnRequest.query.delete()
+            Wishlist.query.delete()
             Review.query.delete()
+            OrderItem.query.delete()
+            Order.query.delete()
+            UserVoucher.query.delete()
             ComboItem.query.delete()
             Combo.query.delete()
             ProductSize.query.delete()
             Product.query.delete()
             db.session.commit()
 
-        # Categories
+        # 1. Users
+        user_map = {}
+        for u in User.query.all():
+            user_map[u.Email] = u.UserID
+        for u in data.get('users', []):
+            if u['email'] not in user_map:
+                new_u = User(
+                    Name=u['name'],
+                    Email=u['email'],
+                    Password=u.get('password'),
+                    Role=u.get('role', 'user'),
+                    Phone=u.get('phone'),
+                    Address=u.get('address'),
+                    Points=u.get('points', 0),
+                    SpinsAvailable=u.get('spins_available', 0),
+                    GoogleID=u.get('google_id'),
+                    FacebookID=u.get('facebook_id')
+                )
+                db.session.add(new_u)
+                db.session.flush()
+                user_map[new_u.Email] = new_u.UserID
+        db.session.commit()
+
+        # 2. Categories & Brands
         for cat_name in data.get('categories', []):
             if not Category.query.filter_by(Name=cat_name).first():
                 db.session.add(Category(Name=cat_name))
-        db.session.commit()
-
-        # Brands
         for b_name in data.get('brands', []):
             if not Brand.query.filter_by(Name=b_name).first():
                 db.session.add(Brand(Name=b_name))
         db.session.commit()
 
-        # Products & ProductSizes
+        # 3. Products & ProductSizes
         prod_map = {}
+        for p in Product.query.all():
+            prod_map[p.ID_String] = p.ProductID
         for p in data.get('products', []):
-            if Product.query.filter_by(ID_String=p['id_str']).first():
+            if p['id_str'] in prod_map:
                 continue
             sale_end = None
             if p.get('sale_end_time'):
@@ -876,7 +905,7 @@ def seed_full_from_json():
                 db.session.add(ProductSize(ProductID=new_p.ProductID, Size=sv['size'], Stock=sv['stock']))
         db.session.commit()
 
-        # Combos
+        # 4. Combos
         for c in data.get('combos', []):
             if not Combo.query.filter_by(Name=c['name']).first():
                 new_c = Combo(
@@ -895,35 +924,191 @@ def seed_full_from_json():
                         db.session.add(ComboItem(ComboID=new_c.ComboID, ProductID=pid, Quantity=it.get('quantity', 1)))
         db.session.commit()
 
-        # Vouchers
+        # 5. Vouchers & UserVouchers
+        voucher_map = {}
+        for v in Voucher.query.all():
+            voucher_map[v.Code] = v.VoucherID
         for v in data.get('vouchers', []):
-            if not Voucher.query.filter_by(Code=v['code']).first():
+            if v['code'] not in voucher_map:
                 exp = None
                 if v.get('expiry_date'):
                     try:
                         exp = datetime.fromisoformat(v['expiry_date'])
                     except Exception:
                         pass
-                db.session.add(Voucher(
+                new_v = Voucher(
                     Code=v['code'],
                     DiscountType=v.get('discount_type', 'amount'),
                     DiscountAmount=v.get('discount_amount', 0),
                     UsageLimit=v.get('usage_limit'),
                     IsActive=bool(v.get('is_active', True)),
                     ExpiryDate=exp
-                ))
+                )
+                db.session.add(new_v)
+                db.session.flush()
+                voucher_map[v['code']] = new_v.VoucherID
         db.session.commit()
 
-        # Reviews
-        admin_u = User.query.first()
-        if admin_u and Review.query.count() == 0:
-            for r in data.get('reviews', []):
-                pid = prod_map.get(r['product_id_str'])
-                if pid:
-                    db.session.add(Review(ProductID=pid, UserID=admin_u.UserID, Rating=r['rating'], Comment=r['comment']))
+        if UserVoucher.query.count() == 0:
+            for uv in data.get('user_vouchers', []):
+                uid = user_map.get(uv['user_email'])
+                vid = voucher_map.get(uv['voucher_code'])
+                if uid and vid:
+                    db.session.add(UserVoucher(UserID=uid, VoucherID=vid, IsUsed=bool(uv.get('is_used', False))))
             db.session.commit()
 
-        print(f"[AUTO-SEED] Seeded {len(prod_map)} products successfully!")
+        # 6. Orders & OrderItems
+        order_ref_map = {}
+        if Order.query.count() == 0:
+            for o in data.get('orders', []):
+                uid = user_map.get(o.get('user_email'))
+                if not uid:
+                    continue
+                c_at = datetime.utcnow()
+                if o.get('created_at'):
+                    try:
+                        c_at = datetime.fromisoformat(o['created_at'])
+                    except Exception:
+                        pass
+                new_o = Order(
+                    UserID=uid,
+                    FullName=o.get('full_name'),
+                    Phone=o.get('phone'),
+                    Address=o.get('address'),
+                    ShippingMethod=o.get('shipping_method'),
+                    ShippingFee=o.get('shipping_fee', 0),
+                    VoucherCode=o.get('voucher_code'),
+                    DiscountAmount=o.get('discount_amount', 0),
+                    TotalAmount=o.get('total_amount', 0),
+                    PaymentMethod=o.get('payment_method', 'COD'),
+                    Status=o.get('status', 'Chờ xử lý'),
+                    CreatedAt=c_at
+                )
+                db.session.add(new_o)
+                db.session.flush()
+                order_ref_map[o['ref_idx']] = new_o.OrderID
+                for oi in o.get('items', []):
+                    pid = prod_map.get(oi['id_str'])
+                    if pid:
+                        db.session.add(OrderItem(
+                            OrderID=new_o.OrderID,
+                            ProductID=pid,
+                            Quantity=oi['quantity'],
+                            PriceRaw=oi['price_raw'],
+                            Size=oi.get('size', ''),
+                            Color=oi.get('color', '')
+                        ))
+            db.session.commit()
+
+        # 7. Reviews
+        if Review.query.count() == 0:
+            default_uid = next(iter(user_map.values()), None)
+            for r in data.get('reviews', []):
+                pid = prod_map.get(r['product_id_str'])
+                uid = user_map.get(r.get('user_email')) or default_uid
+                if pid and uid:
+                    db.session.add(Review(ProductID=pid, UserID=uid, Rating=r['rating'], Comment=r['comment']))
+            db.session.commit()
+
+        # 8. Wishlists
+        if Wishlist.query.count() == 0:
+            for w in data.get('wishlists', []):
+                uid = user_map.get(w['user_email'])
+                pid = prod_map.get(w['product_id_str'])
+                if uid and pid:
+                    db.session.add(Wishlist(UserID=uid, ProductID=pid))
+            db.session.commit()
+
+        # 9. ReturnRequests
+        if ReturnRequest.query.count() == 0 and order_ref_map:
+            for rr in data.get('return_requests', []):
+                oid = order_ref_map.get(rr['order_ref'])
+                uid = user_map.get(rr['user_email'])
+                if oid and uid:
+                    db.session.add(ReturnRequest(
+                        OrderID=oid,
+                        UserID=uid,
+                        ReturnType=rr.get('return_type', 'Đổi hàng'),
+                        Reason=rr.get('reason', ''),
+                        ImageEvidence=rr.get('image_evidence'),
+                        Status=rr.get('status', 'Chờ duyệt'),
+                        AdminNote=rr.get('admin_note')
+                    ))
+            db.session.commit()
+
+        # 10. WarrantyCards & WarrantyClaims
+        wc_ref_map = {}
+        if WarrantyCard.query.count() == 0:
+            for wc in data.get('warranty_cards', []):
+                pid = prod_map.get(wc['product_id_str'])
+                if not pid or WarrantyCard.query.filter_by(SerialNumber=wc['serial_number']).first():
+                    continue
+                s_date = datetime.fromisoformat(wc['start_date']) if wc.get('start_date') else datetime.utcnow()
+                e_date = datetime.fromisoformat(wc['end_date']) if wc.get('end_date') else datetime.utcnow()
+                new_wc = WarrantyCard(
+                    SerialNumber=wc['serial_number'],
+                    OrderID=order_ref_map.get(wc.get('order_ref')),
+                    ProductID=pid,
+                    UserID=user_map.get(wc.get('user_email')),
+                    CustomerName=wc['customer_name'],
+                    CustomerPhone=wc['customer_phone'],
+                    StartDate=s_date,
+                    EndDate=e_date,
+                    Status=wc.get('status', 'Còn hiệu lực'),
+                    Note=wc.get('note')
+                )
+                db.session.add(new_wc)
+                db.session.flush()
+                wc_ref_map[wc['ref_idx']] = new_wc.WarrantyID
+            db.session.commit()
+
+        if WarrantyClaim.query.count() == 0 and wc_ref_map:
+            for wcl in data.get('warranty_claims', []):
+                wid = wc_ref_map.get(wcl['warranty_ref'])
+                if wid:
+                    db.session.add(WarrantyClaim(
+                        WarrantyID=wid,
+                        IssueDescription=wcl['issue_description'],
+                        ImageEvidence=wcl.get('image_evidence'),
+                        Status=wcl.get('status', 'Tiếp nhận'),
+                        ResolutionNote=wcl.get('resolution_note')
+                    ))
+            db.session.commit()
+
+        # 11. StringingBookings
+        if StringingBooking.query.count() == 0:
+            for sb in data.get('stringing_bookings', []):
+                db.session.add(StringingBooking(
+                    UserID=user_map.get(sb.get('user_email')),
+                    CustomerName=sb['customer_name'],
+                    Phone=sb['phone'],
+                    RacketName=sb['racket_name'],
+                    StringType=sb['string_type'],
+                    TensionLBS=sb.get('tension_lbs', 26),
+                    Knots=sb.get('knots', '4 nút'),
+                    BookingDate=sb['booking_date'],
+                    BookingTime=sb['booking_time'],
+                    Price=sb.get('price', 0),
+                    Note=sb.get('note'),
+                    Status=sb.get('status', 'Chờ xác nhận'),
+                    TechnicianNote=sb.get('technician_note')
+                ))
+            db.session.commit()
+
+        # 12. Contacts
+        if Contact.query.count() == 0:
+            for ct in data.get('contacts', []):
+                db.session.add(Contact(
+                    FullName=ct['full_name'],
+                    Phone=ct['phone'],
+                    Email=ct.get('email'),
+                    Message=ct['message'],
+                    ReplyMessage=ct.get('reply_message'),
+                    Status=ct.get('status', 'Chờ phản hồi')
+                ))
+            db.session.commit()
+
+        print(f"[AUTO-SEED] Seeded FULL DATABASE ({len(prod_map)} products, {len(user_map)} users, {len(order_ref_map)} orders) successfully!")
         return True
     except Exception as e:
         db.session.rollback()

@@ -1,4 +1,78 @@
 {
+  "users": [
+    {
+      "name": "thuc",
+      "email": "thucthuc@gmail.com",
+      "password": "scrypt:32768:8:1$tJm01KZqviqthssT$a3f7352787bbc4bc584f6ff60bc4e5a370ff5404b7ceef19b3e27d0441f814fcfca390cab3b801d1b6b4bb3438e87bca0fbdef89e8c3eafe624d0996dba4c056",
+      "role": "user",
+      "phone": null,
+      "address": null,
+      "points": 7,
+      "spins_available": 0,
+      "google_id": null,
+      "facebook_id": null
+    },
+    {
+      "name": "Admin",
+      "email": "admin@admin.com",
+      "password": "scrypt:32768:8:1$etqoDLQocBVpAEMg$332f816917a887438cd3230dfb4384e600d2e3cbaaf78005db95409eb75243d7688867d5515493ff7650e87daa15192faff732da27b4de07bbdf967b3372673d",
+      "role": "admin",
+      "phone": null,
+      "address": null,
+      "points": 0,
+      "spins_available": 0,
+      "google_id": null,
+      "facebook_id": null
+    },
+    {
+      "name": "DimHuong",
+      "email": "bedim@gmail.com",
+      "password": "scrypt:32768:8:1$HvR2ScWkZ5Fx2DlV$40f7f0a42ec3af184ddc8849e9d3fbafe90aceebab6c8f84fb70f71e77f3b4b688a348232dedb4ec30648a78fc8d3f2db56d1e1cb21b9a189c9d3028cc8b3a70",
+      "role": "user",
+      "phone": null,
+      "address": null,
+      "points": 4,
+      "spins_available": 0,
+      "google_id": null,
+      "facebook_id": null
+    },
+    {
+      "name": "1764_ Vương Quang Phúc",
+      "email": "vqphuc0310@gmail.com",
+      "password": null,
+      "role": "user",
+      "phone": null,
+      "address": null,
+      "points": 4,
+      "spins_available": 0,
+      "google_id": "115928721999957465760",
+      "facebook_id": null
+    },
+    {
+      "name": "Phúc Vương",
+      "email": "facebook_1697723044735238@dacs.local",
+      "password": null,
+      "role": "user",
+      "phone": null,
+      "address": null,
+      "points": 7,
+      "spins_available": 0,
+      "google_id": null,
+      "facebook_id": "1697723044735238"
+    },
+    {
+      "name": "Admin",
+      "email": "admin2@ptsports.com",
+      "password": "scrypt:32768:8:1$VpiNhFOMaeYDwT5m$c75f9303bdff7cfdb7416675c6b1953f2bb36639879effa8309a1d81a0f2d6f21bc3df78a84218447fca3143b366db63d0d9ed0881418bf0353133f4ac964cc0",
+      "role": "user",
+      "phone": null,
+      "address": null,
+      "points": 0,
+      "spins_available": 0,
+      "google_id": null,
+      "facebook_id": null
+    }
+  ],
   "categories": [
     "Áo",
     "Balo",
@@ -5258,96 +5332,1652 @@
       "expiry_date": null
     }
   ],
+  "user_vouchers": [
+    {
+      "user_email": "admin@admin.com",
+      "voucher_code": "GIAM10K",
+      "is_used": false
+    },
+    {
+      "user_email": "bedim@gmail.com",
+      "voucher_code": "SHOPPT",
+      "is_used": true
+    },
+    {
+      "user_email": "admin@admin.com",
+      "voucher_code": "FREESHIP",
+      "is_used": false
+    },
+    {
+      "user_email": "admin@admin.com",
+      "voucher_code": "SHOPPT",
+      "is_used": false
+    },
+    {
+      "user_email": "bedim@gmail.com",
+      "voucher_code": "GIAM10K",
+      "is_used": true
+    },
+    {
+      "user_email": "bedim@gmail.com",
+      "voucher_code": "SUMMER2026",
+      "is_used": false
+    },
+    {
+      "user_email": "bedim@gmail.com",
+      "voucher_code": "SHOPPT",
+      "is_used": false
+    },
+    {
+      "user_email": "bedim@gmail.com",
+      "voucher_code": "FREESHIP",
+      "is_used": false
+    },
+    {
+      "user_email": "bedim@gmail.com",
+      "voucher_code": "GIAM50K",
+      "is_used": false
+    },
+    {
+      "user_email": "vqphuc0310@gmail.com",
+      "voucher_code": "SHOPPT",
+      "is_used": false
+    }
+  ],
+  "orders": [
+    {
+      "ref_idx": 1,
+      "user_email": "bedim@gmail.com",
+      "full_name": null,
+      "phone": null,
+      "address": null,
+      "shipping_method": null,
+      "shipping_fee": 0,
+      "voucher_code": null,
+      "discount_amount": 0,
+      "total_amount": 540000,
+      "payment_method": "Tiền mặt",
+      "status": "Hoàn thành",
+      "created_at": "2026-04-05T10:16:41.797000",
+      "items": [
+        {
+          "id_str": "HYFAFOG",
+          "quantity": 2,
+          "price_raw": 180000,
+          "size": "",
+          "color": ""
+        },
+        {
+          "id_str": "HYFAKIMETSU",
+          "quantity": 1,
+          "price_raw": 180000,
+          "size": "",
+          "color": ""
+        }
+      ]
+    },
+    {
+      "ref_idx": 2,
+      "user_email": "bedim@gmail.com",
+      "full_name": "Dĩm",
+      "phone": "0123456789",
+      "address": "tp hcm",
+      "shipping_method": "Nhanh",
+      "shipping_fee": 30000,
+      "voucher_code": "",
+      "discount_amount": 0,
+      "total_amount": 210000,
+      "payment_method": "Tiền mặt",
+      "status": "Đang giao hàng",
+      "created_at": "2026-04-05T10:58:09.167000",
+      "items": [
+        {
+          "id_str": "HYFAFOG",
+          "quantity": 1,
+          "price_raw": 180000,
+          "size": "",
+          "color": ""
+        }
+      ]
+    },
+    {
+      "ref_idx": 3,
+      "user_email": "thucthuc@gmail.com",
+      "full_name": "thức",
+      "phone": "01234567898",
+      "address": "thủ đức tp hcm",
+      "shipping_method": "Tiết kiệm",
+      "shipping_fee": 15000,
+      "voucher_code": "",
+      "discount_amount": 0,
+      "total_amount": 7175000,
+      "payment_method": "Ngân hàng",
+      "status": "Đang giao hàng",
+      "created_at": "2026-04-05T11:27:22.517000",
+      "items": [
+        {
+          "id_str": "HYFAFOG",
+          "quantity": 1,
+          "price_raw": 180000,
+          "size": "",
+          "color": ""
+        },
+        {
+          "id_str": "HYFAKIMETSU",
+          "quantity": 1,
+          "price_raw": 180000,
+          "size": "",
+          "color": ""
+        },
+        {
+          "id_str": "VOT100ZZ",
+          "quantity": 1,
+          "price_raw": 6800000,
+          "size": "",
+          "color": ""
+        }
+      ]
+    },
+    {
+      "ref_idx": 4,
+      "user_email": "thucthuc@gmail.com",
+      "full_name": "pp",
+      "phone": "03123123",
+      "address": "tp hcm",
+      "shipping_method": "Nhanh",
+      "shipping_fee": 30000,
+      "voucher_code": "",
+      "discount_amount": 0,
+      "total_amount": 210000,
+      "payment_method": "Tiền mặt",
+      "status": "Hoàn thành",
+      "created_at": "2026-04-05T12:53:46.153000",
+      "items": [
+        {
+          "id_str": "HYFAFOG",
+          "quantity": 1,
+          "price_raw": 180000,
+          "size": "",
+          "color": ""
+        }
+      ]
+    },
+    {
+      "ref_idx": 5,
+      "user_email": "admin@admin.com",
+      "full_name": "Dĩm",
+      "phone": "0123456789",
+      "address": "tp hcm\r\n",
+      "shipping_method": "Tiết kiệm",
+      "shipping_fee": 15000,
+      "voucher_code": "",
+      "discount_amount": 0,
+      "total_amount": 195000,
+      "payment_method": "COD",
+      "status": "Đã hủy",
+      "created_at": "2026-04-15T15:29:15.103000",
+      "items": [
+        {
+          "id_str": "HYFAFOG",
+          "quantity": 1,
+          "price_raw": 180000,
+          "size": "",
+          "color": ""
+        }
+      ]
+    },
+    {
+      "ref_idx": 6,
+      "user_email": "admin@admin.com",
+      "full_name": "thức",
+      "phone": "0123231",
+      "address": "1 ypfdf",
+      "shipping_method": "Hỏa tốc",
+      "shipping_fee": 50000,
+      "voucher_code": "GIAM10K",
+      "discount_amount": 10000,
+      "total_amount": 940000,
+      "payment_method": "COD",
+      "status": "Chờ xử lý",
+      "created_at": "2026-04-15T16:00:00.497000",
+      "items": [
+        {
+          "id_str": "HYFAFOG",
+          "quantity": 3,
+          "price_raw": 180000,
+          "size": "",
+          "color": ""
+        },
+        {
+          "id_str": "HYFAKIMETSU",
+          "quantity": 2,
+          "price_raw": 180000,
+          "size": "",
+          "color": ""
+        }
+      ]
+    },
+    {
+      "ref_idx": 7,
+      "user_email": "admin@admin.com",
+      "full_name": "thức",
+      "phone": "0123231",
+      "address": "meobeo",
+      "shipping_method": "Tiết kiệm",
+      "shipping_fee": 15000,
+      "voucher_code": "SHOPPT",
+      "discount_amount": 20000,
+      "total_amount": 175000,
+      "payment_method": "COD",
+      "status": "Chờ xử lý",
+      "created_at": "2026-04-15T17:24:49.207000",
+      "items": [
+        {
+          "id_str": "HYFAFOG",
+          "quantity": 1,
+          "price_raw": 180000,
+          "size": "XXL",
+          "color": ""
+        }
+      ]
+    },
+    {
+      "ref_idx": 8,
+      "user_email": "bedim@gmail.com",
+      "full_name": "Dĩm",
+      "phone": "0123231",
+      "address": "hcm",
+      "shipping_method": "Nhanh",
+      "shipping_fee": 30000,
+      "voucher_code": "",
+      "discount_amount": 0,
+      "total_amount": 150000,
+      "payment_method": "Chuyển khoản",
+      "status": "Chờ xử lý",
+      "created_at": "2026-04-26T11:31:48.180000",
+      "items": [
+        {
+          "id_str": "QY2301",
+          "quantity": 1,
+          "price_raw": 120000,
+          "size": "XXL",
+          "color": ""
+        }
+      ]
+    },
+    {
+      "ref_idx": 9,
+      "user_email": "bedim@gmail.com",
+      "full_name": "Dĩm",
+      "phone": "555555",
+      "address": "hcm",
+      "shipping_method": "Tiết kiệm",
+      "shipping_fee": 15000,
+      "voucher_code": "",
+      "discount_amount": 0,
+      "total_amount": 195000,
+      "payment_method": "VNPay",
+      "status": "Đã hủy (Quá hạn VNPay)",
+      "created_at": "2026-04-26T12:49:20.573000",
+      "items": [
+        {
+          "id_str": "HYFAKIMETSU",
+          "quantity": 1,
+          "price_raw": 180000,
+          "size": "XL",
+          "color": ""
+        }
+      ]
+    },
+    {
+      "ref_idx": 10,
+      "user_email": "bedim@gmail.com",
+      "full_name": "Dĩm",
+      "phone": "555555",
+      "address": "hcm",
+      "shipping_method": "Nhanh",
+      "shipping_fee": 30000,
+      "voucher_code": "",
+      "discount_amount": 0,
+      "total_amount": 210000,
+      "payment_method": "VNPay",
+      "status": "Đã hủy (Quá hạn VNPay)",
+      "created_at": "2026-04-26T12:52:56.560000",
+      "items": [
+        {
+          "id_str": "HYFAFOG",
+          "quantity": 1,
+          "price_raw": 180000,
+          "size": "XL",
+          "color": ""
+        }
+      ]
+    },
+    {
+      "ref_idx": 11,
+      "user_email": "bedim@gmail.com",
+      "full_name": "Dĩm",
+      "phone": "555555",
+      "address": "hcm",
+      "shipping_method": "Nhanh",
+      "shipping_fee": 30000,
+      "voucher_code": "",
+      "discount_amount": 0,
+      "total_amount": 210000,
+      "payment_method": "VNPay",
+      "status": "Đã hủy (Quá hạn VNPay)",
+      "created_at": "2026-04-26T12:56:24.293000",
+      "items": [
+        {
+          "id_str": "HYFAFOG",
+          "quantity": 1,
+          "price_raw": 180000,
+          "size": "XXL",
+          "color": ""
+        }
+      ]
+    },
+    {
+      "ref_idx": 12,
+      "user_email": "thucthuc@gmail.com",
+      "full_name": "thức",
+      "phone": "012345",
+      "address": "hcm",
+      "shipping_method": "Nhanh",
+      "shipping_fee": 30000,
+      "voucher_code": "",
+      "discount_amount": 0,
+      "total_amount": 210000,
+      "payment_method": "VNPay",
+      "status": "Đã hủy (Quá hạn VNPay)",
+      "created_at": "2026-04-26T13:01:37.493000",
+      "items": [
+        {
+          "id_str": "HYFAFOG",
+          "quantity": 1,
+          "price_raw": 180000,
+          "size": "XL",
+          "color": ""
+        }
+      ]
+    },
+    {
+      "ref_idx": 13,
+      "user_email": "thucthuc@gmail.com",
+      "full_name": "thức",
+      "phone": "012345",
+      "address": "hcm",
+      "shipping_method": "Nhanh",
+      "shipping_fee": 30000,
+      "voucher_code": "",
+      "discount_amount": 0,
+      "total_amount": 210000,
+      "payment_method": "VNPay",
+      "status": "Đã hủy (Quá hạn VNPay)",
+      "created_at": "2026-04-26T13:11:21.030000",
+      "items": [
+        {
+          "id_str": "HYFAKIMETSU",
+          "quantity": 1,
+          "price_raw": 180000,
+          "size": "XXL",
+          "color": ""
+        }
+      ]
+    },
+    {
+      "ref_idx": 14,
+      "user_email": "thucthuc@gmail.com",
+      "full_name": "thức",
+      "phone": "012345",
+      "address": "hcm",
+      "shipping_method": "Nhanh",
+      "shipping_fee": 30000,
+      "voucher_code": "",
+      "discount_amount": 0,
+      "total_amount": 210000,
+      "payment_method": "VNPay",
+      "status": "Đã hủy (Quá hạn VNPay)",
+      "created_at": "2026-04-26T13:18:08.247000",
+      "items": [
+        {
+          "id_str": "HYFAFOG",
+          "quantity": 1,
+          "price_raw": 180000,
+          "size": "XL",
+          "color": ""
+        }
+      ]
+    },
+    {
+      "ref_idx": 15,
+      "user_email": "thucthuc@gmail.com",
+      "full_name": "thức",
+      "phone": "012345",
+      "address": "hcm",
+      "shipping_method": "Nhanh",
+      "shipping_fee": 30000,
+      "voucher_code": "",
+      "discount_amount": 0,
+      "total_amount": 210000,
+      "payment_method": "VNPay",
+      "status": "Đã hủy (Quá hạn VNPay)",
+      "created_at": "2026-04-26T13:22:15.840000",
+      "items": [
+        {
+          "id_str": "HYFAFOG",
+          "quantity": 1,
+          "price_raw": 180000,
+          "size": "XXL",
+          "color": ""
+        }
+      ]
+    },
+    {
+      "ref_idx": 16,
+      "user_email": "bedim@gmail.com",
+      "full_name": "thức",
+      "phone": "012345",
+      "address": "hcm",
+      "shipping_method": "Nhanh",
+      "shipping_fee": 30000,
+      "voucher_code": "",
+      "discount_amount": 0,
+      "total_amount": 210000,
+      "payment_method": "VNPay",
+      "status": "Đã hủy (Quá hạn VNPay)",
+      "created_at": "2026-05-02T15:24:09.273000",
+      "items": [
+        {
+          "id_str": "HYFAFOG",
+          "quantity": 1,
+          "price_raw": 180000,
+          "size": "XXL",
+          "color": ""
+        }
+      ]
+    },
+    {
+      "ref_idx": 17,
+      "user_email": "bedim@gmail.com",
+      "full_name": "thức",
+      "phone": "012345",
+      "address": "jjjj",
+      "shipping_method": "Nhanh",
+      "shipping_fee": 30000,
+      "voucher_code": "",
+      "discount_amount": 0,
+      "total_amount": 210000,
+      "payment_method": "VNPay",
+      "status": "Đã hủy (Quá hạn VNPay)",
+      "created_at": "2026-05-02T15:31:36.057000",
+      "items": [
+        {
+          "id_str": "HYFAFOG",
+          "quantity": 1,
+          "price_raw": 180000,
+          "size": "XXL",
+          "color": ""
+        }
+      ]
+    },
+    {
+      "ref_idx": 18,
+      "user_email": "bedim@gmail.com",
+      "full_name": "thức",
+      "phone": "012345",
+      "address": "jjjj",
+      "shipping_method": "Nhanh",
+      "shipping_fee": 30000,
+      "voucher_code": "",
+      "discount_amount": 0,
+      "total_amount": 210000,
+      "payment_method": "VNPay",
+      "status": "Đã hủy (Quá hạn VNPay)",
+      "created_at": "2026-05-02T15:35:01.553000",
+      "items": [
+        {
+          "id_str": "HYFAFOG",
+          "quantity": 1,
+          "price_raw": 180000,
+          "size": "XXL",
+          "color": ""
+        }
+      ]
+    },
+    {
+      "ref_idx": 19,
+      "user_email": "bedim@gmail.com",
+      "full_name": "thức",
+      "phone": "012345",
+      "address": "hgsdg",
+      "shipping_method": "Nhanh",
+      "shipping_fee": 30000,
+      "voucher_code": "",
+      "discount_amount": 0,
+      "total_amount": 210000,
+      "payment_method": "VNPay",
+      "status": "Đã hủy (Quá hạn VNPay)",
+      "created_at": "2026-05-02T17:35:19.290000",
+      "items": [
+        {
+          "id_str": "HYFAFOG",
+          "quantity": 1,
+          "price_raw": 180000,
+          "size": "XXL",
+          "color": ""
+        }
+      ]
+    },
+    {
+      "ref_idx": 20,
+      "user_email": "bedim@gmail.com",
+      "full_name": "thức",
+      "phone": "012345",
+      "address": "fafs",
+      "shipping_method": "Nhanh",
+      "shipping_fee": 30000,
+      "voucher_code": "",
+      "discount_amount": 0,
+      "total_amount": 210000,
+      "payment_method": "VNPay",
+      "status": "Đã hủy (Quá hạn VNPay)",
+      "created_at": "2026-05-02T17:39:24.327000",
+      "items": [
+        {
+          "id_str": "HYFAFOG",
+          "quantity": 1,
+          "price_raw": 180000,
+          "size": "XXL",
+          "color": ""
+        }
+      ]
+    },
+    {
+      "ref_idx": 21,
+      "user_email": "bedim@gmail.com",
+      "full_name": "Dĩm",
+      "phone": "012345",
+      "address": "hcm",
+      "shipping_method": "Hỏa tốc",
+      "shipping_fee": 50000,
+      "voucher_code": "",
+      "discount_amount": 0,
+      "total_amount": 230000,
+      "payment_method": "VNPay",
+      "status": "Thanh toán thất bại",
+      "created_at": "2026-05-09T10:49:39.950000",
+      "items": [
+        {
+          "id_str": "HYFAKIMETSU",
+          "quantity": 1,
+          "price_raw": 180000,
+          "size": "XXL",
+          "color": ""
+        }
+      ]
+    },
+    {
+      "ref_idx": 22,
+      "user_email": "bedim@gmail.com",
+      "full_name": "Dĩm",
+      "phone": "012345",
+      "address": "hcm",
+      "shipping_method": "Tiết kiệm",
+      "shipping_fee": 15000,
+      "voucher_code": "",
+      "discount_amount": 0,
+      "total_amount": 195000,
+      "payment_method": "COD",
+      "status": "Đã hủy",
+      "created_at": "2026-05-09T10:54:14.467000",
+      "items": [
+        {
+          "id_str": "HYFAFOG",
+          "quantity": 1,
+          "price_raw": 180000,
+          "size": "XXL",
+          "color": ""
+        }
+      ]
+    },
+    {
+      "ref_idx": 23,
+      "user_email": "bedim@gmail.com",
+      "full_name": "Dĩm",
+      "phone": "012345",
+      "address": "hhhh",
+      "shipping_method": "Nhanh",
+      "shipping_fee": 30000,
+      "voucher_code": "",
+      "discount_amount": 0,
+      "total_amount": 210000,
+      "payment_method": "VNPay",
+      "status": "Thanh toán thất bại",
+      "created_at": "2026-05-13T04:02:54.450000",
+      "items": [
+        {
+          "id_str": "HYFAFOG",
+          "quantity": 1,
+          "price_raw": 180000,
+          "size": "L",
+          "color": ""
+        }
+      ]
+    },
+    {
+      "ref_idx": 24,
+      "user_email": "bedim@gmail.com",
+      "full_name": "DimHuong",
+      "phone": "012345",
+      "address": "th hcm",
+      "shipping_method": "Nhanh",
+      "shipping_fee": 30000,
+      "voucher_code": "",
+      "discount_amount": 0,
+      "total_amount": 492000,
+      "payment_method": "VNPay",
+      "status": "Đã hủy (Quá hạn VNPay)",
+      "created_at": "2026-05-30T04:01:48.007000",
+      "items": [
+        {
+          "id_str": "HYFAFOG",
+          "quantity": 1,
+          "price_raw": 162000,
+          "size": "XXL",
+          "color": ""
+        },
+        {
+          "id_str": "HYFAKIMETSU",
+          "quantity": 1,
+          "price_raw": 180000,
+          "size": "XXL",
+          "color": ""
+        },
+        {
+          "id_str": "TRM3089",
+          "quantity": 1,
+          "price_raw": 120000,
+          "size": "M",
+          "color": ""
+        }
+      ]
+    },
+    {
+      "ref_idx": 25,
+      "user_email": "bedim@gmail.com",
+      "full_name": "DimHuong",
+      "phone": "012345",
+      "address": "hhhh",
+      "shipping_method": "Nhanh",
+      "shipping_fee": 30000,
+      "voucher_code": "",
+      "discount_amount": 0,
+      "total_amount": 192000,
+      "payment_method": "COD",
+      "status": "Hoàn thành",
+      "created_at": "2026-05-30T04:13:59.493000",
+      "items": [
+        {
+          "id_str": "HYFAFOG",
+          "quantity": 1,
+          "price_raw": 162000,
+          "size": "M",
+          "color": ""
+        }
+      ]
+    },
+    {
+      "ref_idx": 26,
+      "user_email": "bedim@gmail.com",
+      "full_name": "DimHuong",
+      "phone": "012345",
+      "address": "hcm",
+      "shipping_method": "Nhanh",
+      "shipping_fee": 30000,
+      "voucher_code": "",
+      "discount_amount": 0,
+      "total_amount": 150000,
+      "payment_method": "VNPay",
+      "status": "Thanh toán thất bại",
+      "created_at": "2026-05-31T13:12:37.290000",
+      "items": [
+        {
+          "id_str": "TRM3089",
+          "quantity": 1,
+          "price_raw": 120000,
+          "size": "XL",
+          "color": ""
+        }
+      ]
+    },
+    {
+      "ref_idx": 27,
+      "user_email": "bedim@gmail.com",
+      "full_name": "DimHuong",
+      "phone": "012345",
+      "address": "hhhh",
+      "shipping_method": "Nhanh",
+      "shipping_fee": 30000,
+      "voucher_code": "",
+      "discount_amount": 0,
+      "total_amount": 150000,
+      "payment_method": "VNPay",
+      "status": "Thanh toán thất bại",
+      "created_at": "2026-05-31T13:19:38.070000",
+      "items": [
+        {
+          "id_str": "TRM3089",
+          "quantity": 1,
+          "price_raw": 120000,
+          "size": "S",
+          "color": ""
+        }
+      ]
+    },
+    {
+      "ref_idx": 28,
+      "user_email": "bedim@gmail.com",
+      "full_name": "DimHuong",
+      "phone": "012345",
+      "address": "hhhh",
+      "shipping_method": "Nhanh",
+      "shipping_fee": 30000,
+      "voucher_code": "",
+      "discount_amount": 0,
+      "total_amount": 150000,
+      "payment_method": "VNPay",
+      "status": "Đã thanh toán (VNPay)",
+      "created_at": "2026-05-31T13:21:29.160000",
+      "items": [
+        {
+          "id_str": "TRM3089",
+          "quantity": 1,
+          "price_raw": 120000,
+          "size": "XL",
+          "color": ""
+        }
+      ]
+    },
+    {
+      "ref_idx": 29,
+      "user_email": "vqphuc0310@gmail.com",
+      "full_name": "1764_ Vương Quang Phúc",
+      "phone": "012345",
+      "address": "HCM",
+      "shipping_method": "Nhanh",
+      "shipping_fee": 30000,
+      "voucher_code": "",
+      "discount_amount": 0,
+      "total_amount": 150000,
+      "payment_method": "VNPay",
+      "status": "Đã thanh toán (VNPay)",
+      "created_at": "2026-05-31T13:36:07.723000",
+      "items": [
+        {
+          "id_str": "TRM3089",
+          "quantity": 1,
+          "price_raw": 120000,
+          "size": "XXL",
+          "color": ""
+        }
+      ]
+    },
+    {
+      "ref_idx": 30,
+      "user_email": "bedim@gmail.com",
+      "full_name": "DimHuong",
+      "phone": "012345",
+      "address": "hcm",
+      "shipping_method": "Nhanh",
+      "shipping_fee": 30000,
+      "voucher_code": "SHOPPT",
+      "discount_amount": 20000,
+      "total_amount": 670000,
+      "payment_method": "COD",
+      "status": "Hoàn thành",
+      "created_at": "2026-06-03T17:51:19.460000",
+      "items": [
+        {
+          "id_str": "HYFAFOG",
+          "quantity": 1,
+          "price_raw": 162000,
+          "size": "XXL",
+          "color": ""
+        },
+        {
+          "id_str": "HYFAKIMETSU",
+          "quantity": 1,
+          "price_raw": 180000,
+          "size": "XL",
+          "color": ""
+        },
+        {
+          "id_str": "VAYYONEX",
+          "quantity": 1,
+          "price_raw": 240000,
+          "size": "XXL",
+          "color": ""
+        }
+      ]
+    },
+    {
+      "ref_idx": 31,
+      "user_email": "bedim@gmail.com",
+      "full_name": "DimHuong",
+      "phone": "012345",
+      "address": "hhhh",
+      "shipping_method": "Nhanh",
+      "shipping_fee": 30000,
+      "voucher_code": "",
+      "discount_amount": 0,
+      "total_amount": 210000,
+      "payment_method": "VNPay",
+      "status": "Đã thanh toán (VNPay)",
+      "created_at": "2026-06-03T17:59:15.790000",
+      "items": [
+        {
+          "id_str": "HYFAFOG",
+          "quantity": 1,
+          "price_raw": 162000,
+          "size": "XXL",
+          "color": ""
+        }
+      ]
+    },
+    {
+      "ref_idx": 32,
+      "user_email": "bedim@gmail.com",
+      "full_name": "DimHuong",
+      "phone": "012345",
+      "address": "hcm",
+      "shipping_method": "Nhanh",
+      "shipping_fee": 30000,
+      "voucher_code": "",
+      "discount_amount": 0,
+      "total_amount": 900000,
+      "payment_method": "COD",
+      "status": "Chờ xử lý",
+      "created_at": "2026-06-03T20:19:35.420000",
+      "items": [
+        {
+          "id_str": "AONILONGHINHMEO",
+          "quantity": 1,
+          "price_raw": 350000,
+          "size": "XXL",
+          "color": ""
+        },
+        {
+          "id_str": "TPM2976 ",
+          "quantity": 1,
+          "price_raw": 240000,
+          "size": "XXL",
+          "color": ""
+        },
+        {
+          "id_str": "TSI2846",
+          "quantity": 1,
+          "price_raw": 280000,
+          "size": "XXL",
+          "color": ""
+        }
+      ]
+    },
+    {
+      "ref_idx": 33,
+      "user_email": "bedim@gmail.com",
+      "full_name": "DimHuong",
+      "phone": "012345",
+      "address": "hcm",
+      "shipping_method": "Nhanh",
+      "shipping_fee": 30000,
+      "voucher_code": "",
+      "discount_amount": 0,
+      "total_amount": 380000,
+      "payment_method": "COD",
+      "status": "Hoàn thành",
+      "created_at": "2026-06-03T20:31:12.317000",
+      "items": [
+        {
+          "id_str": "AONILONGHINHMEO",
+          "quantity": 1,
+          "price_raw": 350000,
+          "size": "XXL",
+          "color": ""
+        }
+      ]
+    },
+    {
+      "ref_idx": 34,
+      "user_email": "vqphuc0310@gmail.com",
+      "full_name": "1764_ Vương Quang Phúc",
+      "phone": "012345",
+      "address": "hcm",
+      "shipping_method": "Nhanh",
+      "shipping_fee": 30000,
+      "voucher_code": "",
+      "discount_amount": 0,
+      "total_amount": 380000,
+      "payment_method": "COD",
+      "status": "Hoàn thành",
+      "created_at": "2026-06-03T20:31:51.317000",
+      "items": [
+        {
+          "id_str": "AONILONGHINHMEO",
+          "quantity": 1,
+          "price_raw": 350000,
+          "size": "XXL",
+          "color": ""
+        }
+      ]
+    },
+    {
+      "ref_idx": 35,
+      "user_email": "facebook_1697723044735238@dacs.local",
+      "full_name": "Phúc Vương",
+      "phone": "1321255",
+      "address": "tp hcm q1\r\n",
+      "shipping_method": "Nhanh",
+      "shipping_fee": 30000,
+      "voucher_code": "",
+      "discount_amount": 0,
+      "total_amount": 380000,
+      "payment_method": "COD",
+      "status": "Hoàn thành",
+      "created_at": "2026-06-03T20:32:47.213000",
+      "items": [
+        {
+          "id_str": "AONILONGHINHMEO",
+          "quantity": 1,
+          "price_raw": 350000,
+          "size": "L",
+          "color": ""
+        }
+      ]
+    },
+    {
+      "ref_idx": 36,
+      "user_email": "thucthuc@gmail.com",
+      "full_name": "thuc",
+      "phone": "12415151",
+      "address": "qưdafa",
+      "shipping_method": "Nhanh",
+      "shipping_fee": 30000,
+      "voucher_code": "",
+      "discount_amount": 0,
+      "total_amount": 380000,
+      "payment_method": "COD",
+      "status": "Hoàn thành",
+      "created_at": "2026-06-03T20:39:46.480000",
+      "items": [
+        {
+          "id_str": "AONILONGHINHMEO",
+          "quantity": 1,
+          "price_raw": 350000,
+          "size": "XXL",
+          "color": ""
+        }
+      ]
+    },
+    {
+      "ref_idx": 37,
+      "user_email": "bedim@gmail.com",
+      "full_name": "DimHuong",
+      "phone": "12415151",
+      "address": "hcm",
+      "shipping_method": "Nhanh",
+      "shipping_fee": 30000,
+      "voucher_code": "",
+      "discount_amount": 0,
+      "total_amount": 730000,
+      "payment_method": "COD",
+      "status": "Hoàn thành",
+      "created_at": "2026-06-03T20:46:46.110000",
+      "items": [
+        {
+          "id_str": "AONILONGHINHMEO",
+          "quantity": 2,
+          "price_raw": 350000,
+          "size": "XXL",
+          "color": ""
+        }
+      ]
+    },
+    {
+      "ref_idx": 38,
+      "user_email": "bedim@gmail.com",
+      "full_name": "DimHuong",
+      "phone": "012345",
+      "address": "hcm",
+      "shipping_method": "Nhanh",
+      "shipping_fee": 30000,
+      "voucher_code": "",
+      "discount_amount": 0,
+      "total_amount": 730000,
+      "payment_method": "COD",
+      "status": "Hoàn thành",
+      "created_at": "2026-06-03T21:12:54.977000",
+      "items": [
+        {
+          "id_str": "AONILONGHINHMEO",
+          "quantity": 2,
+          "price_raw": 350000,
+          "size": "XXL",
+          "color": ""
+        }
+      ]
+    },
+    {
+      "ref_idx": 39,
+      "user_email": "bedim@gmail.com",
+      "full_name": "DimHuong",
+      "phone": "012345",
+      "address": "hcm",
+      "shipping_method": "Nhanh",
+      "shipping_fee": 30000,
+      "voucher_code": "",
+      "discount_amount": 0,
+      "total_amount": 730000,
+      "payment_method": "COD",
+      "status": "Hoàn thành",
+      "created_at": "2026-06-03T21:20:36.803000",
+      "items": [
+        {
+          "id_str": "AONILONGHINHMEO",
+          "quantity": 2,
+          "price_raw": 350000,
+          "size": "XXL",
+          "color": ""
+        }
+      ]
+    },
+    {
+      "ref_idx": 40,
+      "user_email": "bedim@gmail.com",
+      "full_name": "DimHuong",
+      "phone": "012345",
+      "address": "hcm",
+      "shipping_method": "Nhanh",
+      "shipping_fee": 30000,
+      "voucher_code": "",
+      "discount_amount": 0,
+      "total_amount": 730000,
+      "payment_method": "COD",
+      "status": "Hoàn thành",
+      "created_at": "2026-06-03T21:30:26.530000",
+      "items": [
+        {
+          "id_str": "AONILONGHINHMEO",
+          "quantity": 2,
+          "price_raw": 350000,
+          "size": "XXL",
+          "color": ""
+        }
+      ]
+    },
+    {
+      "ref_idx": 41,
+      "user_email": "bedim@gmail.com",
+      "full_name": "DimHuong",
+      "phone": "12415151",
+      "address": "hcm",
+      "shipping_method": "Nhanh",
+      "shipping_fee": 30000,
+      "voucher_code": "GIAM10K",
+      "discount_amount": 10000,
+      "total_amount": 720000,
+      "payment_method": "COD",
+      "status": "Hoàn thành",
+      "created_at": "2026-06-04T00:36:47.240000",
+      "items": [
+        {
+          "id_str": "AONILONGHINHMEO",
+          "quantity": 2,
+          "price_raw": 350000,
+          "size": "XXL",
+          "color": ""
+        }
+      ]
+    },
+    {
+      "ref_idx": 42,
+      "user_email": "bedim@gmail.com",
+      "full_name": "DimHuong",
+      "phone": "12415151",
+      "address": "hcm",
+      "shipping_method": "Nhanh",
+      "shipping_fee": 30000,
+      "voucher_code": "",
+      "discount_amount": 0,
+      "total_amount": 210000,
+      "payment_method": "COD",
+      "status": "Chờ xử lý",
+      "created_at": "2026-06-04T01:48:30.200000",
+      "items": [
+        {
+          "id_str": "HYFAFOG",
+          "quantity": 1,
+          "price_raw": 162000,
+          "size": "XXL",
+          "color": ""
+        }
+      ]
+    },
+    {
+      "ref_idx": 43,
+      "user_email": "bedim@gmail.com",
+      "full_name": "DimHuong",
+      "phone": "12415151",
+      "address": "hcm",
+      "shipping_method": "Nhanh",
+      "shipping_fee": 30000,
+      "voucher_code": "",
+      "discount_amount": 0,
+      "total_amount": 730000,
+      "payment_method": "COD",
+      "status": "Hoàn thành",
+      "created_at": "2026-06-04T02:43:27.997000",
+      "items": [
+        {
+          "id_str": "AONILONGHINHMEO",
+          "quantity": 2,
+          "price_raw": 350000,
+          "size": "XXL",
+          "color": ""
+        }
+      ]
+    },
+    {
+      "ref_idx": 44,
+      "user_email": "bedim@gmail.com",
+      "full_name": "DimHuong",
+      "phone": "12415151",
+      "address": "hcm",
+      "shipping_method": "Nhanh",
+      "shipping_fee": 30000,
+      "voucher_code": "",
+      "discount_amount": 0,
+      "total_amount": 210000,
+      "payment_method": "COD",
+      "status": "Chờ xử lý",
+      "created_at": "2026-06-04T02:46:32.507000",
+      "items": [
+        {
+          "id_str": "HYFAFOG",
+          "quantity": 1,
+          "price_raw": 162000,
+          "size": "XXL",
+          "color": ""
+        }
+      ]
+    },
+    {
+      "ref_idx": 45,
+      "user_email": "thucthuc@gmail.com",
+      "full_name": "Nguyen Van Test",
+      "phone": "0901234567",
+      "address": "123 Đường Test, Quận 1",
+      "shipping_method": "Nhanh",
+      "shipping_fee": 30000,
+      "voucher_code": null,
+      "discount_amount": 0,
+      "total_amount": 930000,
+      "payment_method": "COD",
+      "status": "Đã hủy",
+      "created_at": "2026-10-26T21:52:04.957000",
+      "items": [
+        {
+          "id_str": "HYFAKIMETSU",
+          "quantity": 2,
+          "price_raw": 180000,
+          "size": "S",
+          "color": ""
+        },
+        {
+          "id_str": "HYFAKIMETSU",
+          "quantity": 3,
+          "price_raw": 180000,
+          "size": "XXL",
+          "color": ""
+        }
+      ]
+    },
+    {
+      "ref_idx": 46,
+      "user_email": "vqphuc0310@gmail.com",
+      "full_name": "1764_ Vương Quang Phúc",
+      "phone": "12415151",
+      "address": "hcm",
+      "shipping_method": "Nhanh",
+      "shipping_fee": 30000,
+      "voucher_code": "",
+      "discount_amount": 0,
+      "total_amount": 380000,
+      "payment_method": "COD",
+      "status": "Hoàn thành",
+      "created_at": "2026-11-09T10:01:33.650000",
+      "items": [
+        {
+          "id_str": "AONILONGHINHMEO",
+          "quantity": 1,
+          "price_raw": 350000,
+          "size": "S",
+          "color": ""
+        }
+      ]
+    }
+  ],
   "reviews": [
     {
       "product_id_str": "HYFAFOG",
+      "user_email": "bedim@gmail.com",
       "rating": 5,
-      "comment": "áo mặc thoải mái chất liệu 10/10"
+      "comment": "áo mặc thoải mái chất liệu 10/10",
+      "created_at": "2026-03-29T07:51:34.730000"
     },
     {
       "product_id_str": "VAYYONEX",
+      "user_email": "bedim@gmail.com",
       "rating": 5,
-      "comment": "váy thoải mái lắm ạ\r\n10/10"
+      "comment": "váy thoải mái lắm ạ\r\n10/10",
+      "created_at": "2026-04-15T15:43:48.280000"
     },
     {
       "product_id_str": "AONILONGHINHMEO",
+      "user_email": "facebook_1697723044735238@dacs.local",
       "rating": 5,
-      "comment": "sản phẩm thoải mái đẹp mặc đi chơi được ạ\r\n"
+      "comment": "sản phẩm thoải mái đẹp mặc đi chơi được ạ\r\n",
+      "created_at": "2026-06-03T20:36:03.893000"
     },
     {
       "product_id_str": "AONILONGHINHMEO",
+      "user_email": "bedim@gmail.com",
       "rating": 5,
-      "comment": "sản phẩm đẹp lắm ạ mặc thoải mái "
+      "comment": "sản phẩm đẹp lắm ạ mặc thoải mái ",
+      "created_at": "2026-06-03T20:37:00.500000"
     },
     {
       "product_id_str": "AONILONGHINHMEO",
+      "user_email": "vqphuc0310@gmail.com",
       "rating": 5,
-      "comment": "Mẫu đẹp y hình, chất liệu xịn hơn mình nghĩ. Mang lên rất thoải mái, đáng tiền nha mọi người"
+      "comment": "Mẫu đẹp y hình, chất liệu xịn hơn mình nghĩ. Mang lên rất thoải mái, đáng tiền nha mọi người",
+      "created_at": "2026-06-03T20:39:03.657000"
     },
     {
       "product_id_str": "AONILONGHINHMEO",
+      "user_email": "thucthuc@gmail.com",
       "rating": 5,
-      "comment": "Giá hợp lý mà chất lượng không hề rẻ tiền. 10 điểm cho shop!"
+      "comment": "Giá hợp lý mà chất lượng không hề rẻ tiền. 10 điểm cho shop!",
+      "created_at": "2026-06-03T20:40:50.647000"
     },
     {
       "product_id_str": "VOT100ZZ",
+      "user_email": "thucthuc@gmail.com",
       "rating": 5,
-      "comment": "Cây Vợt Astrox 100zz đánh cực kỳ đầm tay, chất lượng hoàn thiện khung vợt rất bền và chắc chắn. Shop giao hàng siêu nhanh!"
+      "comment": "Cây Vợt Astrox 100zz đánh cực kỳ đầm tay, chất lượng hoàn thiện khung vợt rất bền và chắc chắn. Shop giao hàng siêu nhanh!",
+      "created_at": "2026-12-22T06:54:36.830000"
     },
     {
       "product_id_str": "VOT100ZZ",
+      "user_email": "thucthuc@gmail.com",
       "rating": 5,
-      "comment": "Cảm giác đánh cầu thoát tay, tiếng nổ rất vang. Giá hơi cao nhưng xứng đáng từng đồng với hàng chính hãng."
+      "comment": "Cảm giác đánh cầu thoát tay, tiếng nổ rất vang. Giá hơi cao nhưng xứng đáng từng đồng với hàng chính hãng.",
+      "created_at": "2026-12-22T06:54:36.830000"
     },
     {
       "product_id_str": "VOT100ZZ",
+      "user_email": "thucthuc@gmail.com",
       "rating": 4,
-      "comment": "Vợt đẹp, nước sơn xịn. Tuy nhiên ai cổ tay mới chơi sẽ thấy hơi nặng/cứng một chút lúc đầu, đánh quen rồi thì rất ngon. Đóng gói cẩn thận."
+      "comment": "Vợt đẹp, nước sơn xịn. Tuy nhiên ai cổ tay mới chơi sẽ thấy hơi nặng/cứng một chút lúc đầu, đánh quen rồi thì rất ngon. Đóng gói cẩn thận.",
+      "created_at": "2026-12-22T06:54:36.830000"
     },
     {
       "product_id_str": "VOTAX100",
+      "user_email": "thucthuc@gmail.com",
       "rating": 5,
-      "comment": "Cây Vợt Axforce 100 đánh cực kỳ đầm tay, chất lượng hoàn thiện khung vợt rất bền và chắc chắn. Shop giao hàng siêu nhanh!"
+      "comment": "Cây Vợt Axforce 100 đánh cực kỳ đầm tay, chất lượng hoàn thiện khung vợt rất bền và chắc chắn. Shop giao hàng siêu nhanh!",
+      "created_at": "2026-12-22T06:54:36.850000"
     },
     {
       "product_id_str": "VOTAX100",
+      "user_email": "thucthuc@gmail.com",
       "rating": 5,
-      "comment": "Cảm giác đánh cầu thoát tay, tiếng nổ rất vang. Giá hơi cao nhưng xứng đáng từng đồng với hàng chính hãng."
+      "comment": "Cảm giác đánh cầu thoát tay, tiếng nổ rất vang. Giá hơi cao nhưng xứng đáng từng đồng với hàng chính hãng.",
+      "created_at": "2026-12-22T06:54:36.850000"
     },
     {
       "product_id_str": "VOTAX100",
+      "user_email": "thucthuc@gmail.com",
       "rating": 4,
-      "comment": "Vợt đẹp, nước sơn xịn. Tuy nhiên ai cổ tay mới chơi sẽ thấy hơi nặng/cứng một chút lúc đầu, đánh quen rồi thì rất ngon. Đóng gói cẩn thận."
+      "comment": "Vợt đẹp, nước sơn xịn. Tuy nhiên ai cổ tay mới chơi sẽ thấy hơi nặng/cứng một chút lúc đầu, đánh quen rồi thì rất ngon. Đóng gói cẩn thận.",
+      "created_at": "2026-12-22T06:54:36.850000"
     },
     {
       "product_id_str": "Nanoflare 1000Z",
+      "user_email": "thucthuc@gmail.com",
       "rating": 5,
-      "comment": "Cây Vợt cầu lông Yonex Nanoflare 1000Z đánh cực kỳ đầm tay, chất lượng hoàn thiện khung vợt rất bền và chắc chắn. Shop giao hàng siêu nhanh!"
+      "comment": "Cây Vợt cầu lông Yonex Nanoflare 1000Z đánh cực kỳ đầm tay, chất lượng hoàn thiện khung vợt rất bền và chắc chắn. Shop giao hàng siêu nhanh!",
+      "created_at": "2026-12-22T06:54:36.857000"
     },
     {
       "product_id_str": "Nanoflare 1000Z",
+      "user_email": "thucthuc@gmail.com",
       "rating": 5,
-      "comment": "Cảm giác đánh cầu thoát tay, tiếng nổ rất vang. Giá hơi cao nhưng xứng đáng từng đồng với hàng chính hãng."
+      "comment": "Cảm giác đánh cầu thoát tay, tiếng nổ rất vang. Giá hơi cao nhưng xứng đáng từng đồng với hàng chính hãng.",
+      "created_at": "2026-12-22T06:54:36.857000"
     },
     {
       "product_id_str": "Nanoflare 1000Z",
+      "user_email": "thucthuc@gmail.com",
       "rating": 4,
-      "comment": "Vợt đẹp, nước sơn xịn. Tuy nhiên ai cổ tay mới chơi sẽ thấy hơi nặng/cứng một chút lúc đầu, đánh quen rồi thì rất ngon. Đóng gói cẩn thận."
+      "comment": "Vợt đẹp, nước sơn xịn. Tuy nhiên ai cổ tay mới chơi sẽ thấy hơi nặng/cứng một chút lúc đầu, đánh quen rồi thì rất ngon. Đóng gói cẩn thận.",
+      "created_at": "2026-12-22T06:54:36.857000"
     },
     {
       "product_id_str": "Halbertec 9000",
+      "user_email": "thucthuc@gmail.com",
       "rating": 5,
-      "comment": "Cây Vợt cầu lông Lining Halbertec 9000 Power chính hãng đánh cực kỳ đầm tay, chất lượng hoàn thiện khung vợt rất bền và chắc chắn. Shop giao hàng siêu nhanh!"
+      "comment": "Cây Vợt cầu lông Lining Halbertec 9000 Power chính hãng đánh cực kỳ đầm tay, chất lượng hoàn thiện khung vợt rất bền và chắc chắn. Shop giao hàng siêu nhanh!",
+      "created_at": "2026-12-22T06:54:36.863000"
     },
     {
       "product_id_str": "Halbertec 9000",
+      "user_email": "thucthuc@gmail.com",
       "rating": 5,
-      "comment": "Cảm giác đánh cầu thoát tay, tiếng nổ rất vang. Giá hơi cao nhưng xứng đáng từng đồng với hàng chính hãng."
+      "comment": "Cảm giác đánh cầu thoát tay, tiếng nổ rất vang. Giá hơi cao nhưng xứng đáng từng đồng với hàng chính hãng.",
+      "created_at": "2026-12-22T06:54:36.863000"
     },
     {
       "product_id_str": "Halbertec 9000",
+      "user_email": "thucthuc@gmail.com",
       "rating": 4,
-      "comment": "Vợt đẹp, nước sơn xịn. Tuy nhiên ai cổ tay mới chơi sẽ thấy hơi nặng/cứng một chút lúc đầu, đánh quen rồi thì rất ngon. Đóng gói cẩn thận."
+      "comment": "Vợt đẹp, nước sơn xịn. Tuy nhiên ai cổ tay mới chơi sẽ thấy hơi nặng/cứng một chút lúc đầu, đánh quen rồi thì rất ngon. Đóng gói cẩn thận.",
+      "created_at": "2026-12-22T06:54:36.863000"
+    }
+  ],
+  "wishlists": [
+    {
+      "user_email": "vqphuc0310@gmail.com",
+      "product_id_str": "HYFAFOG"
+    }
+  ],
+  "return_requests": [
+    {
+      "order_ref": 46,
+      "user_email": "vqphuc0310@gmail.com",
+      "return_type": "Trả hàng hoàn tiền",
+      "reason": "hàng giao bị lỗi rách sản sẩm nên cho đổi lại",
+      "image_evidence": "evidence/return_2043_1794194110_Image3.png",
+      "status": "Đã duyệt",
+      "admin_note": null,
+      "created_at": "2026-11-09T10:15:10.877000"
+    }
+  ],
+  "warranty_cards": [
+    {
+      "ref_idx": 1,
+      "order_ref": 1,
+      "user_email": "bedim@gmail.com",
+      "product_id_str": "HYFAFOG",
+      "serial_number": "PT-AO-Y8ECN9",
+      "customer_name": "Khách hàng",
+      "customer_phone": "",
+      "note": "Bảo hành chính hãng 2 tháng (đường chỉ may, chất vải) cho Áo HYFA FOG. Mã đơn: #1",
+      "start_date": "2026-11-09T10:26:50.143000",
+      "end_date": "2027-01-08T10:26:50.143000",
+      "status": "Còn hiệu lực"
+    },
+    {
+      "ref_idx": 2,
+      "order_ref": 1,
+      "user_email": "bedim@gmail.com",
+      "product_id_str": "HYFAKIMETSU",
+      "serial_number": "PT-AO-NNBOI3",
+      "customer_name": "Khách hàng",
+      "customer_phone": "",
+      "note": "Bảo hành chính hãng 2 tháng (đường chỉ may, chất vải) cho Áo HYFA Kimetsu. Mã đơn: #1",
+      "start_date": "2026-11-09T10:26:50.160000",
+      "end_date": "2027-01-08T10:26:50.160000",
+      "status": "Còn hiệu lực"
+    },
+    {
+      "ref_idx": 3,
+      "order_ref": 4,
+      "user_email": "thucthuc@gmail.com",
+      "product_id_str": "HYFAFOG",
+      "serial_number": "PT-AO-OBF01Q",
+      "customer_name": "pp",
+      "customer_phone": "03123123",
+      "note": "Bảo hành chính hãng 2 tháng (đường chỉ may, chất vải) cho Áo HYFA FOG. Mã đơn: #5",
+      "start_date": "2026-11-09T10:26:50.170000",
+      "end_date": "2027-01-08T10:26:50.170000",
+      "status": "Còn hiệu lực"
+    },
+    {
+      "ref_idx": 4,
+      "order_ref": 25,
+      "user_email": "bedim@gmail.com",
+      "product_id_str": "HYFAFOG",
+      "serial_number": "PT-AO-QKWZUB",
+      "customer_name": "DimHuong",
+      "customer_phone": "012345",
+      "note": "Bảo hành chính hãng 2 tháng (đường chỉ may, chất vải) cho Áo HYFA FOG. Mã đơn: #27",
+      "start_date": "2026-11-09T10:26:50.183000",
+      "end_date": "2027-01-08T10:26:50.183000",
+      "status": "Còn hiệu lực"
+    },
+    {
+      "ref_idx": 5,
+      "order_ref": 30,
+      "user_email": "bedim@gmail.com",
+      "product_id_str": "HYFAFOG",
+      "serial_number": "PT-AO-FNJPYU",
+      "customer_name": "DimHuong",
+      "customer_phone": "012345",
+      "note": "Bảo hành chính hãng 2 tháng (đường chỉ may, chất vải) cho Áo HYFA FOG. Mã đơn: #1030",
+      "start_date": "2026-11-09T10:26:50.193000",
+      "end_date": "2027-01-08T10:26:50.193000",
+      "status": "Còn hiệu lực"
+    },
+    {
+      "ref_idx": 6,
+      "order_ref": 30,
+      "user_email": "bedim@gmail.com",
+      "product_id_str": "HYFAKIMETSU",
+      "serial_number": "PT-AO-A3EORR",
+      "customer_name": "DimHuong",
+      "customer_phone": "012345",
+      "note": "Bảo hành chính hãng 2 tháng (đường chỉ may, chất vải) cho Áo HYFA Kimetsu. Mã đơn: #1030",
+      "start_date": "2026-11-09T10:26:50.197000",
+      "end_date": "2027-01-08T10:26:50.197000",
+      "status": "Còn hiệu lực"
+    },
+    {
+      "ref_idx": 7,
+      "order_ref": 30,
+      "user_email": "bedim@gmail.com",
+      "product_id_str": "VAYYONEX",
+      "serial_number": "PT-QUAN-R1Y3I8",
+      "customer_name": "DimHuong",
+      "customer_phone": "012345",
+      "note": "Bảo hành chính hãng 2 tháng (đường chỉ may, thun lưng) cho Váy cầu lông Yonex TSI2846 - Hemlock chính hãng. Mã đơn: #1030",
+      "start_date": "2026-11-09T10:26:50.200000",
+      "end_date": "2027-01-08T10:26:50.200000",
+      "status": "Còn hiệu lực"
+    },
+    {
+      "ref_idx": 8,
+      "order_ref": 33,
+      "user_email": "bedim@gmail.com",
+      "product_id_str": "AONILONGHINHMEO",
+      "serial_number": "PT-AO-WCRDI8",
+      "customer_name": "DimHuong",
+      "customer_phone": "012345",
+      "note": "Bảo hành chính hãng 2 tháng (đường chỉ may, chất vải) cho Áo Nỉ Tay Dài Yonex Hình Mèo - Đen. Mã đơn: #1033",
+      "start_date": "2026-11-09T10:26:50.213000",
+      "end_date": "2027-01-08T10:26:50.213000",
+      "status": "Còn hiệu lực"
+    },
+    {
+      "ref_idx": 9,
+      "order_ref": 34,
+      "user_email": "vqphuc0310@gmail.com",
+      "product_id_str": "AONILONGHINHMEO",
+      "serial_number": "PT-AO-0YT1E3",
+      "customer_name": "1764_ Vương Quang Phúc",
+      "customer_phone": "012345",
+      "note": "Bảo hành chính hãng 2 tháng (đường chỉ may, chất vải) cho Áo Nỉ Tay Dài Yonex Hình Mèo - Đen. Mã đơn: #1034",
+      "start_date": "2026-11-09T10:26:50.223000",
+      "end_date": "2027-01-08T10:26:50.223000",
+      "status": "Đang xử lý"
+    },
+    {
+      "ref_idx": 10,
+      "order_ref": 35,
+      "user_email": "facebook_1697723044735238@dacs.local",
+      "product_id_str": "AONILONGHINHMEO",
+      "serial_number": "PT-AO-TX6VSL",
+      "customer_name": "Phúc Vương",
+      "customer_phone": "1321255",
+      "note": "Bảo hành chính hãng 2 tháng (đường chỉ may, chất vải) cho Áo Nỉ Tay Dài Yonex Hình Mèo - Đen. Mã đơn: #1035",
+      "start_date": "2026-11-09T10:26:50.237000",
+      "end_date": "2027-01-08T10:26:50.237000",
+      "status": "Còn hiệu lực"
+    },
+    {
+      "ref_idx": 11,
+      "order_ref": 36,
+      "user_email": "thucthuc@gmail.com",
+      "product_id_str": "AONILONGHINHMEO",
+      "serial_number": "PT-AO-0DSTFK",
+      "customer_name": "thuc",
+      "customer_phone": "12415151",
+      "note": "Bảo hành chính hãng 2 tháng (đường chỉ may, chất vải) cho Áo Nỉ Tay Dài Yonex Hình Mèo - Đen. Mã đơn: #1036",
+      "start_date": "2026-11-09T10:26:50.247000",
+      "end_date": "2027-01-08T10:26:50.247000",
+      "status": "Còn hiệu lực"
+    },
+    {
+      "ref_idx": 12,
+      "order_ref": 37,
+      "user_email": "bedim@gmail.com",
+      "product_id_str": "AONILONGHINHMEO",
+      "serial_number": "PT-AO-64H81K",
+      "customer_name": "DimHuong",
+      "customer_phone": "12415151",
+      "note": "Bảo hành chính hãng 2 tháng (đường chỉ may, chất vải) cho Áo Nỉ Tay Dài Yonex Hình Mèo - Đen. Mã đơn: #1037",
+      "start_date": "2026-11-09T10:26:50.273000",
+      "end_date": "2027-01-08T10:26:50.273000",
+      "status": "Còn hiệu lực"
+    },
+    {
+      "ref_idx": 13,
+      "order_ref": 38,
+      "user_email": "bedim@gmail.com",
+      "product_id_str": "AONILONGHINHMEO",
+      "serial_number": "PT-AO-1HQ6Y9",
+      "customer_name": "DimHuong",
+      "customer_phone": "012345",
+      "note": "Bảo hành chính hãng 2 tháng (đường chỉ may, chất vải) cho Áo Nỉ Tay Dài Yonex Hình Mèo - Đen. Mã đơn: #1038",
+      "start_date": "2026-11-09T10:26:50.303000",
+      "end_date": "2027-01-08T10:26:50.303000",
+      "status": "Còn hiệu lực"
+    },
+    {
+      "ref_idx": 14,
+      "order_ref": 39,
+      "user_email": "bedim@gmail.com",
+      "product_id_str": "AONILONGHINHMEO",
+      "serial_number": "PT-AO-CJ4O0U",
+      "customer_name": "DimHuong",
+      "customer_phone": "012345",
+      "note": "Bảo hành chính hãng 2 tháng (đường chỉ may, chất vải) cho Áo Nỉ Tay Dài Yonex Hình Mèo - Đen. Mã đơn: #1039",
+      "start_date": "2026-11-09T10:26:50.320000",
+      "end_date": "2027-01-08T10:26:50.320000",
+      "status": "Còn hiệu lực"
+    },
+    {
+      "ref_idx": 15,
+      "order_ref": 40,
+      "user_email": "bedim@gmail.com",
+      "product_id_str": "AONILONGHINHMEO",
+      "serial_number": "PT-AO-XLQM6G",
+      "customer_name": "DimHuong",
+      "customer_phone": "012345",
+      "note": "Bảo hành chính hãng 2 tháng (đường chỉ may, chất vải) cho Áo Nỉ Tay Dài Yonex Hình Mèo - Đen. Mã đơn: #1040",
+      "start_date": "2026-11-09T10:26:50.337000",
+      "end_date": "2027-01-08T10:26:50.337000",
+      "status": "Còn hiệu lực"
+    },
+    {
+      "ref_idx": 16,
+      "order_ref": 41,
+      "user_email": "bedim@gmail.com",
+      "product_id_str": "AONILONGHINHMEO",
+      "serial_number": "PT-AO-9ZTD4E",
+      "customer_name": "DimHuong",
+      "customer_phone": "12415151",
+      "note": "Bảo hành chính hãng 2 tháng (đường chỉ may, chất vải) cho Áo Nỉ Tay Dài Yonex Hình Mèo - Đen. Mã đơn: #1041",
+      "start_date": "2026-11-09T10:26:50.360000",
+      "end_date": "2027-01-08T10:26:50.360000",
+      "status": "Còn hiệu lực"
+    },
+    {
+      "ref_idx": 17,
+      "order_ref": 43,
+      "user_email": "bedim@gmail.com",
+      "product_id_str": "AONILONGHINHMEO",
+      "serial_number": "PT-AO-UVYMQA",
+      "customer_name": "DimHuong",
+      "customer_phone": "12415151",
+      "note": "Bảo hành chính hãng 2 tháng (đường chỉ may, chất vải) cho Áo Nỉ Tay Dài Yonex Hình Mèo - Đen. Mã đơn: #1043",
+      "start_date": "2026-11-09T10:26:50.383000",
+      "end_date": "2027-01-08T10:26:50.383000",
+      "status": "Còn hiệu lực"
+    },
+    {
+      "ref_idx": 18,
+      "order_ref": 46,
+      "user_email": "vqphuc0310@gmail.com",
+      "product_id_str": "AONILONGHINHMEO",
+      "serial_number": "PT-AO-R97SDE",
+      "customer_name": "1764_ Vương Quang Phúc",
+      "customer_phone": "12415151",
+      "note": "Bảo hành chính hãng 2 tháng (đường chỉ may, chất vải) cho Áo Nỉ Tay Dài Yonex Hình Mèo - Đen. Mã đơn: #2043",
+      "start_date": "2026-11-09T10:26:50.393000",
+      "end_date": "2027-01-08T10:26:50.393000",
+      "status": "Còn hiệu lực"
+    }
+  ],
+  "warranty_claims": [
+    {
+      "warranty_ref": 9,
+      "issue_description": "áo bị dãn  dù mới giặc 1 lần",
+      "image_evidence": "",
+      "status": "Đang kiểm tra",
+      "resolution_note": null,
+      "created_at": "2026-11-09T10:41:40.490000"
+    }
+  ],
+  "stringing_bookings": [],
+  "contacts": [
+    {
+      "full_name": "Dĩm",
+      "email": "bedim@gmail.com",
+      "phone": "0123231",
+      "message": "hơn 1 tuần  mà chưa nhận được hàng",
+      "reply_message": "dạ để mình liên hệ với bên giao hàng ạ",
+      "status": "Đã phản hồi",
+      "created_at": "2026-04-15T19:21:21.787000"
+    },
+    {
+      "full_name": "Dĩm",
+      "email": "bedim@gmail.com",
+      "phone": "0123231",
+      "message": "đặt 3 tuần chưa có hàng",
+      "reply_message": "dạ bên em liên hệ với bên vận chuyển ròi thông báo lại cho mình ạ",
+      "status": "Đã phản hồi",
+      "created_at": "2026-04-19T12:38:45.290000"
     }
   ]
 }

@@ -20,9 +20,13 @@ __pycache__/
 # Cơ sở dữ liệu (Database)
 *.sqlite3
 *.db
+!backend/dacs.db
+!backend/instance/dacs.db
 *.mdf
 *.ldf
 instance/
+!backend/instance/
+!backend/instance/dacs.db
 
 # Các file tạm và log
 *.log

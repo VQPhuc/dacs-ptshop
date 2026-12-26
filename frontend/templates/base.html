@@ -23,33 +23,85 @@
 <body class="bg-dark text-white">
 
 <!-- Header Top Bar -->
-<header class="top-header py-3">
+<header class="top-header py-2">
   <div class="container d-flex flex-wrap align-items-center justify-content-between gap-3">
-    <a href="{{ url_for('index') }}" class="d-flex align-items-center gap-3 logo-container text-decoration-none">
-      <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Logo" width="75" class="brand-logo">
+    <a href="{{ url_for('index') }}" class="d-flex align-items-center gap-2 logo-container text-decoration-none">
+      <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Logo" width="60" class="brand-logo">
       <div>
-        <h1 class="mb-0 brand-title text-uppercase m-0">PT Sports</h1>
-        <p class="brand-subtitle mb-0">Chính hãng & Đẳng cấp</p>
+        <h1 class="mb-0 brand-title text-uppercase m-0 fs-3">PT Sports</h1>
+        <p class="brand-subtitle mb-0" style="font-size: 0.72rem;">Chính hãng &amp; Đẳng cấp</p>
       </div>
     </a>
-    <div class="search-container flex-grow-1 position-relative" id="searchContainer" style="max-width: 400px;">
-      <form action="{{ url_for('product') }}" method="GET" class="input-group">
-        <input name="q" value="{{ q if q is defined else '' }}" id="searchInput" type="text" class="form-control rounded-pill-start border-end-0 shadow-none" placeholder="Tìm trang phục, vợt, giày...">
-        <button type="submit" class="btn btn-light input-group-text bg-white rounded-pill-end border-start-0 text-muted">
-          <i class="fas fa-search"></i>
-        </button>
-      </form>
-      <div id="searchResults" class="list-group position-absolute w-100 search-results shadow-lg mt-1" style="display: none; z-index: 1050;"></div>
-    </div>
-    <div class="header-actions d-flex align-items-center gap-3">
-      <a href="{{ url_for('wishlist_page') }}" id="wishlistIcon" class="btn btn-dark text-white rounded-circle position-relative cart-btn" title="Danh sách yêu thích">
-        <i class="fas fa-heart text-danger"></i>
-        <span id="wishlistCount" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-dark">0</span>
-      </a>
-      <a href="#" id="cartIcon" class="btn btn-dark text-white rounded-circle position-relative cart-btn" title="Giỏ hàng">
-        <i class="fas fa-shopping-cart"></i>
-        <span id="cartCount" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-dark">0</span>
-      </a>
+
+    <!-- Thanh tìm kiếm sát bên phải + Cụm Action Icons (Yêu thích, Tài khoản, Giỏ hàng) -->
+    <div class="d-flex flex-wrap align-items-center gap-3 ms-lg-auto flex-grow-1 justify-content-end">
+      <div class="search-container flex-grow-1 position-relative" id="searchContainer" style="max-width: 380px;">
+        <form action="{{ url_for('product') }}" method="GET" class="input-group input-group-sm">
+          <input name="q" value="{{ q if q is defined else '' }}" id="searchInput" type="text" class="form-control rounded-pill-start border-end-0 shadow-none py-2 px-3" placeholder="Tìm sản phẩm...">
+          <button type="submit" class="btn btn-light input-group-text bg-white rounded-pill-end border-start-0 text-danger px-3">
+            <i class="fas fa-search"></i>
+          </button>
+        </form>
+        <div id="searchResults" class="list-group position-absolute w-100 search-results shadow-lg mt-1" style="display: none; z-index: 1050;"></div>
+      </div>
+
+      <div class="header-actions d-flex align-items-center gap-2">
+        <!-- Yêu thích -->
+        <a href="{{ url_for('wishlist_page') }}" id="wishlistIcon" class="header-action-item" title="Danh sách yêu thích">
+          <div class="header-action-circle">
+            <i class="fas fa-heart text-danger"></i>
+            <span id="wishlistCount" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-dark" style="font-size: 9px;">0</span>
+          </div>
+          <span class="header-action-label">Yêu thích</span>
+        </a>
+
+        <!-- Tài khoản (Thu nhỏ để lên hàng trên) -->
+        <div class="dropdown">
+          <a href="#" class="header-action-item dropdown-toggle text-decoration-none" data-bs-toggle="dropdown" aria-expanded="false" title="Tài khoản">
+            <div class="header-action-circle">
+              <i class="fas fa-user {% if user_name or session.get('user_name') %}text-info{% else %}text-light{% endif %}"></i>
+            </div>
+            <span class="header-action-label text-truncate" style="max-width: 72px;">
+              {{ (user_name or session.get('user_name')) if (user_name or session.get('user_name')) else 'Tài khoản' }}
+            </span>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg mt-2" style="z-index: 1090;">
+            {% if user_name or session.get('user_name') %}
+              {% if user_role == 'admin' or session.get('user_role') == 'admin' %}
+              <li><a class="dropdown-item" href="{{ url_for('admin_dashboard') }}"><i class="fas fa-boxes me-2 text-warning"></i>Quản lý Sản Phẩm</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('admin_combos') }}"><i class="fas fa-layer-group me-2 text-warning"></i>Quản lý Combo</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('admin_inventory') }}"><i class="fas fa-warehouse me-2 text-warning"></i>Quản lý Tồn Kho</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('admin_categories') }}"><i class="fas fa-tags me-2 text-primary"></i>Quản lý Danh Mục</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('admin_brands') }}"><i class="fas fa-copyright me-2 text-info"></i>Quản lý Thương Hiệu</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('admin_orders') }}"><i class="fas fa-clipboard-list me-2 text-success"></i>Quản lý Đơn Hàng</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('admin_users') }}"><i class="fas fa-users me-2 text-secondary"></i>Quản lý Người Dùng</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('admin_vouchers') }}"><i class="fas fa-ticket-alt me-2 text-danger"></i>Quản lý Khuyến Mãi</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('admin_ranking') }}"><i class="fas fa-chart-line me-2 text-warning"></i>Xếp Hạng &amp; Thống Kê</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('admin_returns') }}"><i class="fas fa-undo-alt me-2 text-danger"></i>Quản lý Đổi Trả</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('admin_warranties') }}"><i class="fas fa-shield-alt me-2 text-success"></i>Quản lý Bảo Hành</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('admin_stringing') }}"><i class="fas fa-tools me-2 text-info"></i>Quản lý Căng Vợt</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('admin_contacts') }}"><i class="fas fa-envelope-open-text me-2 text-info"></i>Hộp Thư Phản Hồi</a></li>
+              <li><hr class="dropdown-divider"></li>
+              {% endif %}
+              <li><a class="dropdown-item" href="{{ url_for('stringing_history') }}"><i class="fas fa-history me-2 text-primary"></i>Lịch sử Căng Vợt</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('my_account') }}"><i class="fas fa-user-cog me-2 text-info"></i>Quản lý Tài khoản</a></li>
+              <li><a class="dropdown-item text-danger" href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt me-2"></i>Đăng xuất</a></li>
+            {% else %}
+              <li><a class="dropdown-item fw-semibold" href="{{ url_for('login') }}"><i class="fas fa-sign-in-alt me-2 text-primary"></i>Đăng nhập</a></li>
+              <li><a class="dropdown-item fw-semibold" href="{{ url_for('register') }}"><i class="fas fa-user-plus me-2 text-success"></i>Đăng ký</a></li>
+            {% endif %}
+          </ul>
+        </div>
+
+        <!-- Giỏ hàng -->
+        <a href="#" id="cartIcon" class="header-action-item" title="Giỏ hàng">
+          <div class="header-action-circle">
+            <i class="fas fa-shopping-cart text-light"></i>
+            <span id="cartCount" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-dark" style="font-size: 9px;">0</span>
+          </div>
+          <span class="header-action-label">Giỏ hàng</span>
+        </a>
+      </div>
     </div>
   </div>
 </header>
@@ -61,50 +113,104 @@
       <i class="fas fa-bars fs-4"></i>
     </button>
     <div class="collapse navbar-collapse" id="navbarNav">
-      <ul class="navbar-nav me-auto fw-bold text-uppercase fs-6">
+      <ul class="navbar-nav mx-auto fw-bold text-uppercase" style="font-size: 0.88rem;">
         <li class="nav-item"><a class="nav-link px-3 py-3" href="{{ url_for('index') }}"><i class="fas fa-home me-1"></i> Trang chủ</a></li>
-        <li class="nav-item"><a class="nav-link px-3 py-3" href="{{ url_for('product') }}"><i class="fas fa-box me-1"></i> Sản Phẩm</a></li>
-        <li class="nav-item"><a class="nav-link px-3 py-3 text-warning" href="{{ url_for('combos') }}"><i class="fas fa-layer-group me-1"></i> Combo</a></li>
+
+        <!-- MEGA MENU SẢN PHẨM (Hover hiện Mega Menu, Click mở trang Sản Phẩm) -->
+        <li class="nav-item dropdown mega-dropdown">
+          <a class="nav-link px-3 py-3 dropdown-toggle" href="{{ url_for('product') }}" id="megaProductMenu">
+            <i class="fas fa-box me-1"></i> Sản Phẩm
+          </a>
+          <div class="dropdown-menu mega-menu shadow-lg border-0 p-4 mt-0" aria-labelledby="megaProductMenu">
+            <div class="row g-4">
+              <!-- Cột 1: Vợt Cầu Lông -->
+              <div class="col-6 col-md-4 col-lg">
+                <a href="{{ url_for('product', category='Vợt') }}" class="mega-col-title">Vợt Cầu Lông</a>
+                {% for b in nav_brands[:5] %}
+                <a href="{{ url_for('product', category='Vợt', brand=b.Name) }}" class="mega-link">Vợt cầu lông {{ b.Name }}</a>
+                {% endfor %}
+                <a href="{{ url_for('product', category='Vợt', racket_balance='Nặng đầu') }}" class="mega-link">Vợt Thiên Công (Nặng đầu)</a>
+                <a href="{{ url_for('product', category='Vợt', racket_balance='Cân bằng') }}" class="mega-link">Vợt Công Thủ Toàn Diện</a>
+                <a href="{{ url_for('product', category='Vợt', racket_balance='Nhẹ đầu') }}" class="mega-link">Vợt Phản Tạt (Nhẹ đầu)</a>
+                <a href="{{ url_for('product', category='Vợt') }}" class="mega-link fw-bold text-danger mt-1">Xem thêm &rarr;</a>
+              </div>
+
+              <!-- Cột 2: Giày Cầu Lông -->
+              <div class="col-6 col-md-4 col-lg">
+                <a href="{{ url_for('product', category='Giày cầu lông') }}" class="mega-col-title">Giày Cầu Lông</a>
+                {% for b in nav_brands[:5] %}
+                <a href="{{ url_for('product', category='Giày cầu lông', brand=b.Name) }}" class="mega-link">Giày cầu lông {{ b.Name }}</a>
+                {% endfor %}
+                <a href="{{ url_for('product', category='Giày cầu lông', gender='Nam') }}" class="mega-link">Giày cầu lông Nam</a>
+                <a href="{{ url_for('product', category='Giày cầu lông', gender='Nữ') }}" class="mega-link">Giày cầu lông Nữ</a>
+                <a href="{{ url_for('product', category='Giày cầu lông') }}" class="mega-link fw-bold text-danger mt-1">Xem thêm &rarr;</a>
+              </div>
+
+              <!-- Cột 3: Áo Cầu Lông -->
+              <div class="col-6 col-md-4 col-lg">
+                <a href="{{ url_for('product', category='Áo') }}" class="mega-col-title">Áo Cầu Lông</a>
+                <a href="{{ url_for('product', category='Áo', brand='Yonex') }}" class="mega-link">Áo cầu lông Yonex</a>
+                <a href="{{ url_for('product', category='Áo', brand='Kamito') }}" class="mega-link">Áo cầu lông Kamito</a>
+                <a href="{{ url_for('product', category='Áo', brand='Lining') }}" class="mega-link">Áo cầu lông Lining</a>
+                <a href="{{ url_for('product', category='Áo', gender='Nam') }}" class="mega-link">Áo thể thao Nam</a>
+                <a href="{{ url_for('product', category='Áo', gender='Nữ') }}" class="mega-link">Áo thể thao Nữ</a>
+                <a href="{{ url_for('product', category='Áo') }}" class="mega-link fw-bold text-danger mt-1">Xem thêm &rarr;</a>
+              </div>
+
+              <!-- Cột 4: Quần & Váy Cầu Lông -->
+              <div class="col-6 col-md-6 col-lg">
+                <a href="{{ url_for('product', category='Quần') }}" class="mega-col-title">Quần &amp; Váy</a>
+                <a href="{{ url_for('product', category='Quần', brand='Yonex') }}" class="mega-link">Quần cầu lông Yonex</a>
+                <a href="{{ url_for('product', category='Quần', brand='Kamito') }}" class="mega-link">Quần cầu lông Kamito</a>
+                <a href="{{ url_for('product', category='Quần', brand='Hundred') }}" class="mega-link">Quần cầu lông Hundred</a>
+                <a href="{{ url_for('product', category='Quần', gender='Nam') }}" class="mega-link">Quần cầu lông Nam</a>
+                <a href="{{ url_for('product', category='Quần', gender='Nữ') }}" class="mega-link">Quần cầu lông Nữ</a>
+                <a href="{{ url_for('product', category='Quần', q='váy') }}" class="mega-link">Váy cầu lông Nữ</a>
+                <a href="{{ url_for('product', category='Quần') }}" class="mega-link fw-bold text-danger mt-1">Xem thêm &rarr;</a>
+              </div>
+
+              <!-- Cột 5: Phụ Kiện & Balo -->
+              <div class="col-6 col-md-6 col-lg">
+                <a href="{{ url_for('product', category='Phụ kiện') }}" class="mega-col-title">Phụ Kiện &amp; Balo</a>
+                <a href="{{ url_for('product', category='Phụ kiện', q='quấn cán') }}" class="mega-link">Quấn cán vợt cầu lông</a>
+                <a href="{{ url_for('product', category='Phụ kiện', q='vớ') }}" class="mega-link">Vớ / Tất cầu lông</a>
+                <a href="{{ url_for('product', category='Balo') }}" class="mega-link">Balo &amp; Túi đựng vợt</a>
+                <a href="{{ url_for('product', category='Phụ kiện') }}" class="mega-link fw-bold text-danger mt-1">Xem thêm &rarr;</a>
+              </div>
+            </div>
+
+            <!-- 2 MỤC LỚN BÊN TRONG SẢN PHẨM: COMBO & FLASH SALE -->
+            <div class="row g-3 mt-3 pt-3 border-top">
+              <div class="col-md-6">
+                <a href="{{ url_for('combos') }}" class="mega-feature-card d-flex align-items-center justify-content-between p-3 rounded-3 bg-dark text-white border border-warning">
+                  <div>
+                    <span class="badge bg-warning text-dark fw-bold mb-1">TIẾT KIỆM ĐẾN 15%</span>
+                    <h6 class="fw-bolder text-uppercase mb-0 text-warning"><i class="fas fa-layer-group me-2"></i>Combo Sản Phẩm Trọn Bộ</h6>
+                    <small class="text-light opacity-75">Mua Vợt kèm Giày &amp; Phụ kiện chính hãng siêu hời</small>
+                  </div>
+                  <i class="fas fa-arrow-circle-right fs-3 text-warning"></i>
+                </a>
+              </div>
+              <div class="col-md-6">
+                <a href="{{ url_for('sale') }}" class="mega-feature-card d-flex align-items-center justify-content-between p-3 rounded-3 bg-danger text-white shadow-sm">
+                  <div>
+                    <span class="badge bg-warning text-dark fw-bold mb-1">GIỜ VÀNG GIÁ SỐC</span>
+                    <h6 class="fw-bolder text-uppercase mb-0"><i class="fas fa-bolt text-warning me-2"></i>Flash Sale — Giảm Giá Cực Sốc</h6>
+                    <small class="text-white opacity-90">Săn ngay các siêu phẩm cầu lông đang khuyến mãi</small>
+                  </div>
+                  <i class="fas fa-arrow-circle-right fs-3 text-white"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+        </li>
+
         <li class="nav-item"><a class="nav-link px-3 py-3 text-info" href="{{ url_for('ai_advisor') }}"><i class="fas fa-wand-magic-sparkles me-1"></i> AI Chọn Vợt</a></li>
-        <li class="nav-item"><a class="nav-link px-3 py-3 text-warning sale-link" href="{{ url_for('sale') }}"><i class="fas fa-bolt me-1"></i> Flash Sale</a></li>
-        <li class="nav-item"><a class="nav-link px-3 py-3 text-info" href="{{ url_for('lucky_wheel') }}"><i class="fas fa-dharmachakra me-1"></i> Vòng Quay</a></li>
+        <li class="nav-item"><a class="nav-link px-3 py-3" href="{{ url_for('stringing_booking') }}"><i class="fas fa-tools me-1 text-info"></i> Căng Vợt</a></li>
+        <li class="nav-item"><a class="nav-link px-3 py-3 text-warning" href="{{ url_for('lucky_wheel') }}"><i class="fas fa-dharmachakra me-1"></i> Vòng Quay</a></li>
+        <li class="nav-item"><a class="nav-link px-3 py-3" href="{{ url_for('warranty_lookup') }}"><i class="fas fa-shield-alt me-1 text-success"></i> Bảo Hành</a></li>
         <li class="nav-item"><a class="nav-link px-3 py-3" href="{{ url_for('about') }}"><i class="fas fa-info-circle me-1"></i> Giới thiệu</a></li>
         <li class="nav-item"><a class="nav-link px-3 py-3" href="{{ url_for('contact') }}"><i class="fas fa-envelope me-1"></i> Liên hệ</a></li>
-        <li class="nav-item"><a class="nav-link px-3 py-3" href="{{ url_for('warranty_lookup') }}"><i class="fas fa-shield-alt me-1 text-success"></i> Bảo Hành</a></li>
-        <li class="nav-item"><a class="nav-link px-3 py-3" href="{{ url_for('stringing_booking') }}"><i class="fas fa-tools me-1 text-info"></i> Căng Vợt</a></li>
-      </ul>
-      <ul class="navbar-nav fw-semibold align-items-center">
-        {% if user_name or session.get('user_name') %}
-        <li class="nav-item dropdown">
-          <a class="nav-link dropdown-toggle text-white d-flex align-items-center gap-2" href="#" role="button" data-bs-toggle="dropdown">
-            <i class="fas fa-user-circle fs-4 text-primary"></i> <span class="d-none d-lg-inline">{{ user_name or session.get('user_name') }}</span>
-          </a>
-          <ul class="dropdown-menu dropdown-menu-end border-0 shadow mt-2">
-            {% if user_role == 'admin' or session.get('user_role') == 'admin' %}
-            <li><a class="dropdown-item" href="{{ url_for('admin_dashboard') }}"><i class="fas fa-boxes me-2 text-warning"></i>Quản lý Sản Phẩm</a></li>
-            <li><a class="dropdown-item" href="{{ url_for('admin_combos') }}"><i class="fas fa-layer-group me-2 text-warning"></i>Quản lý Combo</a></li>
-            <li><a class="dropdown-item" href="{{ url_for('admin_inventory') }}"><i class="fas fa-warehouse me-2 text-warning"></i>Quản lý Tồn Kho</a></li>
-            <li><a class="dropdown-item" href="{{ url_for('admin_categories') }}"><i class="fas fa-tags me-2 text-primary"></i>Quản lý Danh Mục</a></li>
-            <li><a class="dropdown-item" href="{{ url_for('admin_brands') }}"><i class="fas fa-copyright me-2 text-info"></i>Quản lý Thương Hiệu</a></li>
-            <li><a class="dropdown-item" href="{{ url_for('admin_orders') }}"><i class="fas fa-clipboard-list me-2 text-success"></i>Quản lý Đơn Hàng</a></li>
-            <li><a class="dropdown-item" href="{{ url_for('admin_users') }}"><i class="fas fa-users me-2 text-secondary"></i>Quản lý Người Dùng</a></li>
-            <li><a class="dropdown-item" href="{{ url_for('admin_vouchers') }}"><i class="fas fa-ticket-alt me-2 text-danger"></i>Quản lý Khuyến Mãi</a></li>
-            <li><a class="dropdown-item" href="{{ url_for('admin_ranking') }}"><i class="fas fa-chart-line me-2 text-warning"></i>Xếp Hạng & Thống Kê</a></li>
-            <li><a class="dropdown-item" href="{{ url_for('admin_returns') }}"><i class="fas fa-undo-alt me-2 text-danger"></i>Quản lý Đổi Trả</a></li>
-            <li><a class="dropdown-item" href="{{ url_for('admin_warranties') }}"><i class="fas fa-shield-alt me-2 text-success"></i>Quản lý Bảo Hành</a></li>
-            <li><a class="dropdown-item" href="{{ url_for('admin_stringing') }}"><i class="fas fa-tools me-2 text-info"></i>Quản lý Căng Vợt</a></li>
-            <li><a class="dropdown-item" href="{{ url_for('admin_contacts') }}"><i class="fas fa-envelope-open-text me-2 text-info"></i>Hộp Thư Phản Hồi</a></li>
-            <li><hr class="dropdown-divider"></li>
-            {% endif %}
-            <li><a class="dropdown-item" href="{{ url_for('stringing_history') }}"><i class="fas fa-history me-2 text-primary"></i>Lịch sử Căng Vợt</a></li>
-            <li><a class="dropdown-item" href="{{ url_for('my_account') }}"><i class="fas fa-user-cog me-2 text-info"></i>Quản lý Tài khoản</a></li>
-            <li><a class="dropdown-item text-danger" href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt me-2"></i>Đăng xuất</a></li>
-          </ul>
-        </li>
-        {% else %}
-        <li class="nav-item"><a class="nav-link" href="{{ url_for('login') }}"><i class="fas fa-sign-in-alt me-1"></i> Đăng nhập</a></li>
-        <li class="nav-item ms-2 d-none d-lg-block"><a class="btn btn-primary rounded-pill fw-bold px-3 py-1" href="{{ url_for('register') }}">Đăng ký</a></li>
-        {% endif %}
       </ul>
     </div>
   </div>

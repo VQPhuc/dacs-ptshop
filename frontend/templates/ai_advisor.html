@@ -189,33 +189,33 @@
             <span class="badge bg-info text-dark fw-bold text-uppercase mb-2 px-3 py-1 rounded-pill">
               <i class="fas fa-check-circle me-1"></i>Kết Quả Phân Tích Chuyên Sâu
             </span>
-            <h3 class="fw-bolder text-uppercase mb-3">Thông Số Vợt Lý Tưởng Dành Cho Bạn</h3>
-            <p class="text-light opacity-90 mb-0" id="aiSummaryAdvice" style="line-height: 1.7;"></p>
+            <h3 class="fw-bolder text-uppercase mb-3" style="color: #ffffff !important;">Thông Số Vợt Lý Tưởng Dành Cho Bạn</h3>
+            <p class="mb-0" id="aiSummaryAdvice" style="line-height: 1.7; color: #e2e8f0 !important;"></p>
           </div>
           <div class="col-lg-6">
             <div class="row g-3">
               <div class="col-6">
-                <div class="p-3 rounded-3 bg-white bg-opacity-10 border border-secondary">
+                <div class="p-3 rounded-3 border border-secondary" style="background: rgba(255,255,255,0.08);">
                   <small class="text-info text-uppercase fw-bold d-block">Trọng Lượng</small>
-                  <div class="fs-5 fw-bolder mt-1" id="idealWeight">--</div>
+                  <div class="fs-5 fw-bolder mt-1" id="idealWeight" style="color: #ffffff !important;">--</div>
                 </div>
               </div>
               <div class="col-6">
-                <div class="p-3 rounded-3 bg-white bg-opacity-10 border border-secondary">
+                <div class="p-3 rounded-3 border border-secondary" style="background: rgba(255,255,255,0.08);">
                   <small class="text-info text-uppercase fw-bold d-block">Điểm Cân Bằng</small>
-                  <div class="fs-5 fw-bolder mt-1" id="idealBalance">--</div>
+                  <div class="fs-5 fw-bolder mt-1" id="idealBalance" style="color: #ffffff !important;">--</div>
                 </div>
               </div>
               <div class="col-6">
-                <div class="p-3 rounded-3 bg-white bg-opacity-10 border border-secondary">
+                <div class="p-3 rounded-3 border border-secondary" style="background: rgba(255,255,255,0.08);">
                   <small class="text-info text-uppercase fw-bold d-block">Độ Cứng Đũa</small>
-                  <div class="fs-5 fw-bolder mt-1" id="idealStiffness">--</div>
+                  <div class="fs-5 fw-bolder mt-1" id="idealStiffness" style="color: #ffffff !important;">--</div>
                 </div>
               </div>
               <div class="col-6">
-                <div class="p-3 rounded-3 bg-white bg-opacity-10 border border-secondary">
+                <div class="p-3 rounded-3 border border-secondary" style="background: rgba(255,255,255,0.08);">
                   <small class="text-info text-uppercase fw-bold d-block">Mức Căng Gợi Ý</small>
-                  <div class="fs-6 fw-bolder mt-1" id="idealTension">--</div>
+                  <div class="fs-6 fw-bolder mt-1" id="idealTension" style="color: #ffffff !important;">--</div>
                 </div>
               </div>
             </div>
@@ -225,7 +225,7 @@
     </div>
 
     <!-- Top 3 Cây vợt đề xuất -->
-    <h4 class="fw-bolder text-uppercase mb-4 text-dark">
+    <h4 class="fw-bolder text-uppercase mb-4" style="color: #ffffff !important;">
       <i class="fas fa-award text-warning me-2"></i>Top Cây Vợt Phù Hợp Nhất Với Bạn
     </h4>
     <div class="row g-4" id="aiRecommendationsGrid">
@@ -324,7 +324,9 @@ document.addEventListener('DOMContentLoaded', function() {
                   </div>
 
                   <div class="d-flex gap-2 mt-auto">
-                    <a href="/detail/${item.id}" class="btn btn-outline-dark fw-bold flex-grow-1 py-2 text-uppercase btn-sm">Chi Tiết</a>
+                    <a href="/detail/${item.id}" class="btn btn-dark fw-bold flex-grow-1 py-2 text-uppercase btn-sm" style="color: #ffffff !important;">
+                      <i class="fas fa-eye me-1"></i>Chi Tiết
+                    </a>
                     <button type="button" class="btn btn-primary fw-bold flex-grow-1 py-2 text-uppercase btn-sm btn-ai-add-cart" data-pid="${item.product_id}">
                       <i class="fas fa-cart-plus me-1"></i>Thêm Giỏ
                     </button>

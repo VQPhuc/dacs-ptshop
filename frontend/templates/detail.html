@@ -154,6 +154,91 @@
   </div>
 </div>
 
+<!-- Cross-sell Recommendation: Gợi ý Giày & Phụ kiện đi kèm -->
+{% if cross_sell_products and cross_sell_products|length > 0 %}
+<div class="container my-5 pb-2">
+  <div class="p-4 rounded-4 bg-light border border-info-subtle shadow-sm">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 border-bottom border-info-subtle pb-3 gap-2">
+      <div>
+        <span class="badge bg-info text-dark fw-bold text-uppercase mb-1 px-3 py-1 rounded-pill">
+          <i class="fas fa-magic me-1"></i>Gợi Ý Phối Bộ Chuẩn Chuyên Gia
+        </span>
+        <h3 class="mb-0 fw-bolder text-uppercase text-dark">
+          <i class="fas fa-shoe-prints text-primary me-2"></i>Giày &amp; Phụ Kiện Phù Hợp Đi Kèm
+        </h3>
+      </div>
+      <span class="small text-muted fw-semibold">Được chọn lọc tương thích với {{ product.name }}</span>
+    </div>
+
+    <div class="row g-4">
+      {% for cs in cross_sell_products %}
+      <div class="col-6 col-md-3">
+        <div class="card h-100 border-0 shadow-sm rounded-3 product-card overflow-hidden bg-white">
+          <div class="position-relative bg-white p-3 text-center" style="height: 200px;">
+            <span class="badge bg-dark text-white position-absolute top-0 start-0 m-2 small">{{ cs.category }}</span>
+            {% if cs.brand %}
+            <span class="badge bg-light text-primary border border-primary-subtle position-absolute top-0 end-0 m-2 small">{{ cs.brand }}</span>
+            {% endif %}
+            <a href="{{ url_for('detail', product_id=cs.id) }}">
+              <img src="{{ url_for('static', filename='img/' + cs.image) }}" class="img-fluid h-100 hover-scale-img" alt="{{ cs.name }}" style="object-fit: contain;">
+            </a>
+          </div>
+          <div class="card-body p-3 d-flex flex-column">
+            <h6 class="card-title fw-bold text-dark text-truncate mb-1" title="{{ cs.name }}">
+              <a href="{{ url_for('detail', product_id=cs.id) }}" class="text-dark text-decoration-none">{{ cs.name }}</a>
+            </h6>
+            <div class="fw-bolder text-danger mb-2">{{ cs.price }}</div>
+            <div class="p-2 rounded bg-info-subtle text-dark small mb-3 flex-grow-1" style="font-size: 12px;">
+              <i class="fas fa-check-circle text-primary me-1"></i>{{ cs.cross_sell_reason }}
+            </div>
+            <div class="d-flex gap-2 mt-auto">
+              <a href="{{ url_for('detail', product_id=cs.id) }}" class="btn btn-outline-dark btn-sm fw-bold flex-grow-1">Xem</a>
+              <button type="button" class="btn btn-primary btn-sm fw-bold flex-grow-1 btn-cross-add" data-pid="{{ cs.ProductID }}">
+                <i class="fas fa-cart-plus me-1"></i>Mua Kèm
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  document.querySelectorAll('.btn-cross-add').forEach(btn => {
+    btn.addEventListener('click', async function() {
+      const pid = this.getAttribute('data-pid');
+      const orig = this.innerHTML;
+      this.disabled = true;
+      this.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+      try {
+        const res = await fetch('/cart/api/add', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ product_id: parseInt(pid), quantity: 1, size: '', color: '' })
+        });
+        const d = await res.json();
+        if (d.success) {
+          this.classList.replace('btn-primary', 'btn-success');
+          this.innerHTML = '<i class="fas fa-check me-1"></i>Đã Thêm';
+          if (typeof fetchCart === 'function') fetchCart();
+          else if (typeof loadCart === 'function') loadCart();
+        } else {
+          alert(d.error || d.message || 'Không thể thêm vào giỏ.');
+          this.innerHTML = orig;
+        }
+      } catch (e) {
+        this.innerHTML = orig;
+      }
+      setTimeout(() => { this.disabled = false; }, 1000);
+    });
+  });
+});
+</script>
+{% endif %}
+
 <!-- Related Products -->
 {% if products and products|length > 0 %}
 <div class="container my-5 pb-2">

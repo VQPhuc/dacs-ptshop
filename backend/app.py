@@ -835,6 +835,15 @@ def render_with_user(template_name, **kwargs):
     user_role = session.get('user_role')
     return render_template(template_name, user_name=user_name, user_role=user_role, **kwargs)
 
+@app.context_processor
+def inject_nav_data():
+    try:
+        cats = Category.query.all()
+        brands = Brand.query.all()
+    except Exception:
+        cats, brands = [], []
+    return dict(nav_categories=cats, nav_brands=brands)
+
 def admin_required(f):
     @wraps(f)
     def decorated_function(*args, **kwargs):
@@ -1330,6 +1339,10 @@ def cosine_similarity(v1, v2):
 
 def build_product_semantic_text(p):
     specs = []
+    if p.Colors:
+        specs.append(f"Màu sắc: {p.Colors}")
+    if p.Sizes:
+        specs.append(f"Kích cỡ: {p.Sizes}")
     if p.RacketWeight:
         specs.append(f"Trọng lượng {p.RacketWeight}")
     if p.RacketBalance:
@@ -1341,16 +1354,107 @@ def build_product_semantic_text(p):
     specs_str = ", ".join(specs)
     return f"Tên: {p.Name}. Danh mục: {p.Category}. Thương hiệu: {p.Brand or 'Chính hãng'}. Giới tính: {p.Gender or 'Cả 2'}. {specs_str}. Mô tả: {p.Desc or ''}"
 
+def extract_query_constraints(q_norm):
+    """Nhận diện danh mục & màu sắc tường minh trong câu tìm kiếm tự nhiên."""
+    tokens = q_norm.split()
+    cat_keywords = {
+        'ao': ['ao'],
+        'quan': ['quan'],
+        'vay': ['vay'],
+        'giay': ['giay'],
+        'vot': ['vot'],
+        'balo': ['balo', 'tui'],
+        'phu kien': ['vo', 'tat', 'quan can', 'cuoc', 'cau']
+    }
+    matched_cat = None
+    for cat_key, kws in cat_keywords.items():
+        if any(kw in tokens for kw in kws) or (cat_key == 'phu kien' and any(kw in q_norm for kw in kws)):
+            matched_cat = cat_key
+            break
+
+    color_map = {
+        'trang': ['trang', 'white'],
+        'den': ['den', 'black'],
+        'do': ['do', 'red'],
+        'xanh': ['xanh', 'blue', 'green', 'navy'],
+        'vang': ['vang', 'yellow', 'gold'],
+        'xam': ['xam', 'gray', 'grey'],
+        'tim': ['tim', 'purple'],
+        'hong': ['hong', 'pink']
+    }
+    matched_colors = []
+    for c_key, c_syns in color_map.items():
+        if any(cs in tokens for cs in c_syns):
+            matched_colors.append((c_key, c_syns))
+
+    return matched_cat, matched_colors
+
+def product_matches_color(p, color_syns):
+    import re
+    searchable = remove_vietnamese_tones(
+        f"{p.Name or ''} {p.Colors or ''} {p.Image or ''}".lower()
+    )
+    tokens = set(re.findall(r'[a-z0-9]+', searchable))
+    return any(cs in tokens for cs in color_syns)
+
 def semantic_search_products(query_text, all_prods):
     """
+    Hybrid Semantic Search: Kết hợp Gemini Embedding + Attribute-Aware Ranking (Danh mục & Màu sắc)
     Trả về (matched_ids_ordered, score_dict, search_mode)
     """
     q_norm = remove_vietnamese_tones(query_text.lower()).strip()
+    matched_cat, matched_colors = extract_query_constraints(q_norm)
     score_dict = {}
 
-    # 1. Thử dùng Gemini Embedding Vector Search
+    # Lọc ứng viên theo danh mục nếu người dùng chỉ rõ danh mục (VD: "áo", "quần", "giày", "vợt")
+    candidate_prods = all_prods
+    if matched_cat:
+        cat_filtered = []
+        for p in all_prods:
+            p_cat_norm = remove_vietnamese_tones((p.Category or '').lower())
+            p_name_norm = remove_vietnamese_tones((p.Name or '').lower())
+            if matched_cat == 'vot' and 'vot' in p_cat_norm:
+                cat_filtered.append(p)
+            elif matched_cat == 'ao' and ('ao' in p_cat_norm or p_name_norm.startswith('ao ')):
+                cat_filtered.append(p)
+            elif matched_cat == 'quan' and ('quan' in p_cat_norm or 'quan ' in p_name_norm):
+                cat_filtered.append(p)
+            elif matched_cat == 'vay' and ('vay' in p_cat_norm or 'vay ' in p_name_norm):
+                cat_filtered.append(p)
+            elif matched_cat == 'giay' and 'giay' in p_cat_norm:
+                cat_filtered.append(p)
+            elif matched_cat == 'balo' and ('balo' in p_cat_norm or 'tui' in p_name_norm):
+                cat_filtered.append(p)
+            elif matched_cat == 'phu kien' and 'phu kien' in p_cat_norm:
+                cat_filtered.append(p)
+        if cat_filtered:
+            candidate_prods = cat_filtered
+
+    # Nếu người dùng chỉ rõ tiểu mục cụ thể trong phụ kiện / trang phục (vớ, tất, quấn cán, cước, váy)
+    sub_tokens = q_norm.split()
+    sub_filtered = None
+    if 'vo' in sub_tokens or 'tat' in sub_tokens:
+        sub_filtered = [p for p in candidate_prods if any(k in remove_vietnamese_tones((p.Name or '').lower()).split() for k in ['vo', 'tat', 'sock', 'socks'])]
+    elif 'quan can' in q_norm or 'lot can' in q_norm:
+        sub_filtered = [p for p in candidate_prods if any(k in remove_vietnamese_tones((p.Name or '').lower()) for k in ['quan can', 'lot can', 'quan lot can'])]
+    elif 'cuoc' in sub_tokens:
+        sub_filtered = [p for p in candidate_prods if 'cuoc' in remove_vietnamese_tones((p.Name or '').lower())]
+
+    if sub_filtered:
+        candidate_prods = sub_filtered
+
+    # Nếu người dùng chỉ rõ màu sắc (VD: "áo màu trắng"), ưu tiên/lọc các sản phẩm có màu đó
+    if matched_colors:
+        color_filtered = [
+            p for p in candidate_prods
+            if any(product_matches_color(p, c_syns) for _, c_syns in matched_colors)
+        ]
+        if color_filtered:
+            candidate_prods = color_filtered
+
+    # 1. Thử dùng Gemini Embedding Vector Search trên tập ứng viên
     api_key = os.getenv('GEMINI_API_KEY')
-    if api_key and all_prods:
+    if api_key and candidate_prods:
         try:
             import google.generativeai as genai
             genai.configure(api_key=api_key)
@@ -1359,7 +1463,7 @@ def semantic_search_products(query_text, all_prods):
             # Embed các sản phẩm chưa có hoặc đã đổi text
             texts_to_embed = []
             prods_to_embed = []
-            for p in all_prods:
+            for p in candidate_prods:
                 sem_text = build_product_semantic_text(p)
                 cached = PRODUCT_EMBEDDING_CACHE.get(p.ProductID)
                 if not cached or cached[0] != sem_text:
@@ -1381,25 +1485,28 @@ def semantic_search_products(query_text, all_prods):
             q_vec = q_res.get('embedding', [])
 
             if q_vec:
-                for p in all_prods:
+                for p in candidate_prods:
                     cached = PRODUCT_EMBEDDING_CACHE.get(p.ProductID)
                     if cached:
                         sim = cosine_similarity(q_vec, cached[1])
                         full_norm = remove_vietnamese_tones(build_product_semantic_text(p).lower())
                         name_norm = remove_vietnamese_tones((p.Name or '').lower())
-                        # Cộng điểm thưởng ngữ nghĩa nếu khớp trực tiếp tên hoặc thuộc tính kỹ thuật
                         if q_norm in name_norm:
                             sim += 0.25
+                        if matched_colors and any(product_matches_color(p, c_syns) for _, c_syns in matched_colors):
+                            sim += 0.20
                         for tok in q_norm.split():
                             if len(tok) >= 3 and tok in full_norm:
                                 sim += 0.04
                         score_dict[p.ProductID] = min(99, round(sim * 100))
 
-                # Lọc những sản phẩm có độ tương đồng cao nhất (tối đa 12 sản phẩm liên quan nhất)
                 sorted_items = sorted(score_dict.items(), key=lambda x: x[1], reverse=True)
-                top_score = sorted_items[0][1] if sorted_items else 0
-                threshold = max(62, top_score - 18)
-                matched = [pid for pid, sc in sorted_items if sc >= threshold][:12]
+                if matched_cat or matched_colors:
+                    matched = [pid for pid, _ in sorted_items][:12]
+                else:
+                    top_score = sorted_items[0][1] if sorted_items else 0
+                    threshold = max(62, top_score - 15)
+                    matched = [pid for pid, sc in sorted_items if sc >= threshold][:12]
                 if not matched and sorted_items:
                     matched = [pid for pid, _ in sorted_items[:6]]
                 return matched, score_dict, 'gemini_embedding'
@@ -1425,7 +1532,7 @@ def semantic_search_products(query_text, all_prods):
         if key_phrase in q_norm:
             expanded_terms.update(syns)
 
-    for p in all_prods:
+    for p in candidate_prods:
         full_norm = remove_vietnamese_tones(build_product_semantic_text(p).lower())
         name_norm = remove_vietnamese_tones((p.Name or '').lower())
         sc = 0
@@ -1433,6 +1540,8 @@ def semantic_search_products(query_text, all_prods):
             sc += 85
         elif q_norm in full_norm:
             sc += 70
+        if matched_colors and any(product_matches_color(p, c_syns) for _, c_syns in matched_colors):
+            sc += 65
         for term in expanded_terms:
             if len(term) >= 2 and term in full_norm:
                 sc += 15
@@ -1693,6 +1802,122 @@ Trả về DUY NHẤT một chuỗi JSON hợp lệ (không bọc ```json) theo 
     REVIEW_NLP_CACHE[product_id] = (rev_count, fallback_res)
     return fallback_res
 
+def get_cross_sell_recommendations(product, limit=4):
+    """
+    Gợi ý Giày / Phụ kiện / Trang phục phù hợp (Cross-sell Recommendation)
+    """
+    cat_lower = (product.Category or '').lower()
+    brand_lower = (product.Brand or '').lower().strip()
+    gender = product.Gender or 'Cả 2'
+    racket_balance = (product.RacketBalance or '').lower()
+
+    # Xác định các danh mục mục tiêu phù hợp để phối bộ
+    if 'vợt' in cat_lower:
+        target_cats = ['giày', 'phụ kiện', 'balo']
+    elif 'giày' in cat_lower:
+        target_cats = ['phụ kiện', 'vợt', 'áo', 'quần']
+    elif 'áo' in cat_lower:
+        target_cats = ['quần', 'giày', 'phụ kiện']
+    elif 'quần' in cat_lower or 'váy' in cat_lower:
+        target_cats = ['áo', 'giày', 'phụ kiện']
+    else:
+        target_cats = ['vợt', 'giày', 'áo']
+
+    candidates = Product.query.filter(
+        Product.ProductID != product.ProductID,
+        db.or_(Product.Stock > 0, Product.Stock.is_(None))
+    ).all()
+
+    scored = []
+    for cand in candidates:
+        c_cat = (cand.Category or '').lower()
+        if not any(tc in c_cat for tc in target_cats):
+            continue
+
+        score = 50
+        reasons = []
+
+        # Ưu tiên danh mục đầu tiên trong target_cats (VD: xem vợt -> ưu tiên Giày & Phụ kiện)
+        for idx, tc in enumerate(target_cats):
+            if tc in c_cat:
+                score += (3 - idx) * 15
+                break
+
+        # Khớp thương hiệu đồng bộ
+        c_brand = (cand.Brand or '').lower().strip()
+        if brand_lower and c_brand and brand_lower == c_brand:
+            score += 20
+            reasons.append(f"Đồng bộ chính hãng {cand.Brand}")
+
+        # Khớp giới tính nếu là trang phục/giày
+        if cand.Gender == gender or cand.Gender == 'Cả 2':
+            score += 5
+
+        # Gắn lý do ngữ nghĩa chuyên môn cầu lông
+        c_name_lower = (cand.Name or '').lower()
+        if 'vợt' in cat_lower:
+            if 'giày' in c_cat:
+                if 'nặng đầu' in racket_balance:
+                    reasons.append("Giảm chấn bảo vệ cổ chân khi bật nhảy Smash")
+                elif 'nhẹ đầu' in racket_balance:
+                    reasons.append("Đế bám sân hỗ trợ di chuyển phản tạt tốc độ")
+                else:
+                    reasons.append("Giày chuyên dụng chống lật cổ chân khi đánh cầu")
+            elif 'quấn cán' in c_name_lower or 'lót cán' in c_name_lower:
+                reasons.append("Tăng độ bám & thấm hút mồ hôi tay cầm vợt")
+            elif 'balo' in c_cat or 'túi' in c_name_lower:
+                reasons.append("Ngăn cách nhiệt bảo vệ khung vợt an toàn")
+            elif 'phụ kiện' in c_cat:
+                reasons.append("Phụ kiện thiết yếu không thể thiếu khi ra sân")
+        elif 'giày' in cat_lower:
+            if 'vớ' in c_name_lower or 'tất' in c_name_lower or 'phụ kiện' in c_cat:
+                reasons.append("Kết hợp cùng giày giúp êm chân & chống phồng rộp")
+            elif 'vợt' in c_cat:
+                reasons.append("Cặp bài trùng hoàn hảo cùng đôi giày của bạn")
+        elif 'áo' in cat_lower and ('quần' in c_cat or 'váy' in c_cat):
+            reasons.append("Phối bộ trang phục thi đấu đồng điệu")
+        elif ('quần' in cat_lower or 'váy' in cat_lower) and 'áo' in c_cat:
+            reasons.append("Áo thoáng khí phối chuẩn cùng quần/váy")
+
+        if not reasons:
+            reasons.append("Thường được người chơi cầu lông mua kèm")
+
+        p_dict = cand.to_dict()
+        p_dict['cross_sell_reason'] = reasons[0]
+        scored.append((score, c_cat, p_dict))
+
+    # Sắp xếp điểm cao xuống thấp, nhưng cố gắng lấy đa dạng danh mục (không toàn 1 loại)
+    scored.sort(key=lambda x: x[0], reverse=True)
+    selected = []
+    cat_counts = {}
+    for _, c_cat, p_dict in scored:
+        if len(selected) >= limit:
+            break
+        if cat_counts.get(c_cat, 0) < 2:
+            selected.append(p_dict)
+            cat_counts[c_cat] = cat_counts.get(c_cat, 0) + 1
+
+    # Nếu chưa đủ limit thì bù thêm
+    if len(selected) < limit:
+        selected_ids = {s['ProductID'] for s in selected}
+        for _, _, p_dict in scored:
+            if len(selected) >= limit:
+                break
+            if p_dict['ProductID'] not in selected_ids:
+                selected.append(p_dict)
+
+    return selected
+
+@app.route('/api/cross-sell/<product_id>')
+def api_cross_sell(product_id):
+    product = Product.query.filter_by(ID_String=product_id).first()
+    if not product and product_id.isdigit():
+        product = Product.query.get(int(product_id))
+    if not product:
+        return {"success": False, "message": "Product not found"}, 404
+    recs = get_cross_sell_recommendations(product, limit=4)
+    return {"success": True, "recommendations": recs}
+
 @app.route('/detail/<product_id>')
 def detail(product_id):
     product = Product.query.filter_by(ID_String=product_id).first()
@@ -1702,10 +1927,11 @@ def detail(product_id):
         return "Không tìm thấy sản phẩm", 404
     related_products_db = Product.query.filter(Product.Category == product.Category, Product.ProductID != product.ProductID).order_by(Product.ProductID.desc()).limit(4).all()
     products = [p.to_dict() for p in related_products_db]
+    cross_sell_products = get_cross_sell_recommendations(product, limit=4)
     all_products = [p.to_dict() for p in Product.query.all()]
     reviews = Review.query.filter_by(ProductID=product.ProductID).order_by(Review.CreatedAt.desc()).all()
     review_analysis = analyze_product_reviews_nlp(product.ProductID, product.Name, reviews)
-    return render_with_user('detail.html', product=product.to_dict(), products=products, all_products=all_products, reviews=reviews, review_analysis=review_analysis)
+    return render_with_user('detail.html', product=product.to_dict(), products=products, cross_sell_products=cross_sell_products, all_products=all_products, reviews=reviews, review_analysis=review_analysis)
 
 @app.route('/detail/<product_id>/review', methods=['POST'])
 def add_review(product_id):

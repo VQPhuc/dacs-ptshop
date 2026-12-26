@@ -801,14 +801,144 @@ def seed_vouchers():
         db.session.rollback()
         print(f"Error seeding vouchers: {e}")
 
+def seed_full_from_json():
+    import json
+    seed_path = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'database', 'seed_data.json'))
+    if not os.path.exists(seed_path):
+        return False
+    try:
+        cur_count = Product.query.count()
+        has_legacy_broken = Product.query.filter_by(Image='img1.png').first() is not None
+        if cur_count > 0 and not (db.engine.dialect.name == 'sqlite' and cur_count <= 10 and has_legacy_broken):
+            return True
+
+        print(f"[AUTO-SEED] Loading full catalog from {seed_path}...")
+        with open(seed_path, 'r', encoding='utf-8') as f:
+            data = json.load(f)
+
+        if has_legacy_broken and cur_count <= 10:
+            Review.query.delete()
+            ComboItem.query.delete()
+            Combo.query.delete()
+            ProductSize.query.delete()
+            Product.query.delete()
+            db.session.commit()
+
+        # Categories
+        for cat_name in data.get('categories', []):
+            if not Category.query.filter_by(Name=cat_name).first():
+                db.session.add(Category(Name=cat_name))
+        db.session.commit()
+
+        # Brands
+        for b_name in data.get('brands', []):
+            if not Brand.query.filter_by(Name=b_name).first():
+                db.session.add(Brand(Name=b_name))
+        db.session.commit()
+
+        # Products & ProductSizes
+        prod_map = {}
+        for p in data.get('products', []):
+            if Product.query.filter_by(ID_String=p['id_str']).first():
+                continue
+            sale_end = None
+            if p.get('sale_end_time'):
+                try:
+                    sale_end = datetime.fromisoformat(p['sale_end_time'])
+                except Exception:
+                    pass
+            new_p = Product(
+                ID_String=p['id_str'],
+                Name=p['name'],
+                Image=p['image'],
+                Desc=p.get('desc'),
+                Price=p['price'],
+                PriceRaw=p['price_raw'],
+                Category=p['category'],
+                Brand=p.get('brand', ''),
+                Sizes=p.get('sizes', ''),
+                Colors=p.get('colors', ''),
+                AdditionalImages=p.get('additional_images', ''),
+                Gender=p.get('gender', 'Cả 2'),
+                IsSale=bool(p.get('is_sale', False)),
+                DiscountPercent=p.get('discount_percent', 0),
+                SaleEndTime=sale_end,
+                Stock=p.get('stock', 5),
+                RacketWeight=p.get('racket_weight'),
+                RacketBalance=p.get('racket_balance'),
+                RacketStiffness=p.get('racket_stiffness'),
+                RacketMaxTension=p.get('racket_max_tension')
+            )
+            db.session.add(new_p)
+            db.session.flush()
+            prod_map[p['id_str']] = new_p.ProductID
+            for sv in p.get('size_variants', []):
+                db.session.add(ProductSize(ProductID=new_p.ProductID, Size=sv['size'], Stock=sv['stock']))
+        db.session.commit()
+
+        # Combos
+        for c in data.get('combos', []):
+            if not Combo.query.filter_by(Name=c['name']).first():
+                new_c = Combo(
+                    Name=c['name'],
+                    Description=c.get('description'),
+                    Image=c.get('image'),
+                    ComboPrice=c['combo_price'],
+                    OriginalTotalPrice=c.get('original_total_price', 0),
+                    IsActive=bool(c.get('is_active', True))
+                )
+                db.session.add(new_c)
+                db.session.flush()
+                for it in c.get('items', []):
+                    pid = prod_map.get(it['id_str'])
+                    if pid:
+                        db.session.add(ComboItem(ComboID=new_c.ComboID, ProductID=pid, Quantity=it.get('quantity', 1)))
+        db.session.commit()
+
+        # Vouchers
+        for v in data.get('vouchers', []):
+            if not Voucher.query.filter_by(Code=v['code']).first():
+                exp = None
+                if v.get('expiry_date'):
+                    try:
+                        exp = datetime.fromisoformat(v['expiry_date'])
+                    except Exception:
+                        pass
+                db.session.add(Voucher(
+                    Code=v['code'],
+                    DiscountType=v.get('discount_type', 'amount'),
+                    DiscountAmount=v.get('discount_amount', 0),
+                    UsageLimit=v.get('usage_limit'),
+                    IsActive=bool(v.get('is_active', True)),
+                    ExpiryDate=exp
+                ))
+        db.session.commit()
+
+        # Reviews
+        admin_u = User.query.first()
+        if admin_u and Review.query.count() == 0:
+            for r in data.get('reviews', []):
+                pid = prod_map.get(r['product_id_str'])
+                if pid:
+                    db.session.add(Review(ProductID=pid, UserID=admin_u.UserID, Rating=r['rating'], Comment=r['comment']))
+            db.session.commit()
+
+        print(f"[AUTO-SEED] Seeded {len(prod_map)} products successfully!")
+        return True
+    except Exception as e:
+        db.session.rollback()
+        print(f"[AUTO-SEED ERROR] {e}")
+        return False
+
 with app.app_context():
     db.create_all()
     ensure_schema_updates()
     ensure_users_name_unicode_column()
     seed_users()
-    seed_categories()
-    seed_products()
-    seed_vouchers()
+    if not seed_full_from_json():
+        seed_categories()
+        seed_products()
+        seed_vouchers()
 
 # === HÀM HỖ TRỢ ===
 import re

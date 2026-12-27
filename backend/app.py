@@ -9,6 +9,10 @@ from datetime import datetime
 from authlib.integrations.flask_client import OAuth
 import random
 import string
+from behavior_tracker import track_behavior, backfill_behaviors_from_orders, get_or_init_session_key
+from recommendation import get_homepage_recommendations
+from clustering import run_customer_clustering
+from knowledge_graph import build_racket_knowledge_graph
 
 try:
     from dotenv import load_dotenv
@@ -517,6 +521,20 @@ class ComboItem(db.Model):
     ProductID = db.Column(db.Integer, db.ForeignKey('dbo.Products.ProductID'), nullable=False)
     Quantity = db.Column(db.Integer, default=1, nullable=False)
     Product = db.relationship('Product')
+
+# === MODEL USER BEHAVIORS (PHÂN TÍCH HÀNH VI NGƯỜI CHƠI) ===
+class UserBehavior(db.Model):
+    __tablename__ = 'UserBehaviors'
+    __table_args__ = {'schema': 'dbo'}
+    BehaviorID = db.Column(db.Integer, primary_key=True)
+    UserID = db.Column(db.Integer, db.ForeignKey('dbo.Users.UserID'), nullable=True)
+    SessionKey = db.Column(db.String(100), nullable=True)
+    ProductID = db.Column(db.Integer, db.ForeignKey('dbo.Products.ProductID'), nullable=True)
+    ActionType = db.Column(db.String(30), nullable=False) # 'view', 'search', 'filter', 'add_to_cart', 'purchase'
+    MetaInfo = db.Column(db.Unicode(255), nullable=True)
+    CreatedAt = db.Column(db.DateTime, default=datetime.utcnow)
+    Product = db.relationship('Product')
+    User = db.relationship('User')
 
 
 def ensure_schema_updates():
@@ -1124,6 +1142,7 @@ with app.app_context():
         seed_categories()
         seed_products()
         seed_vouchers()
+    backfill_behaviors_from_orders(db, UserBehavior, Order, OrderItem, Product)
 
 # === HÀM HỖ TRỢ ===
 import re
@@ -1274,13 +1293,56 @@ def api_products_all():
 
 @app.route('/')
 def index():
-    products = sort_products_by_category([p.to_dict() for p in Product.query.limit(3).all()])
+    products = sort_products_by_category([p.to_dict() for p in Product.query.limit(6).all()])
     all_products = sort_products_by_category([p.to_dict() for p in Product.query.all()])
-    return render_with_user('index.html', products=products, all_products=all_products)
+    sess_key = get_or_init_session_key(session)
+    recs = get_homepage_recommendations(
+        db,
+        User,
+        UserBehavior,
+        Product,
+        Order,
+        OrderItem,
+        user_email=session.get('user_email'),
+        session_key=sess_key,
+        limit=4,
+    )
+    return render_with_user(
+        'index.html',
+        products=products,
+        all_products=all_products,
+        rec_for_you=recs['for_you'],
+        rec_by_preference=recs['by_preference'],
+        rec_similar=recs['similar_to_viewed'],
+        rec_last_viewed_name=recs['last_viewed_name'],
+    )
 
 @app.route('/about')
 def about():
     return render_with_user('about.html')
+
+@app.route('/knowledge-graph')
+def knowledge_graph_page():
+    graph_data = build_racket_knowledge_graph(Product)
+    return render_with_user(
+        'knowledge_graph.html',
+        brands=graph_data['brands'],
+        playstyles=graph_data['playstyles'],
+        stats=graph_data['stats'],
+    )
+
+@app.route('/api/knowledge-graph')
+def api_knowledge_graph():
+    brand = request.args.get('brand', '').strip()
+    playstyle = request.args.get('playstyle', '').strip()
+    q = request.args.get('q', '').strip()
+    graph_data = build_racket_knowledge_graph(
+        Product,
+        brand_filter=brand,
+        playstyle_filter=playstyle,
+        q=q,
+    )
+    return jsonify({"success": True, "data": graph_data})
 
 import secrets
 from datetime import timedelta
@@ -1892,12 +1954,30 @@ def product():
     search_mode = ''
     
     if q:
+        track_behavior(
+            db, UserBehavior, User,
+            user_email=session.get('user_email'),
+            session_obj=session,
+            action_type='search',
+            meta_info=q,
+        )
         all_prods = Product.query.all()
         semantic_order, semantic_scores, search_mode = semantic_search_products(q, all_prods)
         if semantic_order:
             query = query.filter(Product.ProductID.in_(semantic_order))
         else:
             query = query.filter(Product.ProductID == -1)
+    if any([category_filter, brand_filter, racket_weight, racket_balance, racket_stiffness, racket_min_tension]):
+        filter_meta = " | ".join(
+            [str(x) for x in [category_filter, brand_filter, racket_weight, racket_balance, racket_stiffness, racket_min_tension] if x]
+        )
+        track_behavior(
+            db, UserBehavior, User,
+            user_email=session.get('user_email'),
+            session_obj=session,
+            action_type='filter',
+            meta_info=filter_meta,
+        )
     if category_filter:
         if category_filter.lower() in ['vợt', 'vợt cầu lông']:
             query = query.filter(Product.Category.ilike('%vợt%'))
@@ -2240,6 +2320,14 @@ def detail(product_id):
         product = Product.query.get(int(product_id))
     if not product:
         return "Không tìm thấy sản phẩm", 404
+    track_behavior(
+        db, UserBehavior, User,
+        user_email=session.get('user_email'),
+        session_obj=session,
+        product_id=product.ProductID,
+        action_type='view',
+        meta_info=f"{product.Category} | {product.Brand}",
+    )
     related_products_db = Product.query.filter(Product.Category == product.Category, Product.ProductID != product.ProductID).order_by(Product.ProductID.desc()).limit(4).all()
     products = [p.to_dict() for p in related_products_db]
     cross_sell_products = get_cross_sell_recommendations(product, limit=4)
@@ -3097,6 +3185,14 @@ def add_to_cart_api():
             })
         session['guest_cart'] = guest_cart
         session.modified = True
+        track_behavior(
+            db, UserBehavior, User,
+            user_email=None,
+            session_obj=session,
+            product_id=product.ProductID,
+            action_type='add_to_cart',
+            meta_info=f"{product.Category} | {product.Brand}",
+        )
         return add_no_cache_headers({"success": True})
 
     user = User.query.filter_by(Email=session['user_email']).first()
@@ -3121,6 +3217,14 @@ def add_to_cart_api():
         cart_item = CartItem(CartID=cart.CartID, ProductID=product.ProductID, Quantity=qty, Size=size, Color=color)
         db.session.add(cart_item)
     db.session.commit()
+    track_behavior(
+        db, UserBehavior, User,
+        user_email=session.get('user_email'),
+        session_obj=session,
+        product_id=product.ProductID,
+        action_type='add_to_cart',
+        meta_info=f"{product.Category} | {product.Brand}",
+    )
     return add_no_cache_headers({"success": True})
 
 @app.route('/cart/api/update', methods=['POST'])
@@ -3149,6 +3253,14 @@ def update_cart_qty_api():
                 break
         session['guest_cart'] = guest_cart
         session.modified = True
+        track_behavior(
+            db, UserBehavior, User,
+            user_email=None,
+            session_obj=session,
+            product_id=product.ProductID,
+            action_type='add_to_cart',
+            meta_info=f"{product.Category} | {product.Brand}",
+        )
         return add_no_cache_headers({"success": True})
         
     cart_item = CartItem.query.get(cart_item_id)
@@ -3167,6 +3279,14 @@ def update_cart_qty_api():
                 return add_no_cache_headers({"error": f"Xin lỗi, {size_label} chỉ còn lại {product_stock} sản phẩm trong kho!"}, 400)
             cart_item.Quantity = qty
         db.session.commit()
+    track_behavior(
+        db, UserBehavior, User,
+        user_email=session.get('user_email'),
+        session_obj=session,
+        product_id=product.ProductID,
+        action_type='add_to_cart',
+        meta_info=f"{product.Category} | {product.Brand}",
+    )
     return add_no_cache_headers({"success": True})
 
 @app.route('/cart/api/delete', methods=['POST'])
@@ -3180,6 +3300,14 @@ def delete_cart_item_api():
         if item:
             db.session.delete(item)
     db.session.commit()
+    track_behavior(
+        db, UserBehavior, User,
+        user_email=session.get('user_email'),
+        session_obj=session,
+        product_id=product.ProductID,
+        action_type='add_to_cart',
+        meta_info=f"{product.Category} | {product.Brand}",
+    )
     return add_no_cache_headers({"success": True})
 
 @app.route('/checkout', methods=['GET', 'POST'])
@@ -3303,6 +3431,14 @@ def checkout():
                 p.Stock = max(0, p.Stock - item.Quantity)
                 
             db.session.delete(item)
+            track_behavior(
+                db, UserBehavior, User,
+                user_email=user.Email,
+                session_obj=session,
+                product_id=item.ProductID,
+                action_type='purchase',
+                meta_info=f"{p.Category} | {p.Brand}" if p else None,
+            )
             
         db.session.commit()
         
@@ -4047,6 +4183,23 @@ def admin_update_order(id):
 def admin_contacts():
     contacts = Contact.query.order_by(Contact.CreatedAt.desc()).all()
     return render_with_user('admin/contacts.html', contacts=contacts)
+
+@app.route('/admin/clustering')
+@admin_required
+def admin_clustering():
+    cluster_filter = request.args.get('cluster', 'all')
+    result = run_customer_clustering(User, Order, OrderItem, Product, UserBehavior)
+    customers = result['customers']
+    if cluster_filter != 'all' and str(cluster_filter).isdigit():
+        cid = int(cluster_filter)
+        customers = [c for c in customers if c['cluster_id'] == cid]
+    return render_with_user(
+        'admin/clustering.html',
+        total_customers=result['total_customers'],
+        clusters=result['clusters'],
+        customers=customers,
+        cluster_filter=cluster_filter,
+    )
 
 @app.route('/admin/contact/reply/<int:id>', methods=['POST'])
 @admin_required

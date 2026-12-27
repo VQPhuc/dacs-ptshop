@@ -77,6 +77,7 @@
               <li><a class="dropdown-item" href="{{ url_for('admin_users') }}"><i class="fas fa-users me-2 text-secondary"></i>Quản lý Người Dùng</a></li>
               <li><a class="dropdown-item" href="{{ url_for('admin_vouchers') }}"><i class="fas fa-ticket-alt me-2 text-danger"></i>Quản lý Khuyến Mãi</a></li>
               <li><a class="dropdown-item" href="{{ url_for('admin_ranking') }}"><i class="fas fa-chart-line me-2 text-warning"></i>Xếp Hạng &amp; Thống Kê</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('admin_clustering') }}"><i class="fas fa-project-diagram me-2 text-primary"></i>Phân Cụm Khách Hàng (K-Means)</a></li>
               <li><a class="dropdown-item" href="{{ url_for('admin_returns') }}"><i class="fas fa-undo-alt me-2 text-danger"></i>Quản lý Đổi Trả</a></li>
               <li><a class="dropdown-item" href="{{ url_for('admin_warranties') }}"><i class="fas fa-shield-alt me-2 text-success"></i>Quản lý Bảo Hành</a></li>
               <li><a class="dropdown-item" href="{{ url_for('admin_stringing') }}"><i class="fas fa-tools me-2 text-info"></i>Quản lý Căng Vợt</a></li>
@@ -206,6 +207,7 @@
         </li>
 
         <li class="nav-item"><a class="nav-link px-3 py-3 text-info" href="{{ url_for('ai_advisor') }}"><i class="fas fa-wand-magic-sparkles me-1"></i> AI Chọn Vợt</a></li>
+        <li class="nav-item"><a class="nav-link px-3 py-3 text-info" href="{{ url_for('knowledge_graph_page') }}"><i class="fas fa-project-diagram me-1"></i> Đồ Thị Vợt</a></li>
         <li class="nav-item"><a class="nav-link px-3 py-3" href="{{ url_for('stringing_booking') }}"><i class="fas fa-tools me-1 text-info"></i> Căng Vợt</a></li>
         <li class="nav-item"><a class="nav-link px-3 py-3 text-warning" href="{{ url_for('lucky_wheel') }}"><i class="fas fa-dharmachakra me-1"></i> Vòng Quay</a></li>
         <li class="nav-item"><a class="nav-link px-3 py-3" href="{{ url_for('warranty_lookup') }}"><i class="fas fa-shield-alt me-1 text-success"></i> Bảo Hành</a></li>

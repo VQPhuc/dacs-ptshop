@@ -7,8 +7,9 @@
 ## 🛠️ Công Nghệ Sử Dụng
 
 - **Backend:** Python, Flask, Flask-SQLAlchemy, Authlib (OAuth2), Werkzeug Security
-- **Frontend:** HTML5, CSS3, Bootstrap 5, Font Awesome 6, JavaScript (ES6+)
-- **Cơ sở dữ liệu:** Microsoft SQL Server (`PTShop` qua `pyodbc` / ODBC Driver 17), hỗ trợ SQLite (`dacs.db`) dự phòng
+- **Frontend:** HTML5, CSS3, Bootstrap 5, Font Awesome 6, JavaScript (ES6+), Chart.js, Vis.js (`vis-network`)
+- **Cơ sở dữ liệu:** Microsoft SQL Server (`PTShop` qua `pyodbc` / ODBC Driver 17), hỗ trợ SQLite (`dacs.db`) dự phòng với cơ chế tự động seed dữ liệu (`database/seed_data.json`)
+- **Khoa học dữ liệu & Học máy (ML):** Pandas, Scikit-learn (`KMeans`, `StandardScaler`)
 - **Trí tuệ nhân tạo (AI / NLP):** Google Gemini API (`gemini-2.5-flash`, `gemini-embedding-001`) kết hợp thuật toán Rule-based & Lexicon dự phòng
 - **Thanh toán & Xác thực:** VNPay Sandbox (HMAC SHA512), Thanh toán khi nhận hàng (COD), Đăng nhập Google & Facebook OAuth2
 
@@ -20,6 +21,10 @@
 dacs/
 ├── backend/
 │   ├── app.py                  # Toàn bộ Models, Routes, API và AI/NLP Engines
+│   ├── behavior_tracker.py     # Ghi nhận hành vi người chơi (view, search, filter, cart, purchase)
+│   ├── recommendation.py       # Hệ thống đề xuất sản phẩm cá nhân hóa trên Trang chủ
+│   ├── clustering.py           # Thuật toán K-Means phân cụm khách hàng đa tiêu chí
+│   ├── knowledge_graph.py      # Dựng Knowledge Graph (Bản đồ tri thức vợt cầu lông)
 │   ├── requirements.txt        # Danh sách thư viện Python cần thiết
 │   └── .env                    # Biến môi trường (API Key, DB, VNPay, OAuth)
 ├── frontend/
@@ -29,8 +34,10 @@ dacs/
 │   │   └── img/                # Hình ảnh sản phẩm, banner, logo
 │   └── templates/
 │       ├── base.html           # Layout chung, Header, Mega Menu & AI Co-pilot
+│       ├── index.html          # Trang chủ (Hero Split, Nhóm hàng, SP nổi bật, 3 khu vực AI Đề xuất)
 │       ├── product.html        # Trang cửa hàng, Bộ lọc thông số & So sánh vợt
 │       ├── detail.html         # Chi tiết sản phẩm, NLP Review & Cross-sell
+│       ├── knowledge_graph.html # Bản đồ Tri thức Vợt Tương tác (Vis.js)
 │       ├── ai_advisor.html     # AI Tư vấn chọn vợt theo hồ sơ người chơi
 │       ├── combos.html         # Danh sách Combo sản phẩm tiết kiệm
 │       ├── stringing.html      # Đặt lịch căng vợt điện tử
@@ -41,7 +48,7 @@ dacs/
 │       ├── wishlist.html       # Danh sách sản phẩm yêu thích
 │       ├── sale.html           # Trang Flash Sale
 │       ├── lucky_wheel.html    # Vòng quay may mắn nhận Voucher
-│       ├── admin/              # Giao diện quản trị (Dashboard, Kho, Đơn, Căng vợt, Combo...)
+│       ├── admin/              # Giao diện quản trị (Dashboard, Kho, Đơn, Căng vợt, Combo, K-Means...)
 │       └── auth/               # Đăng nhập, Đăng ký, Quên/Đổi mật khẩu
 ├── database/                   # Script khởi tạo & cập nhật dữ liệu mẫu
 ├── PTShop.sql                  # Schema cơ sở dữ liệu SQL Server
@@ -129,6 +136,19 @@ dacs/
 5. **RAG + AI Co-pilot PT Sport (Chatbot tự thao tác Web)** (`/api/chat`)
    - Đọc dữ liệu thật từ SQL Server (sản phẩm, giá, tồn kho, lượt bán, đánh giá, thông số vợt, combo) để tư vấn chính xác.
    - Hỗ trợ **tự động thực thi thao tác trên giao diện** cho người dùng mới: tự chuyển trang, tự điền bộ lọc sản phẩm, tự thêm sản phẩm vào giỏ hàng, tự bật bảng So sánh 2–3 cây vợt và tự chọn sẵn mức ký khi Đặt lịch căng vợt; giữ nguyên lịch sử hội thoại xuyên trang.
+6. **Phân tích hành vi người chơi (`Behavior Tracking`)** ([behavior_tracker.py](backend/behavior_tracker.py))
+   - Tự động ghi nhận 5 nhóm hành vi vào bảng `UserBehaviors` theo `UserID` hoặc `SessionKey`: xem chi tiết (`view`), tìm kiếm (`search`), lọc thông số (`filter`), thêm giỏ hàng (`add_to_cart`) và mua hàng (`purchase`).
+   - Tự động đồng bộ dữ liệu hành vi lịch sử từ các đơn hàng hiện có khi khởi tạo hệ thống.
+7. **Hệ thống Đề xuất Cá nhân hóa trên Trang chủ (`Recommendation Engine`)** (`/`, [recommendation.py](backend/recommendation.py))
+   - Hoạt động **độc lập với K-Means**, tính điểm gợi ý theo trọng số hành vi có suy giảm theo thời gian, kết hợp độ khớp danh mục, thương hiệu, tầm giá và thông số vợt.
+   - Hiển thị 3 khu vực cá nhân hóa trực tiếp trên Trang chủ: **Dành riêng cho bạn**, **Sản phẩm phù hợp sở thích** và **Tương tự sản phẩm đã xem**.
+8. **Phân cụm Khách hàng bằng K-Means (Admin)** (`/admin/clustering`, [clustering.py](backend/clustering.py))
+   - Sử dụng `Pandas` + `StandardScaler` + `KMeans` (`Scikit-learn`) phân tích đa tiêu chí: tổng chi tiêu, số đơn hàng thành công, tần suất mua/tháng, giá trị đơn hàng trung bình (AOV), số lượt hành vi và tỷ lệ quan tâm vợt thiên công.
+   - Tự động phân tích tâm cụm (centroid) để đặt nhãn nghiệp vụ (*Khách hàng VIP*, *Người chơi thiên công*, *Người chơi phong trào*, *Khách mới / Tiềm năng*) thay vì mặc định chỉ dựa vào số đơn.
+   - Giao diện quản trị hiển thị tổng số khách phân tích, biểu đồ phân bố cụm (Chart.js), tỷ lệ `%`, bộ lọc theo từng cụm và bảng chi tiết khách hàng.
+9. **Knowledge Graph về Vợt (Bản đồ Tri thức Tương tác)** (`/knowledge-graph`, `/api/knowledge-graph`, [knowledge_graph.py](backend/knowledge_graph.py))
+   - Tự động dựng đồ thị tri thức từ dữ liệu sản phẩm với 6 loại nút (*Vợt cầu lông*, *Thương hiệu*, *Lối chơi*, *Điểm cân bằng*, *Độ cứng*, *Trọng lượng*) và các cạnh quan hệ (bao gồm liên kết nét đứt `TƯƠNG ĐỒNG` giữa các mẫu vợt cùng thông số).
+   - Giao diện tương tác `vis-network`: hỗ trợ tìm kiếm, lọc theo hãng/lối chơi, bật/tắt lớp thông số, kéo thả/zoom và bảng Chi tiết Nút Tri Thức giúp nhảy nhanh giữa các cây vợt tương đồng.
 
 ---
 
